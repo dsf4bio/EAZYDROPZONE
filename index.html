@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Easy Drop Zone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary-color: #000;
+      --secondary-color: #00ffe0;
+      --text-color: #fff;
+      --muted-text: #a0d9d9cc;
+      --card-bg: rgba(26, 31, 43, 0.85);
+      --button-bg: #00ffe0;
+      --button-text: #000;
+      --orbitron: 'Orbitron', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--orbitron);
+      background-color: var(--primary-color);
+      color: var(--text-color);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: #000;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      margin-bottom: 0.75rem;
+      color: var(--secondary-color);
+      text-shadow: 0 0 12px var(--secondary-color);
+      letter-spacing: 0.1em;
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 12px var(--secondary-color), 0 0 30px var(--secondary-color); }
+      50% { text-shadow: 0 0 20px var(--secondary-color), 0 0 60px var(--secondary-color); }
+    }
+
+    p.description {
+      font-size: 1.1rem;
+      max-width: 820px;
+      margin-bottom: 2rem;
+      color: var(--muted-text);
+      line-height: 2;
+    }
+
+    .card-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 2.5rem auto;
+  padding: 0 24px;
+}
+
+
+    .card {
+      width: 150px;
+      height: 150px;
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 255, 224, 0.4);
+      border-radius: 16px;
+      box-shadow: 0 0 10px var(--secondary-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      backdrop-filter: blur(8px);
+      transition: transform 0.3s ease, box-shadow 0.4s ease;
+    }
+
+    .card:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 20px var(--secondary-color);
+    }
+
+    .card img {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 10px;
+    }
+
+    .card-label {
+      color: var(--secondary-color);
+      text-shadow: 0 0 6px var(--secondary-color);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .connect-button {
+      background-color: #00ffe055;
+      color: var(--button-text);
+      border: none;
+      padding: 0.4rem 1.4rem;
+      font-size: 0.95rem;
+      border-radius: 15px;
+      font-family: var(--orbitron);
+      font-weight: 600;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .connect-button:hover {
+  transform: translateY(-5px) scale(1);
+  background-color: #00ffe0cc; /* leggermente più acceso */
+  box-shadow: 0 0 10px #00ffe0cc, 0 0 15px #00ffe0cc;
+}
+
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      display: none;
+    }
+
+    .modal-content {
+      background: #111;
+      padding: 32px 48px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px var(--secondary-color);
+      max-width: 416px;
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .modal-content input {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #00ffe055;
+      background: #222;
+      color: white;
+      font-family: var(--orbitron);
+    }
+
+    .auth-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .auth-toggle button {
+      flex: 1;
+      padding: 8px;
+      font-family: var(--orbitron);
+      background: none;
+      border: 2px solid var(--secondary-color);
+      color: var(--secondary-color);
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .auth-toggle .active {
+      background: var(--secondary-color);
+      color: #000;
+    }
+
+    .auth-link {
+      text-align: center;
+      color: var(--muted-text);
+      font-size: 0.9rem;
+    }
+
+    .auth-link a {
+      text-decoration: underline;
+      color: var(--muted-text);
+      cursor: pointer;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-size: 1.4rem;
+      background: none;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    #loader {
+      position: absolute;
+      top: 10px;
+      right: 50%;
+      transform: translateX(50%);
+      border: 4px solid #fff;
+      border-top: 4px solid transparent;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      animation: spin 1s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: translateX(50%) rotate(0deg); }
+      100% { transform: translateX(50%) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<h1>Easy Drop Zone</h1>
+<p class="description">
+  All your <strong>airdrops</strong> in one place — 100% free.<br />
+Access your dashboard and claim airdrops like a pro.
+</p>
+
+<div class="card-container">
+  <div class="card"><img src="https://i.postimg.cc/MK0wLJfJ/Pngtree-stock-market-fluctuation-graph-5485381.png"><div class="card-label">Easy</div></div>
+  <div class="card"><img src="https://i.postimg.cc/L5HYZBrJ/Pngtree-flying-parachute-in-cartoon-style-5473975.png"><div class="card-label">Drop</div></div>
+  <div class="card"><img src="https://i.postimg.cc/MHPTfk7L/Pngtree-digital-wallet-for-exchange-crypto-6335128.png"><div class="card-label">Zone</div></div>
+</div>
+
+<button class="connect-button" id="openModal">Sign In</button>
+
+<!-- MODAL -->
+<div class="modal" id="authModal">
+  <div class="modal-content">
+    <button class="close-btn" id="closeModal">&times;</button>
+    <div class="auth-toggle">
+      <button id="loginToggle" class="active">Login</button>
+      <button id="registerToggle">Sign up</button>
+    </div>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+    <button class="connect-button" id="submitAuth">Sign In</button>
+    <div id="loader"></div>
+    <div class="auth-link"><a id="forgotPassword">Forgot password?</a></div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  const supabase = createClient('https://hazsagekjopuvxknqoxa.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhenNhZ2Vram9wdXZ4a25xb3hhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI4NTU0OTEsImV4cCI6MjA2ODQzMTQ5MX0.YtDigClmc8xm_Mdm83T9o7FNlZ_7FmvTUmXTcwtrYQ8');
+
+  const modal = document.getElementById('authModal');
+  const openBtn = document.getElementById('openModal');
+  const closeBtn = document.getElementById('closeModal');
+  const loginBtn = document.getElementById('loginToggle');
+  const registerBtn = document.getElementById('registerToggle');
+  const submitBtn = document.getElementById('submitAuth');
+  const loader = document.getElementById('loader');
+  const forgotPassword = document.getElementById('forgotPassword');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+
+  let mode = 'login';
+
+  openBtn.onclick = () => modal.style.display = 'flex';
+  closeBtn.onclick = () => modal.style.display = 'none';
+
+  loginBtn.onclick = () => {
+    mode = 'login';
+    loginBtn.classList.add('active');
+    registerBtn.classList.remove('active');
+    submitBtn.textContent = 'Sign In';
+  };
+
+  registerBtn.onclick = () => {
+    mode = 'register';
+    registerBtn.classList.add('active');
+    loginBtn.classList.remove('active');
+    submitBtn.textContent = 'Sign up';
+  };
+
+  async function handleSubmit() {
+  loader.style.display = 'block';
+  submitBtn.disabled = true;
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email || !password) {
+    alert('Fill in email and password.');
+    loader.style.display = 'none';
+    submitBtn.disabled = false;
+    return;
+  }
+
+  try {
+    let data, error;
+
+    if (mode === 'register') {
+      ({ data, error } = await supabase.auth.signUp({ email, password }));
+      if (error) throw error;
+
+      alert('Registration successful! Check your email to verify.');
+      modal.style.display = 'none';
+      return;
+    }
+
+    ({ data, error } = await supabase.auth.signInWithPassword({ email, password }));
+    if (error) throw error;
+
+    const user = data.user;
+
+    // Check user existence
+    let existingUser = null;
+    try {
+      const { data: checkData, error: checkError, status } = await supabase
+        .from('users')
+        .select('id')
+        .eq('id', user.id)
+        .single();
+
+      if (checkError && status !== 406) throw checkError;
+      existingUser = checkData;
+    } catch (checkErr) {
+      console.error('Error checking user:', checkErr);
+    }
+
+    if (!existingUser) {
+      const { error: insertUserError } = await supabase
+        .from('users')
+        .insert({ id: user.id, email: user.email });
+
+      if (insertUserError) {
+        alert('User insert failed: ' + insertUserError.message);
+        loader.style.display = 'none';
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const { error: insertProjectError } = await supabase
+        .from('projects')
+        .insert({
+          user_id: user.id,
+          project_name: 'My First Project',
+          project_description: 'This is your first project',
+          wallets: [],
+          links: [],
+          created_at: new Date().toISOString()
+        });
+
+      if (insertProjectError) {
+        alert('Project insert failed: ' + insertProjectError.message);
+        loader.style.display = 'none';
+        submitBtn.disabled = false;
+        return;
+      }
+    }
+
+    window.location.href = '/dashboard.html';
+
+  } catch (err) {
+    alert('Error: ' + err.message);
+  } finally {
+    loader.style.display = 'none';
+    submitBtn.disabled = false;
+  }
+}
+
+
+  submitBtn.onclick = () => handleSubmit();
+
+  // Supporto tasto Enter per submit
+  [emailInput, passwordInput].forEach(input => {
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSubmit();
+      }
+    });
+  });
+
+  forgotPassword.onclick = async () => {
+  const email = prompt('Enter your email:');
+  if (!email) return;
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  if (error) alert('Recovery failed: ' + error.message);
+  else alert('Recovery email sent.');
+};
+
+</script>
+
+
+<script>
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  const points = [];
+  const POINT_COUNT = 50;
+  const MAX_DISTANCE = 150;
+
+  class Point {
+    constructor(x, y, vx, vy) {
+      this.x = x;
+      this.y = y;
+      this.vx = vx;
+      this.vy = vy;
+    }
+    move() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0 || this.x > width) this.vx *= -1;
+      if (this.y < 0 || this.y > height) this.vy *= -1;
+    }
+  }
+
+  for (let i = 0; i < POINT_COUNT; i++) {
+    points.push(new Point(Math.random() * width, Math.random() * height, (Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.7));
+  }
+
+  function dist(p1, p2) {
+    return Math.hypot(p1.x - p2.x, p1.y - p2.y);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    points.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,255,224,0.7)';
+      ctx.fill();
+    });
+    for (let i = 0; i < POINT_COUNT; i++) {
+      for (let j = i + 1; j < POINT_COUNT; j++) {
+        const d = dist(points[i], points[j]);
+        if (d < MAX_DISTANCE) {
+          ctx.beginPath();
+          ctx.moveTo(points[i].x, points[i].y);
+          ctx.lineTo(points[j].x, points[j].y);
+          ctx.strokeStyle = `rgba(0,255,224,${1 - d / MAX_DISTANCE})`;
+          ctx.stroke();
+        }
+      }
+    }
+    points.forEach(p => p.move());
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+</script>
+</body>
+</html>
