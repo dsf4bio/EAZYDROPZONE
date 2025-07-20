@@ -233,6 +233,46 @@
       0% { transform: translateX(50%) rotate(0deg); }
       100% { transform: translateX(50%) rotate(360deg); }
     }
+
+    #toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  width: 220px;           /* fisso e stretto */
+  min-height: 30px;       /* più alto */
+  padding: 18px 16px;     /* più padding verticale */
+  border-radius: 10px;    /* più arrotondato */
+  color: white;
+  font-weight: 500;
+  font-size: 0.6rem;
+  line-height: 1;
+  animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 3s forwards;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.toast.success { background: #147738b2; }  /* verde */
+.toast.error   { background: #fb1d1d8c; }  /* rosso */
+.toast.info    { background: #121519; }  /* blu */
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; transform: translateY(-20px); }
+}
+
   </style>
 </head>
 <body>
@@ -267,6 +307,9 @@ Access your dashboard and claim airdrops like a pro.
     <div class="auth-link"><a id="forgotPassword">Forgot password?</a></div>
   </div>
 </div>
+
+<div id="toast-container"></div>
+
 
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -303,96 +346,94 @@ Access your dashboard and claim airdrops like a pro.
   };
 
   async function handleSubmit() {
-  loader.style.display = 'block';
-  submitBtn.disabled = true;
+    loader.style.display = 'block';
+    submitBtn.disabled = true;
 
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
-  if (!email || !password) {
-    alert('Fill in email and password.');
-    loader.style.display = 'none';
-    submitBtn.disabled = false;
-    return;
-  }
-
-  try {
-    let data, error;
-
-    if (mode === 'register') {
-      ({ data, error } = await supabase.auth.signUp({ email, password }));
-      if (error) throw error;
-
-      alert('Registration successful! Check your email to verify.');
-      modal.style.display = 'none';
+    if (!email || !password) {
+      showToast('Fill in email and password.', 'error');
+      loader.style.display = 'none';
+      submitBtn.disabled = false;
       return;
     }
 
-    ({ data, error } = await supabase.auth.signInWithPassword({ email, password }));
-    if (error) throw error;
-
-    const user = data.user;
-
-    // Check user existence
-    let existingUser = null;
     try {
-      const { data: checkData, error: checkError, status } = await supabase
-        .from('users')
-        .select('id')
-        .eq('id', user.id)
-        .single();
+      let data, error;
 
-      if (checkError && status !== 406) throw checkError;
-      existingUser = checkData;
-    } catch (checkErr) {
-      console.error('Error checking user:', checkErr);
-    }
+      if (mode === 'register') {
+        ({ data, error } = await supabase.auth.signUp({ email, password }));
+        if (error) throw error;
 
-    if (!existingUser) {
-      const { error: insertUserError } = await supabase
-        .from('users')
-        .insert({ id: user.id, email: user.email });
-
-      if (insertUserError) {
-        alert('User insert failed: ' + insertUserError.message);
-        loader.style.display = 'none';
-        submitBtn.disabled = false;
+        showToast('Registration successful! Check your email.', 'success');
+        modal.style.display = 'none';
         return;
       }
 
-      const { error: insertProjectError } = await supabase
-        .from('projects')
-        .insert({
-          user_id: user.id,
-          project_name: 'My First Project',
-          project_description: 'This is your first project',
-          wallets: [],
-          links: [],
-          created_at: new Date().toISOString()
-        });
+      ({ data, error } = await supabase.auth.signInWithPassword({ email, password }));
+      if (error) throw error;
 
-      if (insertProjectError) {
-        alert('Project insert failed: ' + insertProjectError.message);
-        loader.style.display = 'none';
-        submitBtn.disabled = false;
-        return;
+      const user = data.user;
+
+      // Check user existence
+      let existingUser = null;
+      try {
+        const { data: checkData, error: checkError, status } = await supabase
+          .from('users')
+          .select('id')
+          .eq('id', user.id)
+          .single();
+
+        if (checkError && status !== 406) throw checkError;
+        existingUser = checkData;
+      } catch (checkErr) {
+        console.error('Error checking user:', checkErr);
       }
+
+      if (!existingUser) {
+        const { error: insertUserError } = await supabase
+          .from('users')
+          .insert({ id: user.id, email: user.email });
+
+        if (insertUserError) {
+          showToast('User insert failed: ' + insertUserError.message, 'error');
+          loader.style.display = 'none';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const { error: insertProjectError } = await supabase
+          .from('projects')
+          .insert({
+            user_id: user.id,
+            project_name: 'My First Project',
+            project_description: 'This is your first project',
+            wallets: [],
+            links: [],
+            created_at: new Date().toISOString()
+          });
+
+        if (insertProjectError) {
+          showToast('Project insert failed: ' + insertProjectError.message, 'error');
+          loader.style.display = 'none';
+          submitBtn.disabled = false;
+          return;
+        }
+      }
+
+      window.location.href = '/dashboard.html';
+
+    } catch (err) {
+      showToast('Error: ' + err.message, 'error');
+    } finally {
+      loader.style.display = 'none';
+      submitBtn.disabled = false;
     }
-
-    window.location.href = '/dashboard.html';
-
-  } catch (err) {
-    alert('Error: ' + err.message);
-  } finally {
-    loader.style.display = 'none';
-    submitBtn.disabled = false;
   }
-}
-
 
   submitBtn.onclick = () => handleSubmit();
 
-  // Supporto tasto Enter per submit
   [emailInput, passwordInput].forEach(input => {
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
@@ -403,12 +444,31 @@ Access your dashboard and claim airdrops like a pro.
   });
 
   forgotPassword.onclick = async () => {
-  const email = prompt('Enter your email:');
-  if (!email) return;
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
-  if (error) alert('Recovery failed: ' + error.message);
-  else alert('Recovery email sent.');
-};
+    const email = prompt('Enter your email:');
+    if (!email) return;
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) {
+      showToast('Recovery failed: ' + error.message, 'error');
+    } else {
+      showToast('Recovery email sent.', 'success');
+    }
+  };
+
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.remove();
+    }, 9500);
+  }
+</script>
+
+
 
 </script>
 
