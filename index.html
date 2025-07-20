@@ -366,7 +366,7 @@ Access your dashboard and claim airdrops like a pro.
         ({ data, error } = await supabase.auth.signUp({ email, password }));
         if (error) throw error;
 
-        showToast('Registration successful! Check your email.', 'success');
+        showToast('Registration successful! If you don’t receive the confirmation email, try logging in anyway.', 'success');
         modal.style.display = 'none';
         return;
       }
