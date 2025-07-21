@@ -246,6 +246,19 @@ body {
   border-color: #92c2d1;
 }
 
+.project-card:nth-child(5n+2) {
+  border-color: #95935b;
+}
+.project-card:nth-child(5n+3) {
+  border-color: #4bb063;
+}
+.project-card:nth-child(5n+4) {
+  border-color: #f6c9f7;
+}
+.project-card:nth-child(5n+5) {
+  border-color: #91e8e6;
+}
+
 .project-card:hover {
   transform: translateY(-7px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
@@ -568,6 +581,59 @@ a:hover {
   text-decoration: underline;
 }
 
+
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  width: 220px;           /* fisso e stretto */
+  min-height: 30px;       /* più alto */
+  padding: 18px 16px;     /* più padding verticale */
+  border-radius: 10px;    /* più arrotondato */
+  color: white;
+  font-weight: 500;
+  font-size: 0.8rem;
+  line-height: 1;
+  animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 3s forwards;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.toast.success { background: #147738b2; }  /* verde */
+.toast.error   { background: #fb1d1d8c; }  /* rosso */
+.toast.info    { background: #121519; }  /* blu */
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; transform: translateY(-20px); }
+}
+
+#confirm-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6); /* sfondo scuro trasparente */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999; /* molto più alto delle altre modali */
+}
+
 @media (max-width: 1024px) {
   .project-card {
     width: 31%; /* 3 per riga */
@@ -610,6 +676,20 @@ a:hover {
     />
     <div id="project-list"></div>
   </section>
+
+  <!-- Toast -->
+  <div id="toast-container"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 360px; padding: 20px;">
+      <p id="confirm-message" style="margin-bottom: 20px;">Are you sure?</p>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button id="confirm-cancel-btn" class="action-btn">Cancel</button>
+        <button id="confirm-ok-btn" class="action-btn save-button">OK</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Add/Edit Project -->
   <div id="form-modal" class="modal" style="display:none;">
@@ -682,7 +762,6 @@ a:hover {
       </div>
     </div>
   </div>
-
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -691,15 +770,49 @@ a:hover {
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhenNhZ2Vram9wdXZ4a25xb3hhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI4NTU0OTEsImV4cCI6MjA2ODQzMTQ5MX0.YtDigClmc8xm_Mdm83T9o7FNlZ_7FmvTUmXTcwtrYQ8'
     );
 
-    let user = null;  // utente loggato
+    let user = null;
 
-    // Redirect to login page
     async function redirectToLogin() {
       await supabase.auth.signOut();
       window.location.href = '/index.html';
     }
 
-    // Elementi DOM
+    // Notifiche
+    function showToast(type = 'info', message = '') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    async function showConfirm(message = 'Are you sure?') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+        msgEl.textContent = message;
+        modal.style.display = 'block';
+
+        const close = (result) => {
+          modal.style.display = 'none';
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          resolve(result);
+        };
+
+        const onOk = () => close(true);
+        const onCancel = () => close(false);
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+      });
+    }
+
+    // Elementi
     const walletAbbreviatedEl = document.getElementById('wallet-abbreviated');
     const disconnectBtn = document.getElementById('disconnect-wallet-btn');
     const addNewProjectBtn = document.getElementById('add-new-project-btn');
@@ -707,11 +820,10 @@ a:hover {
     const projectListEl = document.getElementById('project-list');
     const cardCountEl = document.getElementById('card-count');
 
+    // Modal, Form
     const formModal = document.getElementById('form-modal');
-    const expandedModal = document.getElementById('expanded-modal');
     const modalTitle = document.getElementById('modal-title');
     const projectForm = document.getElementById('project-form');
-
     const projectIdInput = document.getElementById('project-id');
     const projectNameInput = document.getElementById('project-name');
     const projectDescriptionInput = document.getElementById('project-description');
@@ -720,6 +832,7 @@ a:hover {
     const saveProjectBtn = document.getElementById('save-project-btn');
     const deleteProjectBtn = document.getElementById('delete-project-btn');
 
+    const expandedModal = document.getElementById('expanded-modal');
     const expandedProjectName = document.getElementById('expanded-project-name');
     const expandedCreationDate = document.getElementById('expanded-creation-date');
     const expandedProjectDescription = document.getElementById('expanded-project-description');
@@ -729,47 +842,30 @@ a:hover {
 
     // Logout con conferma
     disconnectBtn.addEventListener('click', async () => {
-      if (confirm('Logout?')) {
-        await supabase.auth.signOut();
-        window.location.href = '/index.html';
-      }
+      const confirmed = await showConfirm('Do you want to logout?');
+      if (confirmed) redirectToLogin();
     });
 
-    // Utility: crea input link o wallet (max 10)
     function createDynamicField(container, placeholder, type) {
       if (container.children.length >= 10) return;
-
       const fieldWrapper = document.createElement('div');
       fieldWrapper.className = 'dynamic-field';
-
       const input = document.createElement('input');
       input.required = true;
       input.maxLength = 150;
       input.placeholder = placeholder;
-
-      if (type === 'link') {
-        input.type = 'url';
-        input.title = 'Enter a valid URL (e.g. https://...)';
-      } else if (type === 'wallet') {
-        input.type = 'text';
-        input.pattern = '^[a-zA-Z0-9]+$';
-        input.title = 'Alphanumeric characters only';
-      }
-
+      input.type = type === 'link' ? 'url' : 'text';
+      input.pattern = type === 'wallet' ? '^[a-zA-Z0-9]+$' : '';
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.innerHTML = '&times;';
-      removeBtn.title = 'Remove';
       removeBtn.onclick = () => container.removeChild(fieldWrapper);
-
       fieldWrapper.appendChild(input);
       fieldWrapper.appendChild(removeBtn);
       container.appendChild(fieldWrapper);
-
       return input;
     }
 
-    // Aggiungi link o wallet
     document.getElementById('add-link-btn').addEventListener('click', () => {
       createDynamicField(linkFieldsContainer, 'https://example.com/…', 'link');
     });
@@ -777,7 +873,6 @@ a:hover {
       createDynamicField(walletFieldsContainer, '0x1234…abcd', 'wallet');
     });
 
-    // Apri form modal (nuovo progetto)
     function openFormModal() {
       modalTitle.textContent = 'Add New Project';
       projectIdInput.value = '';
@@ -788,17 +883,10 @@ a:hover {
       deleteProjectBtn.style.display = 'none';
       formModal.style.display = 'block';
     }
-    addNewProjectBtn.addEventListener('click', openFormModal);
 
-    // Chiudi modale (form o expanded)
-    function closeModal() {
-      formModal.style.display = 'none';
-    }
-    function closeExpandedModal() {
-      expandedModal.style.display = 'none';
-    }
+    function closeModal() { formModal.style.display = 'none'; }
+    function closeExpandedModal() { expandedModal.style.display = 'none'; }
 
-    // Gestisci chiusura modali con pulsanti X
     document.querySelectorAll('.modal-close').forEach(btn => {
       btn.addEventListener('click', () => {
         closeModal();
@@ -806,25 +894,16 @@ a:hover {
       });
     });
 
-    // Cache dei progetti
     let projectsCache = [];
 
-    // Inizializza: controlla sessione, mostra email e carica progetti
     async function init() {
       const { data: { session }, error } = await supabase.auth.getSession();
-
-      if (error || !session) {
-        await redirectToLogin();
-        return;
-      }
-
+      if (error || !session) return redirectToLogin();
       user = session.user;
       walletAbbreviatedEl.textContent = user.email || 'Unknown User';
-
       await loadProjects();
     }
 
-    // Carica progetti utente
     async function loadProjects() {
       const { data, error } = await supabase
         .from('projects')
@@ -833,8 +912,7 @@ a:hover {
         .order('created_at', { ascending: false });
 
       if (error) {
-        alert('Error loading projects.');
-        console.error(error);
+        showToast('error', 'Error loading projects');
         return;
       }
 
@@ -842,11 +920,9 @@ a:hover {
       renderProjectList(projectsCache);
     }
 
-    // Renderizza lista progetti
     function renderProjectList(projects) {
       projectListEl.innerHTML = '';
       cardCountEl.textContent = `Total Cards: ${projects.length}`;
-
       if (projects.length === 0) {
         projectListEl.innerHTML = '<p>No projects found.</p>';
         return;
@@ -855,73 +931,46 @@ a:hover {
       projects.forEach(proj => {
         const card = document.createElement('div');
         card.className = 'project-card';
-        card.tabIndex = 0;
-
         const createdAtFormatted = new Date(proj.created_at).toLocaleDateString('it-IT');
-
         card.innerHTML = `
           <h3>${proj.project_name}</h3>
           <p class="creation-date">${createdAtFormatted}</p>
           <button class="expand-button" title="Show project details">[|||]</button>
         `;
-
         card.querySelector('.expand-button').addEventListener('click', () => openExpandedModal(proj));
-
         projectListEl.appendChild(card);
       });
     }
 
-    // Filtro ricerca
     searchBar.addEventListener('input', () => {
       const term = searchBar.value.toLowerCase();
       const filtered = projectsCache.filter(p => p.project_name.toLowerCase().includes(term));
       renderProjectList(filtered);
     });
 
-    // Apri modale dettagli progetto
     function openExpandedModal(project) {
       expandedProjectName.textContent = project.project_name;
       expandedProjectDescription.textContent = project.project_description || '(No description)';
       expandedCreationDate.textContent = `Created at: ${new Date(project.created_at).toLocaleString()}`;
 
-      expandedLinksList.innerHTML = '';
-      if (Array.isArray(project.links) && project.links.length) {
-        project.links.forEach(link => {
-          const li = document.createElement('li');
-          const a = document.createElement('a');
-          a.href = link;
-          a.textContent = link;
-          a.target = '_blank';
-          li.appendChild(a);
-          expandedLinksList.appendChild(li);
-        });
-      } else {
-        expandedLinksList.innerHTML = '<li>No links</li>';
-      }
+      expandedLinksList.innerHTML = project.links?.length
+        ? project.links.map(l => `<li><a href="${l}" target="_blank">${l}</a></li>`).join('')
+        : '<li>No links</li>';
 
-      expandedWalletsList.innerHTML = '';
-      if (Array.isArray(project.wallets) && project.wallets.length) {
-        project.wallets.forEach(w => {
-          const li = document.createElement('li');
-          li.textContent = w;
-          expandedWalletsList.appendChild(li);
-        });
-      } else {
-        expandedWalletsList.innerHTML = '<li>No wallets</li>';
-      }
+      expandedWalletsList.innerHTML = project.wallets?.length
+        ? project.wallets.map(w => `<li>${w}</li>`).join('')
+        : '<li>No wallets</li>';
 
       expandedModal.style.display = 'block';
       expandedModal.currentProject = project;
     }
 
-    // Apri modale modifica da dettagli
     editProjectFromExpandedBtn.addEventListener('click', () => {
       if (!expandedModal.currentProject) return;
       openEditModal(expandedModal.currentProject);
       closeExpandedModal();
     });
 
-    // Apri modale modifica progetto
     function openEditModal(project) {
       modalTitle.textContent = 'Edit Project';
       projectIdInput.value = project.id;
@@ -929,113 +978,75 @@ a:hover {
       projectDescriptionInput.value = project.project_description || '';
       linkFieldsContainer.innerHTML = '';
       walletFieldsContainer.innerHTML = '';
-
-      if (Array.isArray(project.links)) {
-        project.links.forEach(link => {
-          createDynamicField(linkFieldsContainer, 'https://example.com/…', 'link').value = link;
-        });
-      }
-      if (Array.isArray(project.wallets)) {
-        project.wallets.forEach(w => {
-          createDynamicField(walletFieldsContainer, '0x1234…abcd', 'wallet').value = w;
-        });
-      }
-
+      (project.links || []).forEach(link =>
+        createDynamicField(linkFieldsContainer, '', 'link').value = link
+      );
+      (project.wallets || []).forEach(w =>
+        createDynamicField(walletFieldsContainer, '', 'wallet').value = w
+      );
       deleteProjectBtn.style.display = 'inline-block';
       formModal.style.display = 'block';
     }
 
-    // Salva progetto (crea o aggiorna)
     saveProjectBtn.addEventListener('click', async () => {
       const id = projectIdInput.value.trim();
       const name = projectNameInput.value.trim();
-
-      if (!name) {
-        alert('Project name is required.');
-        return;
-      }
+      if (!name) return showToast('error', 'Project name is required');
 
       const description = projectDescriptionInput.value.trim();
+      const links = [...linkFieldsContainer.querySelectorAll('input')];
+      const wallets = [...walletFieldsContainer.querySelectorAll('input')];
 
-      // Validazione link e wallet
-      const linksInputs = [...linkFieldsContainer.querySelectorAll('input')];
-      for (const input of linksInputs) {
+      for (const input of [...links, ...wallets]) {
         if (!input.checkValidity()) {
-          alert(`Invalid link: ${input.value}`);
           input.focus();
-          return;
+          return showToast('error', 'Invalid input: ' + input.value);
         }
       }
-      const walletsInputs = [...walletFieldsContainer.querySelectorAll('input')];
-      for (const input of walletsInputs) {
-        if (!input.checkValidity()) {
-          alert(`Invalid wallet: ${input.value}`);
-          input.focus();
-          return;
-        }
-      }
-
-      const links = linksInputs.map(i => i.value.trim()).filter(v => v.length > 0);
-      const wallets = walletsInputs.map(i => i.value.trim()).filter(v => v.length > 0);
 
       const projectData = {
         project_name: name,
         project_description: description,
-        links,
-        wallets,
+        links: links.map(i => i.value.trim()).filter(Boolean),
+        wallets: wallets.map(i => i.value.trim()).filter(Boolean),
         user_id: user.id,
       };
 
-      if (id) {
-        const { error } = await supabase
-          .from('projects')
-          .update(projectData)
-          .eq('id', id);
-
-        if (error) {
-          alert('Error updating project: ' + error.message);
-          return;
-        }
-      } else {
-        const { error } = await supabase
-          .from('projects')
-          .insert(projectData);
-
-        if (error) {
-          alert('Error creating project: ' + error.message);
-          return;
-        }
-      }
-
-      closeModal();
-      await loadProjects();
-    });
-
-    // Cancella progetto
-    deleteProjectBtn.addEventListener('click', async () => {
-      if (!projectIdInput.value) return;
-      if (!confirm('Are you sure you want to delete this project?')) return;
-
-      const { error } = await supabase
-        .from('projects')
-        .delete()
-        .eq('id', projectIdInput.value);
+      const { error } = id
+        ? await supabase.from('projects').update(projectData).eq('id', id)
+        : await supabase.from('projects').insert(projectData);
 
       if (error) {
-        alert('Error deleting project: ' + error.message);
+        showToast('error', 'Save failed: ' + error.message);
         return;
       }
 
+      showToast('success', id ? 'Project updated!' : 'Project created!');
       closeModal();
       await loadProjects();
     });
 
-    // Avvia l’app
+    deleteProjectBtn.addEventListener('click', async () => {
+      const id = projectIdInput.value;
+      if (!id) return;
+      const ok = await showConfirm('Delete this project?');
+      if (!ok) return;
+
+      const { error } = await supabase.from('projects').delete().eq('id', id);
+      if (error) {
+        showToast('error', 'Delete failed: ' + error.message);
+        return;
+      }
+
+      showToast('success', 'Project deleted');
+      closeModal();
+      await loadProjects();
+    });
+
+    addNewProjectBtn.addEventListener('click', openFormModal);
+
     init();
   </script>
-
-  </script>
-
     <!-- Footer e resto del codice (rimane invariato) -->
 
     <style>
@@ -1199,4 +1210,4 @@ a:hover {
     
       </script>
         </body>
-        </html>  
+        </html> 
