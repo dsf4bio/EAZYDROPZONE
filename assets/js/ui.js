@@ -223,7 +223,8 @@ export function friendlyError(err) {
   if (/provider is disabled|web3_provider_disabled/i.test(msg)) {
     return 'Wallet login is not enabled on the server yet (Supabase → Authentication → Providers → Web3).';
   }
-  if (/redirect|uri|domain/i.test(msg) && /web3|siwe|sign in/i.test(msg)) {
+  if (/not allowed on this server|another app|does not match the one in URI|does not use HTTPS/i.test(msg) ||
+      (/redirect|uri|domain/i.test(msg) && /web3|siwe|sign in/i.test(msg))) {
     return 'This site URL is not allowed for wallet login yet (Supabase → Authentication → URL Configuration).';
   }
   if (/rate limit/i.test(msg)) return 'Too many attempts. Please wait a few minutes and try again.';

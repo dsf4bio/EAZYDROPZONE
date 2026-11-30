@@ -98,19 +98,53 @@ export async function signInWithWallet(wallet) {
     return data;
   }
 
-  // Solana: wallets with the Sign-In-With-Solana `signIn` method do everything in one
-  // popup; others need to be connected first so `publicKey` is available.
-  const provider = wallet.provider;
-  if (typeof provider.signIn !== 'function' && !provider.publicKey && typeof provider.connect === 'function') {
-    await provider.connect();
-  }
+  // Solana: we deliberately do NOT use the wallet's own `signIn()` (SIWS) method.
+  // Some wallets format that message differently (e.g. "Chain ID: mainnet"), and
+  // Supabase Auth only accepts "solana:mainnet", so the login fails.
+  // Instead: connect, then sign the exact message built by supabase-js.
   const { data, error } = await supabase.auth.signInWithWeb3({
     chain: 'solana',
     statement: SIGN_IN_STATEMENT,
-    wallet: provider,
+    wallet: await solanaMessageSigner(wallet.provider),
   });
   if (error) throw error;
   return data;
+}
+
+/**
+ * Wraps an injected Solana wallet so supabase-js sees only
+ * { publicKey, signMessage } and always gets a Uint8Array signature back
+ * (Phantom returns { signature }, others a bare Uint8Array).
+ */
+async function solanaMessageSigner(provider) {
+  let connected = null;
+  if (!provider.publicKey || provider.isConnected === false) {
+    connected = await provider.connect();
+  }
+  const publicKey = provider.publicKey || connected?.publicKey;
+  if (!publicKey || typeof publicKey.toBase58 !== 'function') {
+    throw new Error('The Solana wallet did not share an address. Unlock it and try again.');
+  }
+  return {
+    publicKey,
+    async signMessage(message, encoding) {
+      const out = await provider.signMessage(message, encoding);
+      const sig = out instanceof Uint8Array ? out : out?.signature;
+      if (sig instanceof Uint8Array) return sig;
+      if (sig && typeof sig === 'object' && 'length' in sig) return Uint8Array.from(sig);
+      throw new Error('The Solana wallet returned an unexpected signature.');
+    },
+  };
+}
+
+/** True if the EVM wallet already authorised this site (then only the signature popup appears). */
+export async function evmAlreadyConnected(provider) {
+  try {
+    const accounts = await provider.request({ method: 'eth_accounts' });
+    return Array.isArray(accounts) && accounts.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 /** Wallet address used to sign in (from the Supabase identity), if any. */

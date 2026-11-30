@@ -110,9 +110,12 @@ export function createClient() {
           await wallet.request({ method: 'personal_sign', params: ['0x00', address] });
           return signInUser(load(), { chain, address });
         }
-        let address;
-        if (wallet.signIn) { const out = await wallet.signIn({ statement }); address = out.address; }
-        else { await wallet.signMessage(new Uint8Array([1])); address = wallet.publicKey.toBase58(); }
+        // like supabase-js: uses signIn() if present, else signMessage() + publicKey, and
+        // insists on a Uint8Array signature
+        if (wallet.signIn) throw new Error('test: app should not use the wallet signIn() method');
+        const sig = await wallet.signMessage(new TextEncoder().encode('message'), 'utf8');
+        if (!(sig instanceof Uint8Array)) throw new Error('@supabase/auth-js: Wallet signMessage() API returned an recognized value');
+        const address = wallet.publicKey.toBase58();
         return signInUser(load(), { chain, address });
       },
       async signInWithPassword({ email }) { return signInUser(load(), { email }); },

@@ -6,8 +6,11 @@ import {
 } from './ui.js';
 import * as db from './data.js';
 import {
-  isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS,
+  isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, suggestedTasks,
 } from './tasks.js';
+import {
+  loadCatalog, searchCatalog, tokenlessByTvl, projectFromCatalog, projectFromText, compactUsd, chainLabel,
+} from './catalog.js';
 import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js';
 
 // ---------------------------------------------------------------------
@@ -99,7 +102,7 @@ function setupChrome() {
   });
   $('btn-wallets').addEventListener('click', openWallets);
   $('btn-export').addEventListener('click', openExport);
-  $('btn-new').addEventListener('click', () => openProjectForm());
+  $('btn-new').addEventListener('click', () => openQuickAdd());
   $('search').addEventListener('input', (e) => { state.filter.q = e.target.value.trim().toLowerCase(); renderProjects(); });
   $('chain-filter').addEventListener('change', (e) => { state.filter.chain = e.target.value; renderProjects(); });
   document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copyText(b.dataset.copy)));
@@ -110,7 +113,7 @@ function setupChrome() {
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('.overlay') || /input|textarea|select/i.test(document.activeElement?.tagName)) return;
     if (e.key === '/') { e.preventDefault(); $('search').focus(); }
-    if (e.key === 'n') { e.preventDefault(); openProjectForm(); }
+    if (e.key === 'n') { e.preventDefault(); openQuickAdd(); }
   });
 }
 
@@ -192,8 +195,11 @@ function stat(label, value, sub, extra = {}) {
 function renderStats() {
   const active = state.projects.filter((p) => ACTIVE.has(p.status));
   const claimable = state.projects.filter((p) => p.status === 'claimable').length;
-  const today = todayTasks();
+  const all = todayTasks();
+  const today = all.filter((t) => t.recurrence !== 'weekly');
+  const weekly = all.filter((t) => t.recurrence === 'weekly');
   const done = today.filter((t) => isDone(t)).length;
+  const weekDone = weekly.filter((t) => isDone(t)).length;
   const next = upcomingItems(365).find((i) => new Date(i.when) >= new Date());
   const cost = state.projects.reduce((s, p) => s + p.cost_usd, 0);
   const reward = state.projects.reduce((s, p) => s + p.reward_usd, 0);
@@ -201,7 +207,10 @@ function renderStats() {
 
   setChildren($('stats'),
     stat('Active projects', active.length, claimable ? `${claimable} ready to claim` : `${state.projects.length} total`, { valueClass: 'accent' }),
-    stat("Today's tasks", `${done}/${today.length}`, today.length ? (done === today.length ? 'All done — nice!' : `${today.length - done} left`) : 'No tasks yet', { progress: today.length ? done / today.length : 0 }),
+    stat("Today's tasks", `${done}/${today.length}`,
+      [today.length ? (done === today.length ? 'All done — nice!' : `${today.length - done} left`) : 'Nothing due today',
+        weekly.length ? `${weekDone}/${weekly.length} this week` : null].filter(Boolean).join(' · '),
+      { progress: today.length ? done / today.length : 0 }),
     stat('Next deadline', next ? relativeTime(next.when) : '—', next ? `${next.title} · ${next.project.project_name}` : 'Nothing scheduled'),
     stat('Net result', formatMoney(net), `${formatMoney(reward)} rewards − ${formatMoney(cost)} costs`, { valueClass: net > 0 ? 'pos' : net < 0 ? 'neg' : '' }),
   );
@@ -227,19 +236,31 @@ function taskRow(task, { showProject = false, onChange } = {}) {
   );
 }
 
+let weekOpen = null; // remembers if the user opened/closed "This week"
+
 function renderToday() {
-  const list = todayTasks();
+  const all = todayTasks();
+  const list = all.filter((t) => t.recurrence !== 'weekly');
+  const weekly = all.filter((t) => t.recurrence === 'weekly');
   const done = list.filter((t) => isDone(t)).length;
+  const weekDone = weekly.filter((t) => isDone(t)).length;
   $('today-sub').textContent = list.length ? `${done} of ${list.length} done` : '';
   const box = $('today-list');
-  if (!list.length) {
+  if (!all.length) {
     setChildren(box, el('div', { class: 'empty' },
       state.projects.length
-        ? 'No tasks for today. Open a project and add daily or weekly tasks.'
-        : 'Add your first project to start tracking tasks.'));
+        ? 'No tasks yet. Open a project and add daily or weekly tasks.'
+        : 'Add your first project: suggested tasks are created for you.'));
     return;
   }
-  setChildren(box, ...list.map((t) => taskRow(t, { showProject: true })));
+  const week = weekly.length ? el('details', { class: 'week', open: (weekOpen ?? weekly.length <= 3) || null },
+    el('summary', {}, `This week · ${weekDone}/${weekly.length} done`),
+    el('div', { class: 'task-list' }, weekly.map((t) => taskRow(t, { showProject: true })))) : null;
+  week?.querySelector('summary').addEventListener('click', () => { weekOpen = !week.open; });
+  setChildren(box,
+    list.length ? list.map((t) => taskRow(t, { showProject: true }))
+      : el('p', { class: 'muted', style: { margin: '0.2rem 0.6rem', fontSize: '0.88rem' } }, 'Nothing due today 🎉'),
+    week);
 }
 
 function renderUpcoming() {
@@ -303,8 +324,8 @@ function renderProjects() {
   const grid = $('project-grid');
   if (!state.projects.length) {
     setChildren(grid, el('div', { class: 'empty', style: { gridColumn: '1 / -1' } },
-      el('p', { style: { margin: '0 0 0.8rem' } }, 'No projects yet. Add the airdrops and points programs you are farming.'),
-      el('button', { class: 'btn btn-primary', type: 'button', onclick: () => openProjectForm() }, icon('plus', 16), 'Add your first project')));
+      el('p', { style: { margin: '0 0 0.8rem' } }, 'No projects yet. Search a protocol or paste its website: name, logo, chain, category and tasks are filled in for you.'),
+      el('button', { class: 'btn btn-primary', type: 'button', onclick: () => openQuickAdd() }, icon('plus', 16), 'Add your first project')));
     return;
   }
   if (!list.length) {
@@ -331,7 +352,7 @@ function projectCard(p) {
     onclick: () => openProject(p),
   },
   el('div', { class: 'p-top' },
-    el('h3', { class: 'p-name', title: p.project_name }, p.project_name),
+    el('div', { class: 'p-title' }, logo(p, 26), el('h3', { class: 'p-name', title: p.project_name }, p.project_name)),
     el('span', { class: `badge status-${p.status}` }, st.label)),
   el('div', { class: 'p-meta' },
     p.chain ? el('span', {}, p.chain) : null,
@@ -381,6 +402,141 @@ function rerenderTaskViews(after) {
 }
 
 // ---------------------------------------------------------------------
+// Logo + quick status
+// ---------------------------------------------------------------------
+function logo(p, size = 28) {
+  const src = safeUrl(p.logo_url);
+  const letter = (p.project_name || '?').trim().charAt(0).toUpperCase();
+  const box = el('span', { class: 'logo', style: { width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * 0.45)}px` }, 'aria-hidden': 'true' }, letter);
+  if (src) {
+    const img = el('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+    img.addEventListener('error', () => img.remove());
+    box.appendChild(img);
+  }
+  return box;
+}
+
+function statusSelect(p, after) {
+  const select = el('select', { class: `status-select status-${p.status}`, 'aria-label': 'Status', title: 'Change status' },
+    STATUSES.map((s) => el('option', { value: s.id, selected: p.status === s.id }, s.label)));
+  select.addEventListener('change', async () => {
+    const previous = p.status;
+    try {
+      const saved = await db.saveProject(state.user.id, { status: select.value }, p.id);
+      state.projects = state.projects.map((x) => (x.id === saved.id ? saved : x));
+      renderAll();
+      after?.();
+      toast(`Status: ${STATUS[saved.status].label}`, 'success', 1800);
+    } catch (err) {
+      select.value = previous;
+      toast(friendlyError(err), 'error');
+    }
+  });
+  return select;
+}
+
+// ---------------------------------------------------------------------
+// Quick add: search the catalog or paste a link → everything filled in
+// ---------------------------------------------------------------------
+function openQuickAdd() {
+  const input = el('input', {
+    type: 'search', class: 'input qa-input', autocomplete: 'off', spellcheck: 'false', maxlength: '120',
+    placeholder: 'Search a protocol (e.g. Lighter) or paste its website', 'aria-label': 'Search protocol or paste link',
+  });
+  const withTasks = el('input', { type: 'checkbox', checked: true });
+  const results = el('div', { class: 'qa-results', 'aria-live': 'polite' });
+  let catalog = null;
+  let creating = false;
+
+  const existing = (entry) => state.projects.find((x) => (entry.slug && x.source_slug === entry.slug)
+    || x.project_name.toLowerCase() === entry.name.toLowerCase());
+
+  const row = (entry) => {
+    const already = existing(entry);
+    return el('button', {
+      class: 'qa-row', type: 'button', dataset: { slug: entry.slug || '' },
+      onclick: () => (already ? (close(), openProject(already)) : create(projectFromCatalog(entry))),
+    },
+    logo({ logo_url: entry.logo, project_name: entry.name }, 32),
+    el('span', { class: 'qa-main' },
+      el('span', { class: 'qa-name' }, entry.name),
+      el('span', { class: 'qa-meta' }, [entry.category, chainLabel(entry.chains), entry.tvl ? `TVL ${compactUsd(entry.tvl)}` : null].filter(Boolean).join(' · '))),
+    already ? el('span', { class: 'badge' }, 'Added')
+      : entry.token ? el('span', { class: 'badge', title: 'Token already launched' }, `$${entry.token}`)
+        : el('span', { class: 'badge ok', title: 'No token yet' }, 'No token'));
+  };
+
+  const manualRow = (q) => el('button', { class: 'qa-row qa-manual', type: 'button', onclick: () => create(projectFromText(q)) },
+    el('span', { class: 'logo', style: { width: '32px', height: '32px' } }, icon('plus', 16)),
+    el('span', { class: 'qa-main' },
+      el('span', { class: 'qa-name' }, `Add “${q.trim().slice(0, 60)}”`),
+      el('span', { class: 'qa-meta' }, 'Not in the list? Create it with just the name — add details later.')));
+
+  const draw = () => {
+    const q = input.value.trim();
+    if (catalog === null) {
+      setChildren(results, el('p', { class: 'muted qa-note' }, el('span', { class: 'spinner' }), ' Loading protocol catalog…'), q ? manualRow(q) : null);
+      return;
+    }
+    if (!q) {
+      const picks = tokenlessByTvl(catalog, 6, new Set(state.projects.map((p) => p.source_slug).filter(Boolean)));
+      setChildren(results,
+        picks.length ? el('div', { class: 'qa-label' }, 'No token yet, highest TVL — possible airdrop candidates (not a guarantee)') : null,
+        picks.map(row),
+        !catalog.length ? el('p', { class: 'muted qa-note' }, 'Catalog unavailable right now: type a name to add it manually.') : null);
+      return;
+    }
+    const found = searchCatalog(catalog, q);
+    setChildren(results, found.map(row), manualRow(q));
+  };
+
+  let t;
+  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(draw, 120); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); results.querySelector('.qa-row')?.click(); }
+  });
+
+  async function create(values) {
+    if (creating) return;
+    creating = true;
+    results.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    try {
+      if (state.loginWallet && !values.wallets) {
+        const { address, chain } = state.loginWallet;
+        values.wallets = [chain === 'evm' ? address.toLowerCase() : address];
+      }
+      const project = await db.saveProject(state.user.id, values);
+      state.projects.unshift(project);
+      if (withTasks.checked) {
+        const list = suggestedTasks(project);
+        for (let i = 0; i < list.length; i++) {
+          try { state.tasks.push(await db.addTask(state.user.id, project.id, list[i], i)); } catch (err) { console.warn(err); }
+        }
+      }
+      close();
+      renderAll();
+      toast(`${project.project_name} added`, 'success');
+      openProject(project);
+    } catch (err) {
+      toast(`Could not add: ${friendlyError(err)}`, 'error', 7000);
+      creating = false;
+      draw();
+    }
+  }
+
+  const close = openModal({
+    title: 'Add project',
+    body: [
+      input,
+      el('label', { class: 'qa-opt' }, withTasks, 'Add suggested tasks for this type of project'),
+      results,
+    ],
+  });
+  draw();
+  loadCatalog().then((list) => { catalog = list; draw(); });
+}
+
+// ---------------------------------------------------------------------
 // Project detail
 // ---------------------------------------------------------------------
 function openProject(project) {
@@ -390,7 +546,6 @@ function openProject(project) {
   const draw = () => {
     const p = projectById(project.id);
     if (!p) { close?.(); return; }
-    const st = STATUS[p.status] || STATUS.farming;
     const tasks = tasksOf(p.id);
     const links = (p.links || []).map((l) => ({ raw: l, url: safeUrl(l) }));
     const net = p.reward_usd - p.cost_usd;
@@ -438,17 +593,25 @@ function openProject(project) {
     });
 
     setChildren(body,
-      el('div', { class: 'detail-badges' },
-        el('span', { class: `badge status-${p.status}` }, st.label),
+      el('div', { class: 'detail-head' },
+        logo(p, 40),
+        el('div', { class: 'detail-badges' },
+          statusSelect(p, draw),
+          p.token_symbol ? el('span', { class: 'badge', title: 'Token already launched' }, `$${p.token_symbol}`)
+            : p.source ? el('span', { class: 'badge ok', title: 'No token yet: a possible airdrop candidate (not a guarantee)' }, 'No token yet') : null,
         p.chain ? el('span', { class: 'badge' }, p.chain) : null,
         p.category ? el('span', { class: 'badge' }, p.category) : null,
-        ...(p.tags || []).map((t) => el('span', { class: 'badge' }, `#${t}`))),
+        ...(p.tags || []).map((t) => el('span', { class: 'badge' }, `#${t}`)))),
       p.project_description ? el('p', { class: 'detail-desc' }, p.project_description) : null,
-      el('div', { class: 'kpis' },
-        kpi('Points', p.points != null && p.points !== '' ? Number(p.points).toLocaleString() : '—'),
-        kpi('Season', p.season || '—'),
-        kpi(p.deadline_label || 'Next deadline', p.next_deadline ? relativeTime(p.next_deadline) : '—', p.next_deadline ? formatDate(p.next_deadline, true) : null),
-        kpi('Net result', p.reward_usd || p.cost_usd ? formatMoney(net) : '—', `${formatMoney(p.reward_usd)} − ${formatMoney(p.cost_usd)}`)),
+      (() => {
+        const items = [
+          p.points != null && p.points !== '' ? kpi('Points', Number(p.points).toLocaleString()) : null,
+          p.season ? kpi('Season', p.season) : null,
+          p.next_deadline ? kpi(p.deadline_label || 'Next deadline', relativeTime(p.next_deadline), formatDate(p.next_deadline, true)) : null,
+          p.reward_usd || p.cost_usd ? kpi('Net result', formatMoney(net), `${formatMoney(p.reward_usd)} − ${formatMoney(p.cost_usd)}`) : null,
+        ].filter(Boolean);
+        return items.length ? el('div', { class: 'kpis' }, items) : null;
+      })(),
       el('div', {},
         el('div', { class: 'sub-title' }, el('span', {}, 'Tasks'), el('span', {}, tasks.length ? `${tasks.filter((t) => isDone(t)).length}/${tasks.length} done` : '')),
         taskList,
@@ -564,15 +727,18 @@ function openProjectForm(project = null) {
   const form = el('form', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' }, novalidate: true },
     myWallets, deadlineLabels,
     field('Project name *', f.name),
-    el('div', { class: 'grid-3' }, field('Status', f.status), field('Chain', f.chain), field('Category', f.category)),
-    field('Description', f.description),
-    el('div', { class: 'grid-2' }, field('Next deadline', f.deadline), field('Deadline type', f.deadlineLabel)),
-    el('div', { class: 'grid-2' }, field('Points', f.points, 'Your current points, if the program has them'), field('Season', f.season)),
-    el('div', { class: 'grid-2' }, field('Costs (USD)', f.cost, 'Gas, bridges, fees spent so far'), field('Rewards (USD)', f.reward, 'Value received / claimed')),
-    field('Tags', f.tags, 'Comma separated'),
-    field(`Links (max ${MAX_LINKS})`, links.node),
-    field(`Wallets used (max ${MAX_WALLETS})`, wallets.node),
-    field('Notes', f.notes),
+    el('div', { class: 'grid-3' }, field('Status', f.status), field('Next deadline', f.deadline), field('Deadline type', f.deadlineLabel)),
+    el('details', { class: 'more', open: !project || null },
+      el('summary', {}, 'More details', el('span', { class: 'muted' }, ' — chain, points, costs, links, wallets, notes')),
+      el('div', { class: 'more-body' },
+        el('div', { class: 'grid-2' }, field('Chain', f.chain), field('Category', f.category)),
+        field('Description', f.description),
+        el('div', { class: 'grid-2' }, field('Points', f.points, 'Your current points, if the program has them'), field('Season', f.season)),
+        el('div', { class: 'grid-2' }, field('Costs (USD)', f.cost, 'Gas, bridges, fees spent so far'), field('Rewards (USD)', f.reward, 'Value received / claimed')),
+        field('Tags', f.tags, 'Comma separated'),
+        field(`Links (max ${MAX_LINKS})`, links.node),
+        field(`Wallets used (max ${MAX_WALLETS})`, wallets.node),
+        field('Notes', f.notes))),
   );
 
   const save = el('button', { class: 'btn btn-primary', type: 'button' }, project ? 'Save changes' : 'Create project');
