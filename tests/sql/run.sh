@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Runs the migration twice on a throw-away local Postgres and checks its behaviour.
+# Usage: tests/sql/run.sh   (needs Postgres binaries: initdb, pg_ctl, psql)
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+BIN="${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | tail -1)}"
+TMP="$(mktemp -d)"
+trap '"$BIN/pg_ctl" -D "$TMP/data" stop -m fast >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
+"$BIN/initdb" -D "$TMP/data" -U postgres >/dev/null
+"$BIN/pg_ctl" -D "$TMP/data" -o "-k $TMP -p 54329 -c listen_addresses=''" -l "$TMP/log" start >/dev/null
+PSQL=(psql -h "$TMP" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q)
+"${PSQL[@]}" -c "create database t" postgres
+"${PSQL[@]}" -d t -f "$ROOT/tests/sql/supabase_stub.sql"
+"${PSQL[@]}" -d t -f "$ROOT/tests/sql/legacy_schema.sql"
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130_wallet_mvp.sql"
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130_wallet_mvp.sql"   # idempotent
+"${PSQL[@]}" -d t -f "$ROOT/tests/sql/checks.sql"

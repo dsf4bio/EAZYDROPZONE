@@ -1,0 +1,56 @@
+/* Landing / login page */
+body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(ellipse at 30% 20%, #0b1424 0%, var(--bg) 60%); }
+
+.landing {
+  flex: 1; width: 100%; max-width: 1140px; margin: 0 auto; padding: 6vh 24px 3rem;
+  display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3.5rem; align-items: center;
+}
+.brand { font-family: var(--display); font-weight: 700; letter-spacing: 0.08em; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+.brand-mark { font-size: 1.4rem; }
+.hero h1 { font-family: var(--display); font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.1; margin: 0 0 1.2rem; letter-spacing: 0.02em; }
+.glow { color: var(--accent); text-shadow: 0 0 18px rgba(0, 255, 224, 0.55), 0 0 42px rgba(0, 255, 224, 0.25); animation: glow 3.5s ease-in-out infinite; }
+@keyframes glow { 50% { text-shadow: 0 0 26px rgba(0, 255, 224, 0.75), 0 0 70px rgba(0, 255, 224, 0.35); } }
+.lead { font-size: 1.08rem; color: #b8c4de; max-width: 560px; margin: 0 0 1.6rem; }
+.features { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; color: #c9d3ea; }
+.features li { display: flex; align-items: center; gap: 0.7rem; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); flex: none; }
+
+.login-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 1.8rem;
+  backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 255, 224, 0.07);
+}
+.login-card h2 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 0.3rem; color: var(--accent); letter-spacing: 0.04em; }
+.small { font-size: 0.86rem; margin: 0 0 1.2rem; }
+
+.wallet-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.wallet-group-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0.4rem 0 0.1rem; }
+.wallet-btn {
+  display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.8rem 0.95rem; border-radius: 12px;
+  background: var(--bg-2); border: 1px solid rgba(255, 255, 255, 0.09); cursor: pointer; text-align: left; transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+.wallet-btn:hover { border-color: var(--line-strong); background: #0f1424; transform: translateY(-1px); }
+.wallet-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.wallet-btn .w-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #1b2133; font-size: 1rem; overflow: hidden; flex: none; }
+.wallet-btn .w-icon img { width: 100%; height: 100%; object-fit: cover; }
+.wallet-btn .w-name { font-weight: 600; flex: 1; }
+.wallet-btn .spinner { width: 16px; height: 16px; border: 2px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.no-wallet { display: flex; flex-direction: column; gap: 0.5rem; }
+.no-wallet p { margin: 0 0 0.3rem; color: var(--muted); font-size: 0.9rem; }
+
+.safety { display: flex; gap: 0.7rem; margin: 1.2rem 0 0.6rem; padding: 0.8rem 0.9rem; border-radius: 12px; background: rgba(55, 214, 122, 0.07); border: 1px solid rgba(55, 214, 122, 0.22); }
+.safety p { margin: 0; font-size: 0.82rem; color: #b9d8c6; }
+
+.email-login { margin-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 0.9rem; }
+.email-login summary { cursor: pointer; font-size: 0.86rem; color: var(--text); }
+.email-login summary .muted { font-size: 0.78rem; }
+.email-form { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.9rem; }
+.email-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
+.landing-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 1.2rem 24px; font-size: 0.78rem; color: var(--muted); max-width: 1140px; width: 100%; margin: 0 auto; }
+
+@media (max-width: 880px) {
+  .landing { grid-template-columns: 1fr; gap: 2rem; padding-top: 4vh; }
+  .features { display: none; }
+}
