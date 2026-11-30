@@ -101,14 +101,27 @@ function renderCard(container, donated) {
 // ---------------------------------------------------------------------
 // Verification (Edge Function verify-donation), with polling while pending
 // ---------------------------------------------------------------------
+export const FUNCTION_NAME = 'verify-donation';
+
 async function callVerify(chain, tx) {
-  const { data, error } = await supabase.functions.invoke('verify-donation', { body: { chain, tx } });
-  if (!error) return data;
+  let res;
   try {
-    const body = await error.context?.json?.();
-    if (body) return body;
-  } catch { /* not JSON */ }
-  return { status: 'error', reason: /Failed to send|not found|404/i.test(error.message) ? 'not_deployed' : 'chain_unreachable' };
+    res = await supabase.functions.invoke(FUNCTION_NAME, { body: { chain, tx } });
+  } catch (err) {
+    return { status: 'error', reason: 'network', detail: String(err?.message || err) };
+  }
+  const { data, error } = res;
+  if (!error) return data;
+  let body = null;
+  try { body = await error.context?.json?.(); } catch { /* not JSON */ }
+  const status = error.context?.status;
+  // Supabase answers 404 / NOT_FOUND when no function has this exact name
+  if (status === 404 || body?.code === 'NOT_FOUND' || /not found/i.test(body?.message || '')) {
+    return { status: 'error', reason: 'not_deployed', detail: body?.message || error.message };
+  }
+  if (body?.status) return body;
+  if (/Failed to send|fetch/i.test(error.message)) return { status: 'error', reason: 'network', detail: error.message };
+  return { status: 'error', reason: 'server', detail: body?.message || body?.error || error.message };
 }
 
 async function verifyLoop(chain, tx, setStatus) {
@@ -125,8 +138,10 @@ async function verifyLoop(chain, tx, setStatus) {
 
 function explain(r) {
   if (r.status === 'pending_timeout') return 'Still not confirmed. Come back later and verify again with the same transaction.';
-  if (r.reason === 'not_deployed') return 'Donation check is not active yet on the server. Your donation is safe: verify again later.';
-  return REASONS[r.reason] || 'The donation could not be verified.';
+  if (r.reason === 'not_deployed') return `Donation check not found on the server: the Supabase Edge Function must be named exactly "${FUNCTION_NAME}". Your donation is safe, verify it again later.`;
+  if (r.reason === 'network') return `The donation check could not be reached (${r.detail || 'network error'}). Your donation is safe, try again in a minute.`;
+  const text = REASONS[r.reason] || 'The donation could not be verified.';
+  return r.detail ? `${text} (${r.detail})` : text;
 }
 
 async function finish(r, close) {
@@ -216,7 +231,8 @@ function openEth() {
       try {
         await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: net.chainId }] });
       } catch (err) {
-        if (err?.code === 4902 && net.add) {
+        const code = err?.code ?? err?.data?.originalError?.code;
+        if ((code === 4902 || /unrecognized chain|not been added|unknown chain/i.test(err?.message || '')) && net.add) {
           await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: net.chainId, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, ...net.add }] });
         } else throw err;
       }
