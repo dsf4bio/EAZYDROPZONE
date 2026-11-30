@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EasyDropZone · EVM ve Solana için ücretsiz airdrop takip aracı</title>
+  <meta name="description" content="Kripto airdroplarını, puan programlarını, günlük görevleri, snapshotları ve claimleri tek bir ücretsiz panelde takip et. MetaMask veya Phantom ile giriş, kayıt yok." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://eazydropzone.vercel.app/tr" />
+  <link rel="alternate" hreflang="en" href="https://eazydropzone.vercel.app/" />
+  <link rel="alternate" hreflang="it" href="https://eazydropzone.vercel.app/it" />
+  <link rel="alternate" hreflang="es" href="https://eazydropzone.vercel.app/es" />
+  <link rel="alternate" hreflang="pt" href="https://eazydropzone.vercel.app/pt" />
+  <link rel="alternate" hreflang="fr" href="https://eazydropzone.vercel.app/fr" />
+  <link rel="alternate" hreflang="de" href="https://eazydropzone.vercel.app/de" />
+  <link rel="alternate" hreflang="tr" href="https://eazydropzone.vercel.app/tr" />
+  <link rel="alternate" hreflang="ru" href="https://eazydropzone.vercel.app/ru" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://eazydropzone.vercel.app/zh" />
+  <link rel="alternate" hreflang="ko" href="https://eazydropzone.vercel.app/ko" />
+  <link rel="alternate" hreflang="ja" href="https://eazydropzone.vercel.app/ja" />
+  <link rel="alternate" hreflang="vi" href="https://eazydropzone.vercel.app/vi" />
+  <link rel="alternate" hreflang="id" href="https://eazydropzone.vercel.app/id" />
+  <link rel="alternate" hreflang="x-default" href="https://eazydropzone.vercel.app/" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="EasyDropZone" />
+  <meta name="apple-mobile-web-app-title" content="EasyDropZone" />
+
+  <!-- Open Graph / social previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EasyDropZone" />
+  <meta property="og:title" content="EasyDropZone · EVM ve Solana için ücretsiz airdrop takip aracı" />
+  <meta property="og:description" content="Kripto airdroplarını, puan programlarını, günlük görevleri, snapshotları ve claimleri tek bir ücretsiz panelde takip et. MetaMask veya Phantom ile giriş, kayıt yok." />
+  <meta property="og:url" content="https://eazydropzone.vercel.app/tr" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="pt_BR" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta property="og:locale:alternate" content="de_DE" />
+  <meta property="og:locale:alternate" content="ru_RU" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:locale:alternate" content="ja_JP" />
+  <meta property="og:locale:alternate" content="vi_VN" />
+  <meta property="og:locale:alternate" content="id_ID" />
+  <meta property="og:image" content="https://eazydropzone.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="EasyDropZone: Hiçbir airdropu kaçırma." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EasyDropZone · EVM ve Solana için ücretsiz airdrop takip aracı" />
+  <meta name="twitter:description" content="Kripto airdroplarını, puan programlarını, günlük görevleri, snapshotları ve claimleri tek bir ücretsiz panelde takip et. MetaMask veya Phantom ile giriş, kayıt yok." />
+  <meta name="twitter:image" content="https://eazydropzone.vercel.app/og-image.png" />
+
+  <!-- icons / app -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/landing.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://eazydropzone.vercel.app/#organization",
+      "name": "EasyDropZone",
+      "alternateName": [
+        "EazyDropZone",
+        "Easy Drop Zone",
+        "Eazy Drop Zone",
+        "EasyDropZone airdrop tracker"
+      ],
+      "url": "https://eazydropzone.vercel.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://eazydropzone.vercel.app/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://eazydropzone.vercel.app/#website",
+      "name": "EasyDropZone",
+      "alternateName": [
+        "EazyDropZone",
+        "Easy Drop Zone",
+        "Eazy Drop Zone",
+        "EasyDropZone airdrop tracker"
+      ],
+      "url": "https://eazydropzone.vercel.app/",
+      "publisher": {
+        "@id": "https://eazydropzone.vercel.app/#organization"
+      },
+      "inLanguage": [
+        "en",
+        "it",
+        "es",
+        "pt",
+        "fr",
+        "de",
+        "tr",
+        "ru",
+        "zh-Hans",
+        "ko",
+        "ja",
+        "vi",
+        "id"
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://eazydropzone.vercel.app/tr#app",
+      "name": "EasyDropZone",
+      "url": "https://eazydropzone.vercel.app/tr",
+      "description": "Kripto airdroplarını, puan programlarını, günlük görevleri, snapshotları ve claimleri tek bir ücretsiz panelde takip et. MetaMask veya Phantom ile giriş, kayıt yok.",
+      "inLanguage": "tr",
+      "applicationCategory": "FinanceApplication",
+      "applicationSubCategory": "Crypto airdrop tracker",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires a browser wallet such as MetaMask or Phantom",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Günlük ve haftalık görevler",
+        "Tüm tarihler tek bakışta",
+        "EVM ve Solana cüzdanları",
+        "Gerçek sonuçlar",
+        "Her projenin durumu",
+        "Verilerin dışa aktarılabilir"
+      ],
+      "image": "https://eazydropzone.vercel.app/og-image.png",
+      "publisher": {
+        "@id": "https://eazydropzone.vercel.app/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://eazydropzone.vercel.app/tr#webpage",
+      "url": "https://eazydropzone.vercel.app/tr",
+      "name": "EasyDropZone · EVM ve Solana için ücretsiz airdrop takip aracı",
+      "description": "Kripto airdroplarını, puan programlarını, günlük görevleri, snapshotları ve claimleri tek bir ücretsiz panelde takip et. MetaMask veya Phantom ile giriş, kayıt yok.",
+      "inLanguage": "tr",
+      "isPartOf": {
+        "@id": "https://eazydropzone.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://eazydropzone.vercel.app/tr#app"
+      },
+      "primaryImageOfPage": "https://eazydropzone.vercel.app/og-image.png",
+      "dateModified": "2026-11-30"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://eazydropzone.vercel.app/tr#faq",
+      "inLanguage": "tr",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "EasyDropZone nedir?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "EasyDropZone, kripto airdroplarını ve puan programlarını takip etmek için ücretsiz bir paneldir. Tüm projeler, görevler, tarihler ve cüzdanlar EVM ağlarında ve Solana'da tek yerde."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ücretsiz mi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evet. EasyDropZone ücretsizdir ve kayıt gerekmez: cüzdanın senin hesabındır."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Cüzdanımı bağlamak güvenli mi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Giriş sadece bir metin mesajını imzalamanı ister. İşlem göndermez, gas ücreti yoktur ve fonlarına erişim vermez. Asla seed phrase istemeyiz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Hangi cüzdanlar ve blokzincirler destekleniyor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack ve diğer tarayıcı cüzdanları; Ethereum, Base, Arbitrum, BNB Chain ve diğer EVM ağlarında ve Solana'da."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "EasyDropZone airdrop garanti eder mi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. Aktiviteni düzenlemene yardımcı olur, ama kimse bir airdropu garanti edemez. Yatırım tavsiyesi değildir: claim öncesi her zaman resmi kanalları kontrol et."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Verilerimi dışa aktarabilir miyim?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evet. Projelerini istediğin zaman CSV dosyası veya tam JSON yedeği olarak indirebilirsin."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://eazydropzone.vercel.app/tr#howto",
+      "name": "Nasıl çalışır",
+      "inLanguage": "tr",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Cüzdanını bağla",
+          "text": "MetaMask, Rabby, Phantom veya herhangi bir EVM ya da Solana cüzdanıyla giriş yap. Tek ücretsiz imza, işlem yok."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Projelerini ekle",
+          "text": "Farmladığın her airdrop için bir kart oluştur: açıklama, görevler, linkler ve kullandığın cüzdanlar."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Her gün farmla",
+          "text": "Günlük ve haftalık görevlerini işaretle, serini koru ve hiçbir snapshot ya da claim penceresini kaçırma."
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <!-- background: soft aurora + 3D coins and parachutes (decorative) -->
+  <div class="scene" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <canvas id="gl" class="gl"></canvas>
+  </div>
+
+  <main>
+    <div class="landing">
+      <section class="hero">
+        <div class="brand"><span class="brand-chute" id="brand-chute"></span>EasyDropZone</div>
+        <h1>
+          <span class="line">Hiçbir airdropu</span>
+          <span class="line glow">kaçırma.</span>
+        </h1>
+        <p class="lead">EVM ve Solana üzerindeki tüm projelerinin puanları, görevleri, snapshotları ve claimleri tek panelde.</p>
+
+        <button class="btn btn-primary btn-connect" id="btn-connect" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">Cüzdanı bağla</span>
+        </button>
+
+        <div class="chips">
+          <span class="pill"><span class="coin-dot eth" aria-hidden="true">Ξ</span>EVM</span>
+          <span class="pill"><span class="coin-dot sol" aria-hidden="true">◎</span>Solana</span>
+          <span class="pill"><span class="coin-dot gift" aria-hidden="true">🎁</span>Ücretsiz</span>
+          <span class="pill"><span class="coin-dot ok" aria-hidden="true">✓</span>Kayıt yok</span>
+        </div>
+      </section>
+
+      <!-- decorative live "claim" card -->
+      <section class="showcase" aria-hidden="true">
+        <div class="claim-card" id="claim-card">
+          <div class="cc-head">
+            <span class="cc-proj"><span class="cc-logo" id="cc-logo"></span>DROP Season 2</span>
+            <span class="cc-live"><span class="live-dot"></span>Claim live</span>
+          </div>
+
+          <div class="cc-label">Your allocation</div>
+          <div class="cc-amount"><span id="cc-counter">0.00</span><span class="cc-sym">$DROP</span></div>
+          <div class="cc-usd">≈ $<span id="cc-usd">0</span></div>
+
+          <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#00ffe0" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#00ffe0" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path class="spark-area" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6 L300 80 L0 80 Z" fill="url(#sg)" />
+            <path class="spark-line" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6" fill="none" stroke="#00ffe0" stroke-width="2.5" />
+            <circle class="spark-dot" cx="300" cy="6" r="4" fill="#00ffe0" />
+          </svg>
+
+          <div class="cc-stats">
+            <div><small>Points</small><b id="cc-points">125,400</b></div>
+            <div><small>Rank</small><b>Top 3%</b></div>
+            <div><small>Window closes</small><b id="cc-countdown">2d 14h</b></div>
+          </div>
+
+          <div class="cc-claim">
+            <span class="claim-btn" id="claim-btn"><span class="btn-shine"></span>Claim</span>
+            <span class="claim-ring"></span>
+          </div>
+
+          <div class="feed" id="feed"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="info">
+      <section class="block reveal" aria-labelledby="how-title">
+        <h2 id="how-title">Nasıl çalışır</h2>
+        <ol class="steps">
+          <li class="step"><span class="step-n">1</span><h3>Cüzdanını bağla</h3><p>MetaMask, Rabby, Phantom veya herhangi bir EVM ya da Solana cüzdanıyla giriş yap. Tek ücretsiz imza, işlem yok.</p></li>
+          <li class="step"><span class="step-n">2</span><h3>Projelerini ekle</h3><p>Farmladığın her airdrop için bir kart oluştur: açıklama, görevler, linkler ve kullandığın cüzdanlar.</p></li>
+          <li class="step"><span class="step-n">3</span><h3>Her gün farmla</h3><p>Günlük ve haftalık görevlerini işaretle, serini koru ve hiçbir snapshot ya da claim penceresini kaçırma.</p></li>
+        </ol>
+      </section>
+
+      <section class="block reveal" aria-labelledby="features-title">
+        <h2 id="features-title">Airdrop farmlamak için ihtiyacın olan her şey</h2>
+        <div class="features">
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><h3>Günlük ve haftalık görevler</h3><p>Her gün veya her hafta sıfırlanan kontrol listeleri, düzenli kalman için seriler.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><h3>Tüm tarihler tek bakışta</h3><p>Önümüzdeki 30 günün snapshot, TGE ve claim pencereleri, tarihe göre sıralı.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.2"/></svg></span><h3>EVM ve Solana cüzdanları</h3><p>Tüm adreslerini ekle. Giriş cüzdanın doğrulanmıştır, diğerleri salt okunurdur.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><h3>Gerçek sonuçlar</h3><p>Gas ve ücretleri ödüllerle karşılaştır, her airdropun gerçekte ne kazandırdığını gör.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4 1-6.5 1-8.5Z"/></svg></span><h3>Her projenin durumu</h3><p>Araştırma, farming, TGE bekleniyor, claim edilebilir, claim edildi: nerede olduğunu her zaman bil.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><h3>Verilerin dışa aktarılabilir</h3><p>Projelerini istediğin zaman CSV veya tam JSON yedeği olarak indir.</p></article>
+        </div>
+      </section>
+
+      <section class="block reveal" aria-labelledby="faq-title">
+        <h2 id="faq-title">Sık sorulan sorular</h2>
+        <div class="faq">
+          <details class="qa"><summary><h3>EasyDropZone nedir?</h3></summary><p>EasyDropZone, kripto airdroplarını ve puan programlarını takip etmek için ücretsiz bir paneldir. Tüm projeler, görevler, tarihler ve cüzdanlar EVM ağlarında ve Solana&#39;da tek yerde.</p></details>
+          <details class="qa"><summary><h3>Ücretsiz mi?</h3></summary><p>Evet. EasyDropZone ücretsizdir ve kayıt gerekmez: cüzdanın senin hesabındır.</p></details>
+          <details class="qa"><summary><h3>Cüzdanımı bağlamak güvenli mi?</h3></summary><p>Giriş sadece bir metin mesajını imzalamanı ister. İşlem göndermez, gas ücreti yoktur ve fonlarına erişim vermez. Asla seed phrase istemeyiz.</p></details>
+          <details class="qa"><summary><h3>Hangi cüzdanlar ve blokzincirler destekleniyor?</h3></summary><p>MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack ve diğer tarayıcı cüzdanları; Ethereum, Base, Arbitrum, BNB Chain ve diğer EVM ağlarında ve Solana&#39;da.</p></details>
+          <details class="qa"><summary><h3>EasyDropZone airdrop garanti eder mi?</h3></summary><p>Hayır. Aktiviteni düzenlemene yardımcı olur, ama kimse bir airdropu garanti edemez. Yatırım tavsiyesi değildir: claim öncesi her zaman resmi kanalları kontrol et.</p></details>
+          <details class="qa"><summary><h3>Verilerimi dışa aktarabilir miyim?</h3></summary><p>Evet. Projelerini istediğin zaman CSV dosyası veya tam JSON yedeği olarak indirebilirsin.</p></details>
+        </div>
+      </section>
+
+      <section class="cta-band reveal">
+        <h2>Sıradaki drop için hazır mısın?</h2>
+        <p>Cüzdanını bağla ve airdrop listeni bir dakikada oluştur.</p>
+        <button class="btn btn-primary btn-connect btn-connect-2" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">Cüzdanı bağla</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="landing-foot">
+    <nav class="langs" aria-label="Dil">
+      <a class="lang" href="/" hreflang="en" lang="en">English</a>
+      <a class="lang" href="/it" hreflang="it" lang="it">Italiano</a>
+      <a class="lang" href="/es" hreflang="es" lang="es">Español</a>
+      <a class="lang" href="/pt" hreflang="pt" lang="pt">Português</a>
+      <a class="lang" href="/fr" hreflang="fr" lang="fr">Français</a>
+      <a class="lang" href="/de" hreflang="de" lang="de">Deutsch</a>
+      <span class="lang current" lang="tr" aria-current="page">Türkçe</span>
+      <a class="lang" href="/ru" hreflang="ru" lang="ru">Русский</a>
+      <a class="lang" href="/zh" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <a class="lang" href="/ko" hreflang="ko" lang="ko">한국어</a>
+      <a class="lang" href="/ja" hreflang="ja" lang="ja">日本語</a>
+      <a class="lang" href="/vi" hreflang="vi" lang="vi">Tiếng Việt</a>
+      <a class="lang" href="/id" hreflang="id" lang="id">Bahasa Indonesia</a>
+    </nav>
+    <div class="foot-row">
+      <span>© <span id="year"></span> EasyDropZone</span>
+      <span>Yatırım tavsiyesi değildir. Claim linklerini her zaman resmi kanallardan doğrula.</span>
+    </div>
+  </footer>
+
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/assets/js/login.js"></script>
+  <script src="/assets/js/landing-fx.js" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js"></script>
+</body>
+</html>

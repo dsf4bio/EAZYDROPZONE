@@ -5,17 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dashboard — EasyDropZone</title>
   <meta name="theme-color" content="#05060d" />
-  <meta name="robots" content="noindex" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/app.css" />
-  <link rel="stylesheet" href="assets/css/dashboard.css" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/dashboard.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="dashboard.html"><span>🪂</span> <span class="brand-text">EasyDropZone</span></a>
+      <a class="brand" href="/dashboard"><span>🪂</span> <span class="brand-text">EasyDropZone</span></a>
       <label class="search">
         <span class="sr-only">Search projects</span>
         <span class="search-icon" id="search-icon"></span>
@@ -92,6 +96,6 @@
   <datalist id="task-suggestions"></datalist>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/js/dashboard.js"></script>
+  <script type="module" src="/assets/js/dashboard.js"></script>
 </body>
 </html>

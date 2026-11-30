@@ -9,14 +9,25 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..');
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 
+// Static server that behaves like Vercel with "cleanUrls": /dashboard serves
+// dashboard.html, /it serves it/index.html, and *.html redirects to the clean URL.
 function serve() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-      const file = path.join(ROOT, p === '/' ? 'index.html' : p);
-      if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+      if (p.endsWith('.html')) {
+        const clean = p.replace(/(\/index)?\.html$/, '') || '/';
+        res.writeHead(308, { Location: clean });
+        return res.end();
+      }
+      const candidates = [path.join(ROOT, p), path.join(ROOT, `${p}.html`), path.join(ROOT, p, 'index.html')];
+      const file = candidates.find((f) => f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isFile());
+      if (!file) {
+        res.writeHead(404, { 'Content-Type': 'text/html' });
+        return fs.createReadStream(path.join(ROOT, '404.html')).pipe(res);
+      }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
       fs.createReadStream(file).pipe(res);
     }).listen(0, '127.0.0.1', () => resolve(server));
@@ -95,9 +106,39 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   page.on('dialog', (d) => { errors.push('unexpected dialog: ' + d.message()); d.dismiss(); });
 
   // ---------- login: Connect → EVM / Solana → installed wallets ----------
-  await page.goto(`${base}/index.html`);
-  check('one connect button, no e-mail, no dashes in the copy',
-    (await page.locator('main button').count()) === 1 && !/e-mail|seed phrase|—| - /i.test(await page.textContent('main')));
+  await page.goto(`${base}/`);
+  check('hero: one connect button, no e-mail, no dashes in the copy',
+    (await page.locator('.hero button').count()) === 1 && !/e-mail|—| - /i.test(await page.textContent('main')));
+
+  // ---------- SEO ----------
+  const seo = await page.evaluate(() => ({
+    title: document.title,
+    desc: document.querySelector('meta[name="description"]')?.content || '',
+    canonical: document.querySelector('link[rel="canonical"]')?.href,
+    hreflang: document.querySelectorAll('link[rel="alternate"][hreflang]').length,
+    og: document.querySelector('meta[property="og:image"]')?.content,
+    h1: document.querySelectorAll('h1').length,
+    ld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'].map((x) => x['@type']); } catch (e) { return String(e); } })(),
+    faq: document.querySelectorAll('.qa').length,
+  }));
+  check('SEO head: title, description, canonical, 13 languages + x-default, og:image',
+    seo.title.includes('Airdrop Tracker') && seo.desc.length > 100 && seo.canonical === 'https://eazydropzone.vercel.app/' && seo.hreflang === 14 && /og-image\.png$/.test(seo.og), JSON.stringify(seo).slice(0, 200));
+  check('one h1, structured data with FAQ and WebApplication', seo.h1 === 1 && Array.isArray(seo.ld) && seo.ld.includes('FAQPage') && seo.ld.includes('WebApplication') && seo.faq === 6, String(seo.ld));
+  for (const [url, expect] of [['/sitemap.xml', 'hreflang="ko"'], ['/robots.txt', 'Sitemap:'], ['/llms.txt', 'EasyDropZone'], ['/site.webmanifest', 'EasyDropZone']]) {
+    const r = await page.request.get(base + url);
+    check(`${url} served`, r.ok() && (await r.text()).includes(expect));
+  }
+  const old = await page.request.get(`${base}/dashboard.html`, { maxRedirects: 0 });
+  check('old .html links redirect to clean URLs', old.status() === 308 && old.headers().location === '/dashboard');
+  const it = await (await context.newPage());
+  await it.goto(`${base}/it`);
+  check('Italian page: lang, h1, canonical', (await it.getAttribute('html', 'lang')) === 'it' && (await it.textContent('h1')).includes('Non perdere')
+    && (await it.getAttribute('link[rel="canonical"]', 'href')) === 'https://eazydropzone.vercel.app/it');
+  await it.click('.btn-connect-2');
+  check('second connect button (bottom of page) opens the wallet chooser', await it.locator('.net-btn').count() === 2);
+  await it.close();
+  const nf = await page.request.get(`${base}/nope`);
+  check('unknown page returns 404 page', nf.status() === 404 && (await nf.text()).includes('404'));
   await page.waitForFunction(() => parseFloat(document.getElementById('cc-counter').textContent.replace(/,/g, '')) >= 73687.78, null, { timeout: 15000 }).catch(() => {});
   check('claim counter reaches 73,687.78 $DROP', parseFloat((await page.textContent('#cc-counter')).replace(/,/g, '')) >= 73687.78);
   if (process.env.THREE_DIR) {
@@ -121,7 +162,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('.back-btn');
   await page.click('.net-btn[data-network="evm"]');
   await page.click('.wallet-btn[data-wallet="evm:io.metamask"]');
-  await page.waitForURL('**/dashboard.html');
+  await page.waitForURL('**/dashboard');
   await page.waitForSelector('#stats:not([hidden])');
   const calls = (await page.evaluate(() => sessionStorage.getItem('calls') || '')).split(',');
   check('EVM sign-in uses personal_sign (no transaction)', calls.includes('personal_sign') && !calls.includes('eth_sendTransaction'), calls.join(' '));
@@ -247,11 +288,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   // ---------- logout + Phantom (Solana) ----------
   await page.click('#btn-logout');
   await page.click('.modal-foot .btn-primary');
-  await page.waitForURL('**/index.html');
+  await page.waitForURL(`${base}/`);
   await page.click('#btn-connect');
   await page.click('.net-btn[data-network="solana"]');
   await page.click('.wallet-btn[data-wallet="solana:phantom"]');
-  await page.waitForURL('**/dashboard.html', { timeout: 8000 });
+  await page.waitForURL('**/dashboard', { timeout: 8000 });
   await page.waitForSelector('#stats:not([hidden])');
   check('Phantom sign-in: connect + signMessage (no signIn), separate account', (await page.locator('.p-card').count()) === 0 && (await page.textContent('#account')).includes('Solana'));
 

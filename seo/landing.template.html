@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="{{htmlLang}}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="{{canonical}}" />
+{{hreflangLinks}}
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="{{brand}}" />
+  <meta name="apple-mobile-web-app-title" content="{{brand}}" />
+
+  <!-- Open Graph / social previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{brand}}" />
+  <meta property="og:title" content="{{title}}" />
+  <meta property="og:description" content="{{description}}" />
+  <meta property="og:url" content="{{canonical}}" />
+  <meta property="og:locale" content="{{locale}}" />
+{{ogLocaleAlternates}}
+  <meta property="og:image" content="{{site}}/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{{brand}}: {{h1a}} {{h1b}}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{title}}" />
+  <meta name="twitter:description" content="{{description}}" />
+  <meta name="twitter:image" content="{{site}}/og-image.png" />
+
+  <!-- icons / app -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/landing.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="application/ld+json">{{jsonLd}}</script>
+</head>
+<body>
+  <!-- background: soft aurora + 3D coins and parachutes (decorative) -->
+  <div class="scene" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <canvas id="gl" class="gl"></canvas>
+  </div>
+
+  <main>
+    <div class="landing">
+      <section class="hero">
+        <div class="brand"><span class="brand-chute" id="brand-chute"></span>{{brand}}</div>
+        <h1>
+          <span class="line">{{h1a}}</span>
+          <span class="line glow">{{h1b}}</span>
+        </h1>
+        <p class="lead">{{lead}}</p>
+
+        <button class="btn btn-primary btn-connect" id="btn-connect" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">{{cta}}</span>
+        </button>
+
+        <div class="chips">
+          <span class="pill"><span class="coin-dot eth" aria-hidden="true">Ξ</span>EVM</span>
+          <span class="pill"><span class="coin-dot sol" aria-hidden="true">◎</span>Solana</span>
+          <span class="pill"><span class="coin-dot gift" aria-hidden="true">🎁</span>{{chipFree}}</span>
+          <span class="pill"><span class="coin-dot ok" aria-hidden="true">✓</span>{{chipNoReg}}</span>
+        </div>
+      </section>
+
+      <!-- decorative live "claim" card -->
+      <section class="showcase" aria-hidden="true">
+        <div class="claim-card" id="claim-card">
+          <div class="cc-head">
+            <span class="cc-proj"><span class="cc-logo" id="cc-logo"></span>DROP Season 2</span>
+            <span class="cc-live"><span class="live-dot"></span>Claim live</span>
+          </div>
+
+          <div class="cc-label">Your allocation</div>
+          <div class="cc-amount"><span id="cc-counter">0.00</span><span class="cc-sym">$DROP</span></div>
+          <div class="cc-usd">≈ $<span id="cc-usd">0</span></div>
+
+          <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#00ffe0" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#00ffe0" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path class="spark-area" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6 L300 80 L0 80 Z" fill="url(#sg)" />
+            <path class="spark-line" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6" fill="none" stroke="#00ffe0" stroke-width="2.5" />
+            <circle class="spark-dot" cx="300" cy="6" r="4" fill="#00ffe0" />
+          </svg>
+
+          <div class="cc-stats">
+            <div><small>Points</small><b id="cc-points">125,400</b></div>
+            <div><small>Rank</small><b>Top 3%</b></div>
+            <div><small>Window closes</small><b id="cc-countdown">2d 14h</b></div>
+          </div>
+
+          <div class="cc-claim">
+            <span class="claim-btn" id="claim-btn"><span class="btn-shine"></span>Claim</span>
+            <span class="claim-ring"></span>
+          </div>
+
+          <div class="feed" id="feed"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="info">
+      <section class="block reveal" aria-labelledby="how-title">
+        <h2 id="how-title">{{howTitle}}</h2>
+        <ol class="steps">
+{{steps}}
+        </ol>
+      </section>
+
+      <section class="block reveal" aria-labelledby="features-title">
+        <h2 id="features-title">{{featuresTitle}}</h2>
+        <div class="features">
+{{features}}
+        </div>
+      </section>
+
+      <section class="block reveal" aria-labelledby="faq-title">
+        <h2 id="faq-title">{{faqTitle}}</h2>
+        <div class="faq">
+{{faq}}
+        </div>
+      </section>
+
+      <section class="cta-band reveal">
+        <h2>{{ctaTitle}}</h2>
+        <p>{{ctaText}}</p>
+        <button class="btn btn-primary btn-connect btn-connect-2" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">{{cta}}</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="landing-foot">
+    <nav class="langs" aria-label="{{langLabel}}">
+{{langLinks}}
+    </nav>
+    <div class="foot-row">
+      <span>© <span id="year"></span> {{brand}}</span>
+      <span>{{disclaimer}}</span>
+    </div>
+  </footer>
+
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/assets/js/login.js"></script>
+  <script src="/assets/js/landing-fx.js" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js"></script>
+</body>
+</html>

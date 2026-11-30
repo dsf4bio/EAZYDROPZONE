@@ -93,10 +93,10 @@ function openConnect() {
   openModal({ title: 'Connect wallet', size: 'sm', body, onClose: () => stop() });
 }
 
-document.getElementById('btn-connect').addEventListener('click', openConnect);
+document.querySelectorAll('[data-connect]').forEach((b) => b.addEventListener('click', openConnect));
 
 // ---------------------------------------------------------------------
-// Legacy e-mail accounts (created before wallet sign-in): index.html?email
+// Legacy e-mail accounts (created before wallet sign-in): /?email
 // No sign-up: new users join with a wallet.
 // ---------------------------------------------------------------------
 if (params.has('email')) {

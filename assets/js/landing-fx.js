@@ -174,4 +174,15 @@
   if (!reduced) setInterval(tick, 1000);
 
   if (reduced) { amount = TARGET; show(); } else setTimeout(countUp, 500);
+
+  // reveal sections on scroll
+  const sections = document.querySelectorAll('.reveal');
+  if (reduced || !('IntersectionObserver' in window)) {
+    sections.forEach((s) => s.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    sections.forEach((s) => io.observe(s));
+  }
 })();

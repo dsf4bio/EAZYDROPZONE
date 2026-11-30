@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EasyDropZone · Công cụ theo dõi airdrop miễn phí cho EVM và Solana</title>
+  <meta name="description" content="Theo dõi airdrop crypto, chương trình điểm, nhiệm vụ hằng ngày, snapshot và claim trong một bảng điều khiển miễn phí. Đăng nhập bằng MetaMask hoặc Phantom, không cần đăng ký." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://eazydropzone.vercel.app/vi" />
+  <link rel="alternate" hreflang="en" href="https://eazydropzone.vercel.app/" />
+  <link rel="alternate" hreflang="it" href="https://eazydropzone.vercel.app/it" />
+  <link rel="alternate" hreflang="es" href="https://eazydropzone.vercel.app/es" />
+  <link rel="alternate" hreflang="pt" href="https://eazydropzone.vercel.app/pt" />
+  <link rel="alternate" hreflang="fr" href="https://eazydropzone.vercel.app/fr" />
+  <link rel="alternate" hreflang="de" href="https://eazydropzone.vercel.app/de" />
+  <link rel="alternate" hreflang="tr" href="https://eazydropzone.vercel.app/tr" />
+  <link rel="alternate" hreflang="ru" href="https://eazydropzone.vercel.app/ru" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://eazydropzone.vercel.app/zh" />
+  <link rel="alternate" hreflang="ko" href="https://eazydropzone.vercel.app/ko" />
+  <link rel="alternate" hreflang="ja" href="https://eazydropzone.vercel.app/ja" />
+  <link rel="alternate" hreflang="vi" href="https://eazydropzone.vercel.app/vi" />
+  <link rel="alternate" hreflang="id" href="https://eazydropzone.vercel.app/id" />
+  <link rel="alternate" hreflang="x-default" href="https://eazydropzone.vercel.app/" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="EasyDropZone" />
+  <meta name="apple-mobile-web-app-title" content="EasyDropZone" />
+
+  <!-- Open Graph / social previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EasyDropZone" />
+  <meta property="og:title" content="EasyDropZone · Công cụ theo dõi airdrop miễn phí cho EVM và Solana" />
+  <meta property="og:description" content="Theo dõi airdrop crypto, chương trình điểm, nhiệm vụ hằng ngày, snapshot và claim trong một bảng điều khiển miễn phí. Đăng nhập bằng MetaMask hoặc Phantom, không cần đăng ký." />
+  <meta property="og:url" content="https://eazydropzone.vercel.app/vi" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="pt_BR" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta property="og:locale:alternate" content="de_DE" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:locale:alternate" content="ru_RU" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:locale:alternate" content="ja_JP" />
+  <meta property="og:locale:alternate" content="id_ID" />
+  <meta property="og:image" content="https://eazydropzone.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="EasyDropZone: Không bỏ lỡ airdrop nào." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EasyDropZone · Công cụ theo dõi airdrop miễn phí cho EVM và Solana" />
+  <meta name="twitter:description" content="Theo dõi airdrop crypto, chương trình điểm, nhiệm vụ hằng ngày, snapshot và claim trong một bảng điều khiển miễn phí. Đăng nhập bằng MetaMask hoặc Phantom, không cần đăng ký." />
+  <meta name="twitter:image" content="https://eazydropzone.vercel.app/og-image.png" />
+
+  <!-- icons / app -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/landing.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://eazydropzone.vercel.app/#organization",
+      "name": "EasyDropZone",
+      "alternateName": [
+        "EazyDropZone",
+        "Easy Drop Zone",
+        "Eazy Drop Zone",
+        "EasyDropZone airdrop tracker"
+      ],
+      "url": "https://eazydropzone.vercel.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://eazydropzone.vercel.app/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://eazydropzone.vercel.app/#website",
+      "name": "EasyDropZone",
+      "alternateName": [
+        "EazyDropZone",
+        "Easy Drop Zone",
+        "Eazy Drop Zone",
+        "EasyDropZone airdrop tracker"
+      ],
+      "url": "https://eazydropzone.vercel.app/",
+      "publisher": {
+        "@id": "https://eazydropzone.vercel.app/#organization"
+      },
+      "inLanguage": [
+        "en",
+        "it",
+        "es",
+        "pt",
+        "fr",
+        "de",
+        "tr",
+        "ru",
+        "zh-Hans",
+        "ko",
+        "ja",
+        "vi",
+        "id"
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://eazydropzone.vercel.app/vi#app",
+      "name": "EasyDropZone",
+      "url": "https://eazydropzone.vercel.app/vi",
+      "description": "Theo dõi airdrop crypto, chương trình điểm, nhiệm vụ hằng ngày, snapshot và claim trong một bảng điều khiển miễn phí. Đăng nhập bằng MetaMask hoặc Phantom, không cần đăng ký.",
+      "inLanguage": "vi",
+      "applicationCategory": "FinanceApplication",
+      "applicationSubCategory": "Crypto airdrop tracker",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires a browser wallet such as MetaMask or Phantom",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Nhiệm vụ hằng ngày và hằng tuần",
+        "Mọi mốc thời gian trong một màn hình",
+        "Ví EVM và Solana",
+        "Kết quả thực",
+        "Trạng thái từng dự án",
+        "Xuất dữ liệu"
+      ],
+      "image": "https://eazydropzone.vercel.app/og-image.png",
+      "publisher": {
+        "@id": "https://eazydropzone.vercel.app/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://eazydropzone.vercel.app/vi#webpage",
+      "url": "https://eazydropzone.vercel.app/vi",
+      "name": "EasyDropZone · Công cụ theo dõi airdrop miễn phí cho EVM và Solana",
+      "description": "Theo dõi airdrop crypto, chương trình điểm, nhiệm vụ hằng ngày, snapshot và claim trong một bảng điều khiển miễn phí. Đăng nhập bằng MetaMask hoặc Phantom, không cần đăng ký.",
+      "inLanguage": "vi",
+      "isPartOf": {
+        "@id": "https://eazydropzone.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://eazydropzone.vercel.app/vi#app"
+      },
+      "primaryImageOfPage": "https://eazydropzone.vercel.app/og-image.png",
+      "dateModified": "2026-11-30"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://eazydropzone.vercel.app/vi#faq",
+      "inLanguage": "vi",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "EasyDropZone là gì?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "EasyDropZone là bảng điều khiển miễn phí để theo dõi airdrop crypto và chương trình điểm. Mọi dự án, nhiệm vụ, mốc thời gian và ví ở cùng một nơi, trên các mạng EVM và Solana."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Có miễn phí không?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Có. EasyDropZone miễn phí và không cần đăng ký: ví của bạn chính là tài khoản."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kết nối ví có an toàn không?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Đăng nhập chỉ yêu cầu ký một tin nhắn văn bản. Không gửi giao dịch, không tốn gas và không có quyền truy cập tiền của bạn. Chúng tôi không bao giờ hỏi cụm từ khôi phục."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Hỗ trợ những ví và blockchain nào?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack và các ví trình duyệt khác, trên Ethereum, Base, Arbitrum, BNB Chain, các mạng EVM khác và Solana."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "EasyDropZone có đảm bảo airdrop không?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Không. Công cụ giúp bạn sắp xếp hoạt động, nhưng không ai có thể đảm bảo một airdrop. Đây không phải lời khuyên tài chính: luôn kiểm tra kênh chính thức trước khi claim."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Tôi có thể xuất dữ liệu không?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Có. Bạn có thể tải dự án dưới dạng tệp CSV hoặc bản sao lưu JSON đầy đủ bất cứ lúc nào."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://eazydropzone.vercel.app/vi#howto",
+      "name": "Cách hoạt động",
+      "inLanguage": "vi",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Kết nối ví",
+          "text": "Đăng nhập bằng MetaMask, Rabby, Phantom hoặc bất kỳ ví EVM hay Solana nào. Một chữ ký miễn phí, không có giao dịch."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Thêm dự án",
+          "text": "Tạo một thẻ cho mỗi airdrop bạn đang farm: mô tả, nhiệm vụ, liên kết và các ví bạn dùng."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Farm mỗi ngày",
+          "text": "Đánh dấu nhiệm vụ hằng ngày và hằng tuần, giữ chuỗi ngày và không bao giờ lỡ snapshot hay thời gian claim."
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <!-- background: soft aurora + 3D coins and parachutes (decorative) -->
+  <div class="scene" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <canvas id="gl" class="gl"></canvas>
+  </div>
+
+  <main>
+    <div class="landing">
+      <section class="hero">
+        <div class="brand"><span class="brand-chute" id="brand-chute"></span>EasyDropZone</div>
+        <h1>
+          <span class="line">Không bỏ lỡ</span>
+          <span class="line glow">airdrop nào.</span>
+        </h1>
+        <p class="lead">Điểm, nhiệm vụ, snapshot và claim của mọi dự án trên EVM và Solana, trong một bảng điều khiển.</p>
+
+        <button class="btn btn-primary btn-connect" id="btn-connect" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">Kết nối ví</span>
+        </button>
+
+        <div class="chips">
+          <span class="pill"><span class="coin-dot eth" aria-hidden="true">Ξ</span>EVM</span>
+          <span class="pill"><span class="coin-dot sol" aria-hidden="true">◎</span>Solana</span>
+          <span class="pill"><span class="coin-dot gift" aria-hidden="true">🎁</span>Miễn phí</span>
+          <span class="pill"><span class="coin-dot ok" aria-hidden="true">✓</span>Không cần đăng ký</span>
+        </div>
+      </section>
+
+      <!-- decorative live "claim" card -->
+      <section class="showcase" aria-hidden="true">
+        <div class="claim-card" id="claim-card">
+          <div class="cc-head">
+            <span class="cc-proj"><span class="cc-logo" id="cc-logo"></span>DROP Season 2</span>
+            <span class="cc-live"><span class="live-dot"></span>Claim live</span>
+          </div>
+
+          <div class="cc-label">Your allocation</div>
+          <div class="cc-amount"><span id="cc-counter">0.00</span><span class="cc-sym">$DROP</span></div>
+          <div class="cc-usd">≈ $<span id="cc-usd">0</span></div>
+
+          <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#00ffe0" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#00ffe0" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path class="spark-area" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6 L300 80 L0 80 Z" fill="url(#sg)" />
+            <path class="spark-line" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6" fill="none" stroke="#00ffe0" stroke-width="2.5" />
+            <circle class="spark-dot" cx="300" cy="6" r="4" fill="#00ffe0" />
+          </svg>
+
+          <div class="cc-stats">
+            <div><small>Points</small><b id="cc-points">125,400</b></div>
+            <div><small>Rank</small><b>Top 3%</b></div>
+            <div><small>Window closes</small><b id="cc-countdown">2d 14h</b></div>
+          </div>
+
+          <div class="cc-claim">
+            <span class="claim-btn" id="claim-btn"><span class="btn-shine"></span>Claim</span>
+            <span class="claim-ring"></span>
+          </div>
+
+          <div class="feed" id="feed"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="info">
+      <section class="block reveal" aria-labelledby="how-title">
+        <h2 id="how-title">Cách hoạt động</h2>
+        <ol class="steps">
+          <li class="step"><span class="step-n">1</span><h3>Kết nối ví</h3><p>Đăng nhập bằng MetaMask, Rabby, Phantom hoặc bất kỳ ví EVM hay Solana nào. Một chữ ký miễn phí, không có giao dịch.</p></li>
+          <li class="step"><span class="step-n">2</span><h3>Thêm dự án</h3><p>Tạo một thẻ cho mỗi airdrop bạn đang farm: mô tả, nhiệm vụ, liên kết và các ví bạn dùng.</p></li>
+          <li class="step"><span class="step-n">3</span><h3>Farm mỗi ngày</h3><p>Đánh dấu nhiệm vụ hằng ngày và hằng tuần, giữ chuỗi ngày và không bao giờ lỡ snapshot hay thời gian claim.</p></li>
+        </ol>
+      </section>
+
+      <section class="block reveal" aria-labelledby="features-title">
+        <h2 id="features-title">Mọi thứ bạn cần để farm airdrop</h2>
+        <div class="features">
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><h3>Nhiệm vụ hằng ngày và hằng tuần</h3><p>Danh sách tự làm mới mỗi ngày hoặc mỗi tuần, kèm chuỗi ngày để bạn đều đặn.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><h3>Mọi mốc thời gian trong một màn hình</h3><p>Snapshot, TGE và thời gian claim trong 30 ngày tới, sắp xếp theo ngày.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.2"/></svg></span><h3>Ví EVM và Solana</h3><p>Thêm tất cả địa chỉ của bạn. Ví đăng nhập được xác minh, các ví khác chỉ để xem.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><h3>Kết quả thực</h3><p>So sánh phí gas và phí giao dịch với phần thưởng để biết mỗi airdrop thực sự mang lại bao nhiêu.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4 1-6.5 1-8.5Z"/></svg></span><h3>Trạng thái từng dự án</h3><p>Nghiên cứu, đang farm, chờ TGE, có thể claim, đã claim: luôn biết mình đang ở đâu.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><h3>Xuất dữ liệu</h3><p>Tải dự án dưới dạng CSV hoặc bản sao lưu JSON đầy đủ bất cứ lúc nào.</p></article>
+        </div>
+      </section>
+
+      <section class="block reveal" aria-labelledby="faq-title">
+        <h2 id="faq-title">Câu hỏi thường gặp</h2>
+        <div class="faq">
+          <details class="qa"><summary><h3>EasyDropZone là gì?</h3></summary><p>EasyDropZone là bảng điều khiển miễn phí để theo dõi airdrop crypto và chương trình điểm. Mọi dự án, nhiệm vụ, mốc thời gian và ví ở cùng một nơi, trên các mạng EVM và Solana.</p></details>
+          <details class="qa"><summary><h3>Có miễn phí không?</h3></summary><p>Có. EasyDropZone miễn phí và không cần đăng ký: ví của bạn chính là tài khoản.</p></details>
+          <details class="qa"><summary><h3>Kết nối ví có an toàn không?</h3></summary><p>Đăng nhập chỉ yêu cầu ký một tin nhắn văn bản. Không gửi giao dịch, không tốn gas và không có quyền truy cập tiền của bạn. Chúng tôi không bao giờ hỏi cụm từ khôi phục.</p></details>
+          <details class="qa"><summary><h3>Hỗ trợ những ví và blockchain nào?</h3></summary><p>MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack và các ví trình duyệt khác, trên Ethereum, Base, Arbitrum, BNB Chain, các mạng EVM khác và Solana.</p></details>
+          <details class="qa"><summary><h3>EasyDropZone có đảm bảo airdrop không?</h3></summary><p>Không. Công cụ giúp bạn sắp xếp hoạt động, nhưng không ai có thể đảm bảo một airdrop. Đây không phải lời khuyên tài chính: luôn kiểm tra kênh chính thức trước khi claim.</p></details>
+          <details class="qa"><summary><h3>Tôi có thể xuất dữ liệu không?</h3></summary><p>Có. Bạn có thể tải dự án dưới dạng tệp CSV hoặc bản sao lưu JSON đầy đủ bất cứ lúc nào.</p></details>
+        </div>
+      </section>
+
+      <section class="cta-band reveal">
+        <h2>Sẵn sàng cho đợt drop tiếp theo?</h2>
+        <p>Kết nối ví và tạo danh sách airdrop chỉ trong một phút.</p>
+        <button class="btn btn-primary btn-connect btn-connect-2" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">Kết nối ví</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="landing-foot">
+    <nav class="langs" aria-label="Ngôn ngữ">
+      <a class="lang" href="/" hreflang="en" lang="en">English</a>
+      <a class="lang" href="/it" hreflang="it" lang="it">Italiano</a>
+      <a class="lang" href="/es" hreflang="es" lang="es">Español</a>
+      <a class="lang" href="/pt" hreflang="pt" lang="pt">Português</a>
+      <a class="lang" href="/fr" hreflang="fr" lang="fr">Français</a>
+      <a class="lang" href="/de" hreflang="de" lang="de">Deutsch</a>
+      <a class="lang" href="/tr" hreflang="tr" lang="tr">Türkçe</a>
+      <a class="lang" href="/ru" hreflang="ru" lang="ru">Русский</a>
+      <a class="lang" href="/zh" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <a class="lang" href="/ko" hreflang="ko" lang="ko">한국어</a>
+      <a class="lang" href="/ja" hreflang="ja" lang="ja">日本語</a>
+      <span class="lang current" lang="vi" aria-current="page">Tiếng Việt</span>
+      <a class="lang" href="/id" hreflang="id" lang="id">Bahasa Indonesia</a>
+    </nav>
+    <div class="foot-row">
+      <span>© <span id="year"></span> EasyDropZone</span>
+      <span>Không phải lời khuyên tài chính. Luôn kiểm tra liên kết claim trên kênh chính thức.</span>
+    </div>
+  </footer>
+
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/assets/js/login.js"></script>
+  <script src="/assets/js/landing-fx.js" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js"></script>
+</body>
+</html>

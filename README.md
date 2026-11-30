@@ -31,11 +31,15 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    Supabase rifiuta le firme che arrivano da domini non elencati qui.
 4. **Anti-abuso** (consigliato) — *Authentication → Rate Limits*: limite per i login Web3 (es. 30 ogni 5 minuti per IP) e, se serve, CAPTCHA.
 
+## SEO
+
+Pagine in 13 lingue, sitemap, dati strutturati, immagine social e guida per Google/Bing: vedi [SEO.md](SEO.md). Per modificare i testi della home: `seo/i18n.json` e poi `node seo/build.mjs`.
+
 ## Struttura
 
 ```
-index.html              pagina di accesso (wallet + e-mail)
-dashboard.html          area riservata
+index.html, <lingua>/    home e pagine tradotte (generate da seo/build.mjs)
+dashboard.html          area riservata (servita come /dashboard)
 assets/css/             stili (app, landing, dashboard)
 assets/js/config.js     URL e chiave pubblica Supabase, testo della firma
 assets/js/wallets.js    scoperta wallet e login Web3

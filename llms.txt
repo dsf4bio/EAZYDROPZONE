@@ -1,0 +1,31 @@
+# EasyDropZone
+
+> EasyDropZone is a free web dashboard to track crypto airdrops and points programs on EVM chains (Ethereum, Base, Arbitrum, BNB Chain and others) and Solana. Users sign in with a browser wallet (MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack) by signing a free text message: no registration, no transaction, no access to funds.
+
+## What it does
+- One card per project: description, tasks, links, wallets used, status (research, farming, waiting for TGE, claimable, claimed, ended), deadlines (snapshot, TGE, claim window), points, season, costs and rewards.
+- Daily, weekly and one-off tasks with streaks; a "Today" list and the deadlines of the next 30 days.
+- Multiple wallets per account: the login wallet is verified by signature, other addresses are read only.
+- Net result per project (rewards minus gas and fees).
+- Export to CSV or a full JSON backup.
+
+## Facts
+- Price: free.
+- Account: the wallet is the account; no e-mail needed.
+- Safety: the sign-in message costs no gas and grants no access to funds. EasyDropZone never asks for a seed phrase.
+- Not financial advice and no airdrop is guaranteed; users should verify claim links on official channels.
+
+## Pages
+- [Home (English)](https://eazydropzone.vercel.app/)
+- [Italiano](https://eazydropzone.vercel.app/it)
+- [Español](https://eazydropzone.vercel.app/es)
+- [Português](https://eazydropzone.vercel.app/pt)
+- [Français](https://eazydropzone.vercel.app/fr)
+- [Deutsch](https://eazydropzone.vercel.app/de)
+- [Türkçe](https://eazydropzone.vercel.app/tr)
+- [Русский](https://eazydropzone.vercel.app/ru)
+- [中文](https://eazydropzone.vercel.app/zh)
+- [한국어](https://eazydropzone.vercel.app/ko)
+- [日本語](https://eazydropzone.vercel.app/ja)
+- [Tiếng Việt](https://eazydropzone.vercel.app/vi)
+- [Bahasa Indonesia](https://eazydropzone.vercel.app/id)
