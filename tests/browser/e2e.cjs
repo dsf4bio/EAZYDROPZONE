@@ -68,11 +68,24 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 (async () => {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined });
+  const browser = await chromium.launch({
+    executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined,
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  });
   const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'dark' });
   await context.route('https://esm.sh/@supabase/supabase-js@2', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
+  // Three.js for the 3D landing: served from a local copy when THREE_DIR is set
+  // (e.g. a checkout of github.com/mrdoob/three.js at r187), otherwise blocked.
+  await context.route(/cdn\.jsdelivr\.net\/npm\/three@/, (route) => {
+    const dir = process.env.THREE_DIR;
+    const rel = route.request().url().split(/three@[^/]+\//)[1].replace('.min.js', '.js');
+    if (dir && fs.existsSync(path.join(dir, rel))) {
+      return route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(dir, rel), 'utf8') });
+    }
+    return route.abort();
+  });
   await context.addInitScript(FAKE_WALLETS);
 
   const page = await context.newPage();
@@ -85,9 +98,12 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.goto(`${base}/index.html`);
   check('one connect button, no e-mail, no dashes in the copy',
     (await page.locator('main button').count()) === 1 && !/e-mail|seed phrase|—| - /i.test(await page.textContent('main')));
-  await page.waitForTimeout(3600); // let the claim counter finish
+  await page.waitForFunction(() => parseFloat(document.getElementById('cc-counter').textContent.replace(/,/g, '')) >= 73687.78, null, { timeout: 15000 }).catch(() => {});
   check('claim counter reaches 73,687.78 $DROP', parseFloat((await page.textContent('#cc-counter')).replace(/,/g, '')) >= 73687.78);
-  check('parachutes and coins are falling/rising', (await page.locator('#sky .drop').count()) >= 4 && (await page.locator('#sky .float').count()) >= 1);
+  if (process.env.THREE_DIR) {
+    await page.waitForSelector('#gl.ready', { timeout: 10000 });
+    check('3D scene (WebGL) running', await page.evaluate(() => document.getElementById('gl').width > 0));
+  }
   await page.screenshot({ path: path.join(OUT, '01-login.png') });
   await page.click('#btn-connect');
   await page.waitForSelector('.net-btn');

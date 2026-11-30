@@ -1,5 +1,5 @@
-// Landing page animations: falling parachutes with coins / gifts / cash,
-// rising coins, the live claim card (counter, countdown, claim bursts).
+// Landing page 2D details: small parachute icons and the live claim card
+// (counter, countdown, claim bursts). The 3D scene is in landing-3d.js.
 // Purely decorative. All markup here is static (no user data).
 (function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -83,55 +83,6 @@
   if (brand) brand.innerHTML = chuteSVG('coin');
   const ccLogo = document.getElementById('cc-logo');
   if (ccLogo) ccLogo.innerHTML = chuteSVG('gift');
-
-  // ---------------------------------------------------------------
-  // Falling parachutes + rising coins
-  // ---------------------------------------------------------------
-  const sky = document.getElementById('sky');
-  const MAX_DROPS = window.innerWidth < 700 ? 7 : 13;
-
-  function spawnDrop(progress = 0) {
-    if (!sky || sky.childElementCount > MAX_DROPS + 8) return;
-    const small = window.innerWidth < 700;
-    const depth = Math.random(); // 0 far, 1 near
-    const size = (small ? 30 : 42) + depth * (small ? 34 : 54);
-    const dur = rand(14, 24) - depth * 4;
-    const el = document.createElement('div');
-    el.className = 'drop';
-    el.style.left = `${rand(-2, 96)}vw`;
-    el.style.width = `${size}px`;
-    el.style.height = `${size * 2}px`;
-    el.style.opacity = String(0.25 + depth * 0.5);
-    el.style.filter = depth < 0.35 ? `blur(${(0.35 - depth) * 4}px)` : '';
-    el.style.zIndex = String(Math.round(depth * 10));
-    el.style.animationDuration = `${dur}s`;
-    el.style.animationDelay = `${-progress * dur}s`;
-    el.innerHTML = `<span class="sway" style="animation-duration:${rand(2.4, 4.2)}s;animation-delay:${-rand(0, 3)}s">${chuteSVG()}</span>`;
-    el.addEventListener('animationend', (e) => { if (e.target === el) el.remove(); });
-    sky.appendChild(el);
-  }
-
-  function spawnFloat(progress = 0) {
-    if (!sky) return;
-    const [sym, c] = pick([['Ξ', 'eth'], ['◎', 'sol'], ['₿', 'btc'], ['$', 'usd'], ['D', 'drop']]);
-    const el = document.createElement('div');
-    el.className = 'float';
-    const dur = rand(12, 20);
-    el.style.left = `${rand(0, 98)}vw`;
-    el.style.animationDuration = `${dur}s`;
-    el.style.animationDelay = `${-progress * dur}s`;
-    el.style.transform = `scale(${rand(0.55, 1.05)})`;
-    el.innerHTML = `<i class="coin ${c}">${sym}</i>`;
-    el.addEventListener('animationend', () => el.remove());
-    sky.appendChild(el);
-  }
-
-  if (!reduced && sky) {
-    for (let i = 0; i < MAX_DROPS; i++) spawnDrop(Math.random());
-    for (let i = 0; i < 5; i++) spawnFloat(Math.random());
-    setInterval(() => { if (!document.hidden && sky.querySelectorAll('.drop').length < MAX_DROPS) spawnDrop(); }, 1500);
-    setInterval(() => { if (!document.hidden) spawnFloat(); }, 2600);
-  }
 
   // ---------------------------------------------------------------
   // Claim card

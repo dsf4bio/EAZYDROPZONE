@@ -11,14 +11,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/app.css" />
   <link rel="stylesheet" href="assets/css/landing.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-  <!-- animated scene: aurora, falling parachutes, floating coins (decorative) -->
+  <!-- background: soft aurora + 3D coins and parachutes (decorative) -->
   <div class="scene" aria-hidden="true">
     <div class="aurora a1"></div>
     <div class="aurora a2"></div>
     <div class="aurora a3"></div>
-    <div id="sky" class="sky"></div>
+    <canvas id="gl" class="gl"></canvas>
   </div>
 
   <main class="landing">
@@ -45,13 +53,6 @@
 
     <!-- decorative live "claim" card -->
     <section class="showcase" aria-hidden="true">
-      <div class="orbit">
-        <span class="orb o1"><i class="coin eth">Ξ</i></span>
-        <span class="orb o2"><i class="coin sol">◎</i></span>
-        <span class="orb o3"><i class="coin btc">₿</i></span>
-        <span class="orb o4"><i class="coin usd">$</i></span>
-      </div>
-
       <div class="claim-card" id="claim-card">
         <div class="cc-head">
           <span class="cc-proj"><span class="cc-logo" id="cc-logo"></span>DROP Season 2</span>
@@ -99,5 +100,6 @@
 
   <script type="module" src="assets/js/login.js"></script>
   <script src="assets/js/landing-fx.js" defer></script>
+  <script type="module" src="assets/js/landing-3d.js"></script>
 </body>
 </html>

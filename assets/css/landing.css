@@ -12,18 +12,8 @@ body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hid
 @keyframes drift1 { to { transform: translate(8vw, 6vh) scale(1.15); } }
 @keyframes drift2 { to { transform: translate(-6vw, 10vh) scale(0.9); } }
 
-.sky { position: absolute; inset: 0; }
-.drop { position: absolute; top: -160px; will-change: transform; animation: fall linear forwards; }
-.drop .sway { display: block; animation: sway ease-in-out infinite alternate; transform-origin: 50% 0; }
-@keyframes fall { to { transform: translateY(calc(100vh + 220px)); } }
-@keyframes sway { from { transform: rotate(-9deg) translateX(-14px); } to { transform: rotate(9deg) translateX(14px); } }
-.float { position: absolute; bottom: -60px; will-change: transform, opacity; animation: rise linear forwards; }
-@keyframes rise {
-  0% { transform: translateY(0) rotateY(0); opacity: 0; }
-  10% { opacity: 0.9; }
-  90% { opacity: 0.9; }
-  100% { transform: translateY(calc(-100vh - 120px)) rotateY(1080deg); opacity: 0; }
-}
+.gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
+.gl.ready { opacity: 1; }
 
 /* coins used everywhere */
 .coin {
@@ -83,20 +73,6 @@ body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hid
 
 /* ---------- showcase: claim card ---------- */
 .showcase { position: relative; display: grid; place-items: center; min-height: 520px; opacity: 0; animation: rise-in 1s 0.3s forwards; }
-.orbit { position: absolute; width: 470px; height: 470px; border-radius: 50%; animation: spin 40s linear infinite; }
-.orb { position: absolute; left: 50%; top: 50%; }
-.orb .coin { animation: counter-spin 40s linear infinite, flip 4s ease-in-out infinite; }
-.o1 { transform: translate(-50%, -50%) rotate(0deg) translateY(-235px); }
-.o2 { transform: translate(-50%, -50%) rotate(90deg) translateY(-235px); }
-.o3 { transform: translate(-50%, -50%) rotate(180deg) translateY(-235px); }
-.o4 { transform: translate(-50%, -50%) rotate(270deg) translateY(-235px); }
-.o2 .coin { animation-delay: 0s, 1s; }
-.o3 .coin { animation-delay: 0s, 2s; }
-.o4 .coin { animation-delay: 0s, 3s; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes counter-spin { to { rotate: -360deg; } }
-@keyframes flip { 50% { transform: rotateY(180deg) scale(1.1); } }
-
 .claim-card {
   position: relative; width: min(380px, 100%); padding: 1.4rem; border-radius: 24px;
   background: linear-gradient(160deg, rgba(26, 32, 52, 0.92), rgba(12, 15, 28, 0.92));
@@ -152,15 +128,9 @@ body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hid
   .chips { justify-content: center; }
   .showcase { min-height: 470px; }
   .claim-card { text-align: left; }
-  .orbit { width: 360px; height: 360px; }
-  .o1 { transform: translate(-50%, -50%) rotate(0deg) translateY(-180px); }
-  .o2 { transform: translate(-50%, -50%) rotate(90deg) translateY(-180px); }
-  .o3 { transform: translate(-50%, -50%) rotate(180deg) translateY(-180px); }
-  .o4 { transform: translate(-50%, -50%) rotate(270deg) translateY(-180px); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-  .sky { display: none; }
 }
 
 /* connect modal */
