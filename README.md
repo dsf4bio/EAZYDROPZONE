@@ -10,7 +10,7 @@ Si entra con il wallet (MetaMask, Rabby, Coinbase Wallet, Phantom, Solflare, Bac
 | **Accesso** | *Connect wallet* → scelta EVM o Solana → elenco dei wallet installati nel browser (più quelli popolari da installare). Si firma un messaggio: gratis, nessuna transazione. Su mobile: link per aprire il sito dentro Phantom o MetaMask. |
 | **Wallet** | Più wallet per account, EVM e Solana. Il wallet del login è **verificato** dal server; gli altri sono in sola lettura. Link a DeBank / Solscan. |
 | **Scheda progetto** | Un solo modulo per creare e modificare: nome, breve descrizione, task (scritti a mano o scelti tra quelli comuni), link, wallet (anche con un clic dai propri), e in "Più dettagli" stato, scadenza, chain, punti, costi, note. La scheda espansa è in sola lettura; modifiche ed eliminazione solo da *Edit*. Data di creazione automatica. |
-| **Progetti** | Stato (modificabile con un clic dal dettaglio) (Research, Farming, Waiting TGE, Claimable, Claimed, Ended), chain, categoria, tag, punti, stagione, prossima scadenza (snapshot, TGE, claim…), costi e ricompense in USD, link, wallet usati, note. |
+| **Progetti** | Stato (Research, Farming, Waiting TGE, Claimable, Claimed, Ended), chain, categoria, tag, punti, stagione, prossima scadenza (snapshot, TGE, claim…), costi e ricompense in USD, link, wallet usati, note. |
 | **Task** | Task giornalieri, settimanali o una tantum con scadenza; contatore di giorni consecutivi (streak); suggerimenti pronti. |
 | **Dashboard** | Statistiche (progetti attivi, task di oggi, prossima scadenza, risultato netto), lista "Oggi", scadenze dei prossimi 30 giorni, filtri per stato e chain, ricerca (`/`), nuovo progetto (`n`). |
 | **Dati** | Export CSV e backup JSON. |
