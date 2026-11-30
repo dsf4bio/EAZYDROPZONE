@@ -6,7 +6,7 @@
 // 2. First visit: if the browser prefers another language we have, a small
 //    suggestion appears in that language. No forced redirect, so search
 //    engines always see every page as it is.
-import { LANGS, DEFAULT_LANG } from './lang-data.js';
+import { LANGS, DEFAULT_LANG } from './lang-data.js?v=202611302040';
 
 const KEY = 'edz:lang';
 const current = document.documentElement.dataset.lang || DEFAULT_LANG;

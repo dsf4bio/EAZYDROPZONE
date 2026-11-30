@@ -92,6 +92,17 @@ supabase/migrations/    schema del database e regole di sicurezza
 tests/                  test della migrazione (Postgres) e test nel browser (Playwright)
 ```
 
+## Pubblicare un aggiornamento
+
+Prima di ogni push che cambia CSS o JavaScript:
+
+```bash
+node tools/bump-version.mjs   # nuova versione su tutti i file (cache)
+node seo/build.mjs            # rigenera le pagine della home
+```
+
+Così i browser scaricano sempre i file nuovi e non mescolano pagina nuova e script vecchi.
+
 ## Test
 
 ```bash
