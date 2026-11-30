@@ -12,3 +12,8 @@ insert into auth.users (id, email) values ('11111111-1111-1111-1111-111111111111
 insert into public.users values ('11111111-1111-1111-1111-111111111111', 'old@example.com');
 insert into public.projects (user_id, project_name, project_description, wallets, links, created_at)
 values ('11111111-1111-1111-1111-111111111111', 'Old project', 'from v1', '["0xabc"]', '["https://a.xyz"]', now());
+-- orphan profile: a user deleted from auth.users but still in public.users
+-- (seen on the real database), with a project and a wallet
+insert into public.users values ('99999999-9999-9999-9999-999999999999', 'gone@example.com');
+insert into public.projects (user_id, project_name, project_description, wallets, links, created_at)
+values ('99999999-9999-9999-9999-999999999999', 'Orphan', 'x', '["0xabc"]', '["https://a.xyz"]', now());

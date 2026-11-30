@@ -30,14 +30,14 @@ Per aggiungere una lingua basta una nuova sezione in `seo/i18n.json` con un nuov
 ## Da fare a mano (una volta, circa 30 minuti)
 
 ### 1. Google Search Console (Google, il motore più usato al mondo)
-1. Apri https://search.google.com/search-console e aggiungi la proprietà **Prefisso URL**: `https://eazydropzone.vercel.app/`.
+1. Apri https://search.google.com/search-console e aggiungi la proprietà **Dominio**: `easydropzone.com`.
 2. Verifica con il metodo **Tag HTML**: copia il contenuto del tag `google-site-verification` e mandamelo, oppure aggiungilo tu nell'`<head>` di `seo/landing.template.html` e rigenera.
 3. Menu *Sitemap* → invia `sitemap.xml`.
 4. *Controllo URL* → incolla la home → **Richiedi indicizzazione**. Ripeti per 2 o 3 lingue principali.
 
 ### 2. Bing Webmaster Tools (Bing e i servizi che usano il suo indice, come Copilot)
 1. Apri https://www.bing.com/webmasters → **Importa da Google Search Console** (più veloce), oppure aggiungi il sito a mano.
-2. Invia `https://eazydropzone.vercel.app/sitemap.xml`.
+2. Invia `https://easydropzone.com/sitemap.xml`.
 3. IndexNow è già pronto: dopo ogni aggiornamento esegui `node seo/indexnow.mjs`.
 
 ### 3. Motori locali (facoltativi, per i mercati crypto più grandi)
@@ -45,14 +45,11 @@ Per aggiungere una lingua basta una nuova sezione in `seo/i18n.json` con un nuov
 - **Naver** (Corea del Sud): https://searchadvisor.naver.com, verifica con tag HTML e invia la sitemap.
 - **Baidu** (Cina): https://ziyuan.baidu.com. Registrazione più complessa e risultati limitati per i siti ospitati fuori dalla Cina: da fare solo se punti a quel mercato.
 
-### 4. Dominio proprio (consigliato)
-`eazydropzone.vercel.app` funziona, ma un dominio tuo (es. `easydropzone.xyz` o `.io`) pesa di più per i motori e riduce gli avvisi dei wallet.
-1. Compralo e collegalo in Vercel → *Settings → Domains*.
-2. Sostituisci l'indirizzo in `seo/i18n.json` (`site`), `robots.txt` e `llms.txt`, poi esegui `node seo/build.mjs`.
-3. Aggiungi il dominio anche in Supabase → *Authentication → URL Configuration*.
-4. In Search Console aggiungi la nuova proprietà e usa *Cambio di indirizzo*.
-
-**Nome**: il dominio si scrive *eazy*, il marchio *Easy*. I motori collegano già le due forme (dichiarate nei dati strutturati), ma conviene sceglierne una sola per dominio, logo e social.
+### 4. Dominio
+Il sito è su **https://easydropzone.com**. Gli indirizzi `eazydropzone.vercel.app` e `www.easydropzone.com` vengono reindirizzati in modo permanente al dominio principale (`vercel.json`), così Google sposta tutto sul nuovo indirizzo.
+- In Search Console aggiungi la proprietà **Dominio** `easydropzone.com` (verifica tramite record DNS TXT) e invia `https://easydropzone.com/sitemap.xml`.
+- Se avevi già aggiunto `eazydropzone.vercel.app`, usa *Impostazioni → Cambio di indirizzo* verso `easydropzone.com`.
+- In Supabase → *Authentication → URL Configuration*: *Site URL* `https://easydropzone.com` e tra i *Redirect URLs* `https://easydropzone.com/**`. Senza questo il login con wallet sul nuovo dominio viene rifiutato.
 
 ### 5. Link verso il sito (fanno salire il posizionamento)
 - Profilo X / Telegram / Discord del progetto con il link nella bio.

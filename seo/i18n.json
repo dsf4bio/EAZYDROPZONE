@@ -1,5 +1,5 @@
 {
-  "site": "https://eazydropzone.vercel.app",
+  "site": "https://easydropzone.com",
   "brand": "EasyDropZone",
   "alternateNames": [
     "EazyDropZone",
@@ -98,7 +98,9 @@
       "ctaTitle": "Ready for the next drop?",
       "ctaText": "Connect your wallet and build your airdrop list in a minute.",
       "disclaimer": "Not financial advice. Always verify claim links on official channels.",
-      "langLabel": "Language"
+      "langLabel": "Language",
+      "bannerText": "This page is available in English.",
+      "bannerCta": "Switch to English"
     },
     "it": {
       "name": "Italiano",
@@ -189,7 +191,9 @@
       "ctaTitle": "Pronto per il prossimo drop?",
       "ctaText": "Collega il wallet e crea la tua lista di airdrop in un minuto.",
       "disclaimer": "Non è un consiglio finanziario. Verifica sempre i link di claim sui canali ufficiali.",
-      "langLabel": "Lingua"
+      "langLabel": "Lingua",
+      "bannerText": "Questa pagina è disponibile in italiano.",
+      "bannerCta": "Passa all'italiano"
     },
     "es": {
       "name": "Español",
@@ -280,7 +284,9 @@
       "ctaTitle": "¿Listo para el próximo drop?",
       "ctaText": "Conecta tu wallet y crea tu lista de airdrops en un minuto.",
       "disclaimer": "No es asesoramiento financiero. Verifica siempre los enlaces de claim en los canales oficiales.",
-      "langLabel": "Idioma"
+      "langLabel": "Idioma",
+      "bannerText": "Esta página está disponible en español.",
+      "bannerCta": "Cambiar a español"
     },
     "pt": {
       "name": "Português",
@@ -371,7 +377,9 @@
       "ctaTitle": "Pronto para o próximo drop?",
       "ctaText": "Conecte sua carteira e monte sua lista de airdrops em um minuto.",
       "disclaimer": "Não é recomendação financeira. Confira sempre os links de claim nos canais oficiais.",
-      "langLabel": "Idioma"
+      "langLabel": "Idioma",
+      "bannerText": "Esta página está disponível em português.",
+      "bannerCta": "Mudar para português"
     },
     "fr": {
       "name": "Français",
@@ -462,7 +470,9 @@
       "ctaTitle": "Prêt pour le prochain drop ?",
       "ctaText": "Connectez votre wallet et créez votre liste d'airdrops en une minute.",
       "disclaimer": "Ceci n'est pas un conseil financier. Vérifiez toujours les liens de claim sur les canaux officiels.",
-      "langLabel": "Langue"
+      "langLabel": "Langue",
+      "bannerText": "Cette page est disponible en français.",
+      "bannerCta": "Passer en français"
     },
     "de": {
       "name": "Deutsch",
@@ -553,7 +563,9 @@
       "ctaTitle": "Bereit für den nächsten Drop?",
       "ctaText": "Verbinde deine Wallet und erstelle deine Airdrop Liste in einer Minute.",
       "disclaimer": "Keine Finanzberatung. Prüfe Claim Links immer über offizielle Kanäle.",
-      "langLabel": "Sprache"
+      "langLabel": "Sprache",
+      "bannerText": "Diese Seite gibt es auch auf Deutsch.",
+      "bannerCta": "Auf Deutsch wechseln"
     },
     "tr": {
       "name": "Türkçe",
@@ -644,7 +656,9 @@
       "ctaTitle": "Sıradaki drop için hazır mısın?",
       "ctaText": "Cüzdanını bağla ve airdrop listeni bir dakikada oluştur.",
       "disclaimer": "Yatırım tavsiyesi değildir. Claim linklerini her zaman resmi kanallardan doğrula.",
-      "langLabel": "Dil"
+      "langLabel": "Dil",
+      "bannerText": "Bu sayfa Türkçe olarak da mevcut.",
+      "bannerCta": "Türkçeye geç"
     },
     "ru": {
       "name": "Русский",
@@ -735,7 +749,9 @@
       "ctaTitle": "Готовы к следующему дропу?",
       "ctaText": "Подключите кошелёк и соберите список аирдропов за минуту.",
       "disclaimer": "Не является финансовым советом. Всегда проверяйте ссылки на клейм в официальных каналах.",
-      "langLabel": "Язык"
+      "langLabel": "Язык",
+      "bannerText": "Эта страница доступна на русском языке.",
+      "bannerCta": "Перейти на русский"
     },
     "zh": {
       "name": "中文",
@@ -826,7 +842,9 @@
       "ctaTitle": "准备好迎接下一个空投了吗？",
       "ctaText": "连接钱包，一分钟建好你的空投清单。",
       "disclaimer": "不构成投资建议。请始终通过官方渠道核实领取链接。",
-      "langLabel": "语言"
+      "langLabel": "语言",
+      "bannerText": "本页面提供中文版本。",
+      "bannerCta": "切换到中文"
     },
     "ko": {
       "name": "한국어",
@@ -917,7 +935,9 @@
       "ctaTitle": "다음 에어드랍을 맞을 준비가 되셨나요?",
       "ctaText": "지갑을 연결하고 1분 만에 에어드랍 리스트를 만드세요.",
       "disclaimer": "투자 조언이 아닙니다. 클레임 링크는 항상 공식 채널에서 확인하세요.",
-      "langLabel": "언어"
+      "langLabel": "언어",
+      "bannerText": "이 페이지는 한국어로도 제공됩니다.",
+      "bannerCta": "한국어로 보기"
     },
     "ja": {
       "name": "日本語",
@@ -1008,7 +1028,9 @@
       "ctaTitle": "次のドロップの準備はできましたか？",
       "ctaText": "ウォレットを接続して、1分でエアドロップリストを作りましょう。",
       "disclaimer": "投資助言ではありません。クレームのリンクは必ず公式チャンネルで確認してください。",
-      "langLabel": "言語"
+      "langLabel": "言語",
+      "bannerText": "このページは日本語でもご覧いただけます。",
+      "bannerCta": "日本語に切り替える"
     },
     "vi": {
       "name": "Tiếng Việt",
@@ -1099,7 +1121,9 @@
       "ctaTitle": "Sẵn sàng cho đợt drop tiếp theo?",
       "ctaText": "Kết nối ví và tạo danh sách airdrop chỉ trong một phút.",
       "disclaimer": "Không phải lời khuyên tài chính. Luôn kiểm tra liên kết claim trên kênh chính thức.",
-      "langLabel": "Ngôn ngữ"
+      "langLabel": "Ngôn ngữ",
+      "bannerText": "Trang này có phiên bản tiếng Việt.",
+      "bannerCta": "Chuyển sang tiếng Việt"
     },
     "id": {
       "name": "Bahasa Indonesia",
@@ -1190,7 +1214,9 @@
       "ctaTitle": "Siap untuk drop berikutnya?",
       "ctaText": "Hubungkan wallet dan buat daftar airdrop-mu dalam satu menit.",
       "disclaimer": "Bukan nasihat keuangan. Selalu verifikasi tautan klaim di kanal resmi.",
-      "langLabel": "Bahasa"
+      "langLabel": "Bahasa",
+      "bannerText": "Halaman ini tersedia dalam Bahasa Indonesia.",
+      "bannerCta": "Ganti ke Bahasa Indonesia"
     }
   }
 }

@@ -50,6 +50,10 @@ security definer
 set search_path = ''
 as $$
 begin
+  -- Old profile rows can point to accounts deleted from auth.users: skip them.
+  if p_user is null or not exists (select 1 from auth.users au where au.id = p_user) then
+    return false;
+  end if;
   insert into public.edz_ledger (user_id, amount, reason, ref, period)
   values (p_user, p_amount, p_reason, coalesce(p_ref, ''), coalesce(p_period, ''))
   on conflict (user_id, reason, ref, period) do nothing;

@@ -122,7 +122,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
     faq: document.querySelectorAll('.qa').length,
   }));
   check('SEO head: title, description, canonical, 13 languages + x-default, og:image',
-    seo.title.includes('Airdrop Tracker') && seo.desc.length > 100 && seo.canonical === 'https://eazydropzone.vercel.app/' && seo.hreflang === 14 && /og-image\.png$/.test(seo.og), JSON.stringify(seo).slice(0, 200));
+    seo.title.includes('Airdrop Tracker') && seo.desc.length > 100 && seo.canonical === 'https://easydropzone.com/' && seo.hreflang === 14 && /og-image\.png$/.test(seo.og), JSON.stringify(seo).slice(0, 200));
   check('one h1, structured data with FAQ and WebApplication', seo.h1 === 1 && Array.isArray(seo.ld) && seo.ld.includes('FAQPage') && seo.ld.includes('WebApplication') && seo.faq === 7, String(seo.ld));
   for (const [url, expect] of [['/sitemap.xml', 'hreflang="ko"'], ['/robots.txt', 'Sitemap:'], ['/llms.txt', 'EasyDropZone'], ['/site.webmanifest', 'EasyDropZone']]) {
     const r = await page.request.get(base + url);
@@ -133,10 +133,42 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const it = await (await context.newPage());
   await it.goto(`${base}/it`);
   check('Italian page: lang, h1, canonical', (await it.getAttribute('html', 'lang')) === 'it' && (await it.textContent('h1')).includes('Non perdere')
-    && (await it.getAttribute('link[rel="canonical"]', 'href')) === 'https://eazydropzone.vercel.app/it');
+    && (await it.getAttribute('link[rel="canonical"]', 'href')) === 'https://easydropzone.com/it');
   await it.click('.btn-connect-2');
   check('second connect button (bottom of page) opens the wallet chooser', await it.locator('.net-btn').count() === 2);
   await it.close();
+  // ---------- language from the browser ----------
+  check('English browser: no language suggestion on /', (await page.locator('.lang-suggest').count()) === 0);
+  const itCtx = await browser.newContext({ locale: 'it-IT' });
+  await itCtx.route('https://esm.sh/@supabase/supabase-js@2', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
+  await itCtx.route(/fonts\.|jsdelivr/, (r) => r.abort());
+  const itp = await itCtx.newPage();
+  await itp.goto(`${base}/`);
+  await itp.waitForSelector('.lang-suggest', { timeout: 5000 }).catch(() => {});
+  check('Italian browser on /: suggestion shown in Italian', (await itp.textContent('.lang-suggest').catch(() => '')).includes("Passa all'italiano"));
+  await itp.screenshot({ path: path.join(OUT, '00-lang-suggest.png') });
+  await itp.click('.lang-suggest .btn');
+  await itp.waitForURL(`${base}/it`);
+  await itp.goto(`${base}/`);
+  await itp.waitForURL(`${base}/it`, { timeout: 5000 }).catch(() => {});
+  check('choice remembered: / opens /it next time', itp.url() === `${base}/it`, itp.url());
+  await itp.click('a[data-lang-link="en"]');
+  await itp.waitForURL(`${base}/`);
+  await itp.waitForTimeout(400);
+  check('picking English in the footer stays on English', itp.url() === `${base}/` && (await itp.locator('.lang-suggest').count()) === 0);
+  await itCtx.close();
+  const deCtx = await browser.newContext({ locale: 'de-DE' });
+  await deCtx.route('https://esm.sh/@supabase/supabase-js@2', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
+  await deCtx.route(/fonts\.|jsdelivr/, (r) => r.abort());
+  const dep = await deCtx.newPage();
+  await dep.goto(`${base}/`);
+  await dep.waitForSelector('.lang-suggest');
+  await dep.click('.lang-close');
+  await dep.reload();
+  await dep.waitForTimeout(1500);
+  check('closing the suggestion: no redirect, not shown again', dep.url() === `${base}/` && (await dep.locator('.lang-suggest').count()) === 0);
+  await deCtx.close();
+
   const nf = await page.request.get(`${base}/nope`);
   check('unknown page returns 404 page', nf.status() === 404 && (await nf.text()).includes('404'));
   await page.waitForFunction(() => parseFloat(document.getElementById('cc-counter').textContent.replace(/,/g, '')) >= 73687.78, null, { timeout: 15000 }).catch(() => {});
