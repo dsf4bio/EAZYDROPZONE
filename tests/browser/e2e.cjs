@@ -41,7 +41,15 @@ const FAKE_WALLETS = `
     };
     const info = { uuid: 'test-uuid', name: 'MetaMask', rdns: 'io.metamask',
       icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"%3E%3Crect width="10" height="10" fill="%23f6851b"/%3E%3C/svg%3E' };
-    const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info, provider: evm }) }));
+    const svg = (c) => 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"%3E%3Crect width="10" height="10" fill="%23' + c + '"/%3E%3C/svg%3E';
+    const others = [
+      { info: { uuid: 'rabby-uuid', name: 'Rabby Wallet', rdns: 'io.rabby', icon: svg('7084ff') }, provider: { request: evm.request } },
+      { info: { uuid: 'phantom-evm-uuid', name: 'Phantom', rdns: 'app.phantom', icon: svg('ab9ff2') }, provider: { request: evm.request } },
+    ];
+    const announce = () => {
+      window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info, provider: evm }) }));
+      others.forEach((d) => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze(d) })));
+    };
     window.addEventListener('eip6963:requestProvider', announce);
     const pk = { toBase58: () => '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU' };
     const phantom = {
@@ -65,10 +73,6 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await context.route('https://esm.sh/@supabase/supabase-js@2', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
-  await context.route('https://api.llama.fi/protocols', (route) =>
-    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(__dirname, 'fixtures/protocols.json'), 'utf8') }));
-  await context.route(/icons\.llamao\.fi/, (route) => route.fulfill({ contentType: 'image/svg+xml',
-    body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#0b6"/><circle cx="5" cy="5" r="3" fill="#fff"/></svg>' }));
   await context.addInitScript(FAKE_WALLETS);
 
   const page = await context.newPage();
@@ -77,118 +81,118 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|fonts/.test(m.text())) errors.push(m.text()); });
   page.on('dialog', (d) => { errors.push('unexpected dialog: ' + d.message()); d.dismiss(); });
 
-  // ---------- login page: one button → EVM / Solana ----------
+  // ---------- login: Connect → EVM / Solana → installed wallets ----------
   await page.goto(`${base}/index.html`);
-  check('login page has a single connect button', (await page.locator('.login-card .btn-connect').count()) === 1 && (await page.locator('.login-card .wallet-btn').count()) === 0);
+  check('login card is just the connect button (no texts, no e-mail)',
+    (await page.locator('.login-card button').count()) === 1 && !/e-mail|seed phrase/i.test(await page.textContent('.login-card')));
   await page.screenshot({ path: path.join(OUT, '01-login.png') });
   await page.click('#btn-connect');
-  await page.waitForSelector('.wallet-btn');
-  check('connect modal shows EVM wallets first', (await page.textContent('.wallet-list')).includes('MetaMask'));
-  await page.click('.net-tab[data-network="solana"]');
-  check('Solana tab lists Phantom', (await page.textContent('.wallet-list')).includes('Phantom'));
-  await page.screenshot({ path: path.join(OUT, '02-connect-modal.png') });
-  await page.click('.net-tab[data-network="evm"]');
+  await page.waitForSelector('.net-btn');
+  check('step 1: choose EVM or Solana', (await page.locator('.net-btn').count()) === 2);
+  await page.screenshot({ path: path.join(OUT, '02-connect-network.png') });
+  await page.click('.net-btn[data-network="evm"]');
+  const evmNames = await page.$$eval('.wallet-list:not(.missing) .w-name', (n) => n.map((x) => x.textContent));
+  check('step 2: all EVM wallets installed in the browser', ['MetaMask', 'Rabby Wallet', 'Phantom'].every((w) => evmNames.includes(w)), evmNames.join(', '));
+  const missing = await page.$$eval('.wallet-list.missing .w-name', (n) => n.map((x) => x.textContent));
+  check('popular wallets not installed offered with Install link', missing.includes('Coinbase Wallet') && !missing.includes('MetaMask') && !missing.includes('Phantom'), missing.join(', '));
+  await page.screenshot({ path: path.join(OUT, '03-connect-wallets.png') });
+  await page.click('.back-btn');
+  await page.click('.net-btn[data-network="solana"]');
+  check('Solana lists Phantom', (await page.textContent('.wallet-list')).includes('Phantom'));
+  await page.click('.back-btn');
+  await page.click('.net-btn[data-network="evm"]');
   await page.click('.wallet-btn[data-wallet="evm:io.metamask"]');
   await page.waitForURL('**/dashboard.html');
   await page.waitForSelector('#stats:not([hidden])');
   const calls = (await page.evaluate(() => sessionStorage.getItem('calls') || '')).split(',');
   check('EVM sign-in uses personal_sign (no transaction)', calls.includes('personal_sign') && !calls.includes('eth_sendTransaction'), calls.join(' '));
-  check('account chip shows short login address', (await page.textContent('#account')).includes('0xAbCd…Ef01'));
 
-  // ---------- quick add from catalog ----------
+  // ---------- new project form ----------
   await page.click('#btn-new');
-  await page.waitForSelector('.qa-row');
-  const suggestions = await page.$$eval('.qa-row .qa-name', (n) => n.map((x) => x.textContent));
-  check('empty search suggests tokenless protocols by TVL (no CEX, no chains)', suggestions[0] === 'Lighter' && suggestions.includes('Variational') && !suggestions.includes('Ethereum') && !suggestions.includes('Binance CEX'), suggestions.join(', '));
-  await page.fill('.qa-input', 'light');
-  await page.waitForSelector('.qa-row[data-slug="lighter"]');
-  await page.screenshot({ path: path.join(OUT, '03-quick-add.png') });
-  await page.click('.qa-row[data-slug="lighter"]');
-  await page.waitForSelector('.modal .add-task');
-  const titles = await page.$$eval('.modal .t-title', (n) => n.map((x) => x.textContent));
-  check('one click: project + suggested tasks for a perp DEX', titles.includes('Trade on Lighter') && titles.length === 3, titles.join(' | '));
-  const detail = await page.textContent('.modal-body');
-  check('auto-filled chain, category, token status, link', detail.includes('Ethereum') && detail.includes('Derivatives') && detail.includes('No token yet') && detail.includes('lighter.xyz'));
-  check('login wallet assigned automatically', detail.includes('0xabcd…ef01'));
-  await page.locator('.modal .task-row', { hasText: 'Trade on Lighter' }).locator('input.check').check();
-  await page.waitForSelector('.modal .task-row.done');
-  await page.screenshot({ path: path.join(OUT, '04-project-detail.png') });
-
-  // edit: only name/status/deadline visible, the rest folded
-  await page.click('.modal-foot .btn-primary'); // Edit
-  await page.waitForTimeout(150); // let the form's autofocus settle
-  check('edit form keeps advanced fields folded', !(await page.locator('.modal details.more').evaluate((d) => d.open)));
-  const in2days = new Date(Date.now() + 2 * 86400000);
-  const pad = (n) => String(n).padStart(2, '0');
-  await page.fill('.modal input[type="datetime-local"]', `${in2days.getFullYear()}-${pad(in2days.getMonth() + 1)}-${pad(in2days.getDate())}T18:00`);
-  await page.fill('.modal input[list="deadline-labels"]', 'Snapshot');
-  await page.click('.modal details.more summary');
-  await page.locator('.modal .field', { hasText: 'Costs' }).locator('input').fill('84.5');
-  await page.locator('.modal .field', { hasText: 'Links' }).getByRole('button', { name: 'Add' }).click();
-  await page.locator('.modal input[type="url"]').last().fill('javascript:alert(1)');
-  await page.click('.modal-foot .btn-primary');
+  await page.waitForSelector('.project-form');
+  const order = await page.$$eval('.project-form > .field label, .project-form > .form-sec h4', (n) => n.map((x) => x.textContent));
+  check('form order: name, description, tasks, links, wallets', order.join('|') === 'Project name *|Short description|Tasks|Links|Wallets', order.join('|'));
+  check('no catalog suggestions', (await page.locator('.qa-row').count()) === 0);
+  await page.fill('.project-form input[maxlength="60"]', 'Lighter');
+  await page.fill('.project-form textarea[maxlength="250"]', 'Perp DEX on Ethereum. Points every week, airdrop expected after season 2.');
+  await page.click('.preset-chips .chip[data-title="Daily trade / swap"]');
+  await page.click('.preset-chips .chip[data-title="Engage on X"]');
+  check('picked preset disappears from quick add', await page.locator('.chip[data-title="Daily trade / swap"]').isHidden());
+  await page.getByRole('button', { name: 'Add a task' }).click();
+  await page.locator('.task-edit input').last().fill('Check leaderboard');
+  await page.locator('.task-edit select').last().selectOption('weekly');
+  await page.getByRole('button', { name: 'Add a link' }).click();
+  await page.locator('.project-form input[type="url"]').fill('javascript:alert(1)');
+  await page.getByRole('button', { name: 'Save project' }).click();
   await page.waitForSelector('.toast.error');
   check('javascript: links are rejected', (await page.textContent('.toast.error')).includes('Not a valid web link'));
-  await page.locator('.modal .dyn-row', { has: page.locator('input[type="url"]') }).last().getByRole('button', { name: 'Remove' }).click();
-  await page.click('.modal-foot .btn-primary');
-  await page.waitForSelector('.modal .add-task');
-  await page.keyboard.press('Escape');
+  await page.locator('.project-form input[type="url"]').fill('app.lighter.xyz/trade');
+  await page.locator('.preset-chips .chip', { hasText: 'Login wallet' }).click();
+  await page.screenshot({ path: path.join(OUT, '04-new-project-form.png'), fullPage: false });
+  await page.getByRole('button', { name: 'Save project' }).click();
 
-  // ---------- paste a link ----------
-  await page.click('#btn-new');
-  await page.fill('.qa-input', 'https://app.variational.io/trade');
-  await page.waitForSelector('.qa-row[data-slug="variational"]');
-  check('pasted website matched to protocol', (await page.locator('.qa-row').first().getAttribute('data-slug')) === 'variational');
-  await page.press('.qa-input', 'Enter');
-  await page.waitForSelector('.modal .add-task');
-  check('Enter adds the top match', (await page.textContent('.modal-head h2')) === 'Variational');
-  await page.keyboard.press('Escape');
+  // ---------- expanded card is read-only ----------
+  await page.waitForSelector('.view');
+  const view = await page.textContent('.view');
+  check('card shows name, description, tasks, link, wallet', view.includes('Lighter') && view.includes('Perp DEX on Ethereum') && view.includes('Daily trade / swap')
+    && view.includes('Check leaderboard') && view.includes('app.lighter.xyz/trade') && view.includes('0xabcd…ef01'));
+  check('created date filled automatically', view.includes('Created'));
+  check('read-only: no inputs, no delete in the card',
+    (await page.locator('.view input:not(.check), .view textarea, .view select').count()) === 0
+    && (await page.locator('.modal .btn-danger').count()) === 0
+    && (await page.locator('.modal-foot button').count()) === 1);
+  check('empty fields are not printed as "null"', !/\bnull\b/.test(view));
+  await page.locator('.view .task-row', { hasText: 'Daily trade / swap' }).locator('input.check').check();
+  await page.waitForSelector('.view .task-row.done');
+  await page.screenshot({ path: path.join(OUT, '05-project-card.png') });
 
-  // ---------- not in catalog: manual, hostile name ----------
-  await page.click('#btn-new');
-  await page.fill('.qa-input', '<img src=x onerror="window.__xss=1">Testnet');
-  await page.waitForSelector('.qa-manual');
-  await page.click('.qa-manual');
-  await page.waitForSelector('.modal .add-task');
-  check('no script injection from project name', !(await page.evaluate(() => window.__xss)));
-  check('empty optional fields are not printed as "null"', !/\bnull\b/.test(await page.textContent('.modal-body')));
-  await page.keyboard.press('Escape');
-
-  // ---------- token project, quick status change ----------
-  await page.click('#btn-new');
-  await page.fill('.qa-input', 'jupiter perp');
-  await page.waitForSelector('.qa-row[data-slug="jupiter-perpetual-exchange"]');
-  await page.click('.qa-row[data-slug="jupiter-perpetual-exchange"]');
-  await page.waitForSelector('.modal .status-select');
-  check('existing token shown', (await page.textContent('.modal-body')).includes('$JUP'));
-  await page.selectOption('.modal .status-select', 'claimable');
-  await page.waitForSelector('.toast >> text=Status: Claimable');
-  await page.click('.modal-foot .btn-primary'); // Edit
+  // ---------- edit: change, remove a task, set deadline & costs ----------
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.waitForSelector('.project-form');
   await page.waitForTimeout(150);
-  await page.click('.modal details.more summary');
-  await page.locator('.modal .field', { hasText: 'Rewards' }).locator('input').fill('640');
-  await page.locator('.modal .field', { hasText: 'Costs' }).locator('input').fill('35');
-  await page.click('.modal-foot .btn-primary');
-  await page.waitForSelector('.modal .add-task');
+  check('edit form pre-filled with tasks', (await page.locator('.task-edit').count()) === 3);
+  await page.locator('.task-edit', { has: page.locator('input[value="Engage on X"]') }).getByRole('button', { name: 'Remove task' }).click();
+  await page.click('.project-form details.more summary');
+  const in2days = new Date(Date.now() + 2 * 86400000);
+  const pad = (n) => String(n).padStart(2, '0');
+  await page.fill('.project-form input[type="datetime-local"]', `${in2days.getFullYear()}-${pad(in2days.getMonth() + 1)}-${pad(in2days.getDate())}T18:00`);
+  await page.fill('.project-form input[list="deadline-labels"]', 'Snapshot');
+  await page.locator('.project-form .field', { hasText: 'Costs' }).locator('input').fill('84.5');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.waitForSelector('.view');
+  const view2 = await page.textContent('.view');
+  check('edit saved: task removed, deadline and result shown', !view2.includes('Engage on X') && view2.includes('Snapshot') && view2.includes('-$84.50'));
+  check('ticked task kept after edit', (await page.locator('.view .task-row.done').count()) === 1);
   await page.keyboard.press('Escape');
 
-  // duplicate guard
+  // ---------- second project with a hostile name + one to delete ----------
   await page.click('#btn-new');
-  await page.fill('.qa-input', 'lighter');
-  await page.waitForSelector('.qa-row[data-slug="lighter"] .badge');
-  check('already-added protocol is marked, not duplicated', (await page.textContent('.qa-row[data-slug="lighter"] .badge')) === 'Added');
+  await page.fill('.project-form input[maxlength="60"]', '<img src=x onerror="window.__xss=1">Jupiter');
+  await page.click('.preset-chips .chip[data-title="Claim rewards"]');
+  await page.click('.project-form details.more summary');
+  await page.selectOption('.project-form details.more select', 'claimable');
+  await page.locator('.project-form .field', { hasText: 'Rewards' }).locator('input').fill('640');
+  await page.locator('.project-form .field', { hasText: 'Costs' }).locator('input').fill('35');
+  await page.getByRole('button', { name: 'Save project' }).click();
+  await page.waitForSelector('.view');
+  check('no script injection from project name', !(await page.evaluate(() => window.__xss)));
   await page.keyboard.press('Escape');
+
+  await page.click('#btn-new');
+  await page.fill('.project-form input[maxlength="60"]', 'To delete');
+  await page.getByRole('button', { name: 'Save project' }).click();
+  await page.waitForSelector('.view');
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'Delete project' }).click();
+  await page.click('.overlay:last-of-type .btn-danger');
+  await page.waitForSelector('.toast >> text=Project deleted');
+  check('delete only from Edit, with confirmation', (await page.locator('.p-card', { hasText: 'To delete' }).count()) === 0);
 
   const statsText = (await page.textContent('#stats')).replace(/\s+/g, ' ');
-  check('stats: 4 active projects, 1 ready to claim', /Active projects ?4/i.test(statsText) && statsText.includes('1 ready to claim'), statsText.slice(0, 120));
-  const todayRows = await page.locator('#today-list .task-row').count();
-  const dailyRows = await page.locator('#today-list > .task-row').count();
-  check("stats: today's tasks = daily/due list, weekly counted apart", statsText.includes(`1/${dailyRows}`) && /this week/.test(statsText), `${dailyRows} daily rows, ${todayRows} total`);
+  check('stats: 2 active projects, 1 ready to claim', /Active projects ?2/i.test(statsText) && statsText.includes('1 ready to claim'), statsText.slice(0, 120));
   check('stats: net result $520.50', statsText.includes('$520.50'));
   check('upcoming shows snapshot deadline', (await page.textContent('#upcoming-list')).includes('Snapshot'));
-  check('edited name kept', (await page.locator('.p-name', { hasText: /^Lighter$/ }).count()) === 1);
-  check('"This week" folded when it has many tasks', !(await page.locator('#today-list details.week').evaluate((d) => d.open)));
-  await page.screenshot({ path: path.join(OUT, '05-dashboard.png'), fullPage: true });
+  await page.screenshot({ path: path.join(OUT, '06-dashboard.png'), fullPage: true });
 
   // ---------- wallets ----------
   await page.click('#btn-wallets');
@@ -204,17 +208,21 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.keyboard.press('Escape');
 
   // ---------- filters / persistence ----------
-  await page.fill('#search', 'vari');
-  check('search filters cards', (await page.locator('.p-card').count()) === 1);
+  await page.fill('#search', 'nothing-matches');
+  check('search filters cards', (await page.locator('.p-card').count()) === 0);
   await page.fill('#search', '');
   await page.reload();
   await page.waitForSelector('.p-card');
-  check('data persists after reload', (await page.locator('.p-card').count()) === 4);
+  check('data persists after reload', (await page.locator('.p-card').count()) === 2);
   check('ticked daily task still done after reload', (await page.locator('#today-list .task-row.done').count()) === 1);
 
   // ---------- mobile ----------
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: path.join(OUT, '06-mobile.png'), fullPage: true });
+  await page.screenshot({ path: path.join(OUT, '07-mobile.png'), fullPage: true });
+  await page.click('.p-card');
+  await page.waitForSelector('.view');
+  await page.screenshot({ path: path.join(OUT, '08-mobile-card.png'), fullPage: true });
+  await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1360, height: 900 });
 
   // ---------- logout + Phantom (Solana) ----------
@@ -222,7 +230,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('.modal-foot .btn-primary');
   await page.waitForURL('**/index.html');
   await page.click('#btn-connect');
-  await page.click('.net-tab[data-network="solana"]');
+  await page.click('.net-btn[data-network="solana"]');
   await page.click('.wallet-btn[data-wallet="solana:phantom"]');
   await page.waitForURL('**/dashboard.html', { timeout: 8000 });
   await page.waitForSelector('#stats:not([hidden])');

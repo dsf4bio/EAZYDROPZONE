@@ -6,11 +6,8 @@ import {
 } from './ui.js';
 import * as db from './data.js';
 import {
-  isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, suggestedTasks,
+  isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
 } from './tasks.js';
-import {
-  loadCatalog, searchCatalog, tokenlessByTvl, projectFromCatalog, projectFromText, compactUsd, chainLabel,
-} from './catalog.js';
 import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js';
 
 // ---------------------------------------------------------------------
@@ -102,7 +99,7 @@ function setupChrome() {
   });
   $('btn-wallets').addEventListener('click', openWallets);
   $('btn-export').addEventListener('click', openExport);
-  $('btn-new').addEventListener('click', () => openQuickAdd());
+  $('btn-new').addEventListener('click', () => openProjectForm());
   $('search').addEventListener('input', (e) => { state.filter.q = e.target.value.trim().toLowerCase(); renderProjects(); });
   $('chain-filter').addEventListener('change', (e) => { state.filter.chain = e.target.value; renderProjects(); });
   document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copyText(b.dataset.copy)));
@@ -113,7 +110,7 @@ function setupChrome() {
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('.overlay') || /input|textarea|select/i.test(document.activeElement?.tagName)) return;
     if (e.key === '/') { e.preventDefault(); $('search').focus(); }
-    if (e.key === 'n') { e.preventDefault(); openQuickAdd(); }
+    if (e.key === 'n') { e.preventDefault(); openProjectForm(); }
   });
 }
 
@@ -250,7 +247,7 @@ function renderToday() {
     setChildren(box, el('div', { class: 'empty' },
       state.projects.length
         ? 'No tasks yet. Open a project and add daily or weekly tasks.'
-        : 'Add your first project: suggested tasks are created for you.'));
+        : 'Create your first project to start tracking tasks.'));
     return;
   }
   const week = weekly.length ? el('details', { class: 'week', open: (weekOpen ?? weekly.length <= 3) || null },
@@ -324,8 +321,8 @@ function renderProjects() {
   const grid = $('project-grid');
   if (!state.projects.length) {
     setChildren(grid, el('div', { class: 'empty', style: { gridColumn: '1 / -1' } },
-      el('p', { style: { margin: '0 0 0.8rem' } }, 'No projects yet. Search a protocol or paste its website: name, logo, chain, category and tasks are filled in for you.'),
-      el('button', { class: 'btn btn-primary', type: 'button', onclick: () => openQuickAdd() }, icon('plus', 16), 'Add your first project')));
+      el('p', { style: { margin: '0 0 0.8rem' } }, 'No projects yet. Create your first project card.'),
+      el('button', { class: 'btn btn-primary', type: 'button', onclick: () => openProjectForm() }, icon('plus', 16), 'Add your first project')));
     return;
   }
   if (!list.length) {
@@ -402,7 +399,7 @@ function rerenderTaskViews(after) {
 }
 
 // ---------------------------------------------------------------------
-// Logo + quick status
+// Logo (initial letter, or the stored logo if any)
 // ---------------------------------------------------------------------
 function logo(p, size = 28) {
   const src = safeUrl(p.logo_url);
@@ -416,252 +413,80 @@ function logo(p, size = 28) {
   return box;
 }
 
-function statusSelect(p, after) {
-  const select = el('select', { class: `status-select status-${p.status}`, 'aria-label': 'Status', title: 'Change status' },
-    STATUSES.map((s) => el('option', { value: s.id, selected: p.status === s.id }, s.label)));
-  select.addEventListener('change', async () => {
-    const previous = p.status;
-    try {
-      const saved = await db.saveProject(state.user.id, { status: select.value }, p.id);
-      state.projects = state.projects.map((x) => (x.id === saved.id ? saved : x));
-      renderAll();
-      after?.();
-      toast(`Status: ${STATUS[saved.status].label}`, 'success', 1800);
-    } catch (err) {
-      select.value = previous;
-      toast(friendlyError(err), 'error');
-    }
-  });
-  return select;
+function prettyUrl(url) {
+  try {
+    const u = new URL(url);
+    const path = u.pathname.replace(/\/$/, '');
+    return `${u.hostname.replace(/^www\./, '')}${path}`;
+  } catch { return url; }
+}
+
+function section(title, aside, ...content) {
+  return el('section', { class: 'view-sec' },
+    el('div', { class: 'sub-title' }, el('span', {}, title), aside ? el('span', {}, aside) : null),
+    ...content);
 }
 
 // ---------------------------------------------------------------------
-// Quick add: search the catalog or paste a link → everything filled in
-// ---------------------------------------------------------------------
-function openQuickAdd() {
-  const input = el('input', {
-    type: 'search', class: 'input qa-input', autocomplete: 'off', spellcheck: 'false', maxlength: '120',
-    placeholder: 'Search a protocol (e.g. Lighter) or paste its website', 'aria-label': 'Search protocol or paste link',
-  });
-  const withTasks = el('input', { type: 'checkbox', checked: true });
-  const results = el('div', { class: 'qa-results', 'aria-live': 'polite' });
-  let catalog = null;
-  let creating = false;
-
-  const existing = (entry) => state.projects.find((x) => (entry.slug && x.source_slug === entry.slug)
-    || x.project_name.toLowerCase() === entry.name.toLowerCase());
-
-  const row = (entry) => {
-    const already = existing(entry);
-    return el('button', {
-      class: 'qa-row', type: 'button', dataset: { slug: entry.slug || '' },
-      onclick: () => (already ? (close(), openProject(already)) : create(projectFromCatalog(entry))),
-    },
-    logo({ logo_url: entry.logo, project_name: entry.name }, 32),
-    el('span', { class: 'qa-main' },
-      el('span', { class: 'qa-name' }, entry.name),
-      el('span', { class: 'qa-meta' }, [entry.category, chainLabel(entry.chains), entry.tvl ? `TVL ${compactUsd(entry.tvl)}` : null].filter(Boolean).join(' · '))),
-    already ? el('span', { class: 'badge' }, 'Added')
-      : entry.token ? el('span', { class: 'badge', title: 'Token already launched' }, `$${entry.token}`)
-        : el('span', { class: 'badge ok', title: 'No token yet' }, 'No token'));
-  };
-
-  const manualRow = (q) => el('button', { class: 'qa-row qa-manual', type: 'button', onclick: () => create(projectFromText(q)) },
-    el('span', { class: 'logo', style: { width: '32px', height: '32px' } }, icon('plus', 16)),
-    el('span', { class: 'qa-main' },
-      el('span', { class: 'qa-name' }, `Add “${q.trim().slice(0, 60)}”`),
-      el('span', { class: 'qa-meta' }, 'Not in the list? Create it with just the name — add details later.')));
-
-  const draw = () => {
-    const q = input.value.trim();
-    if (catalog === null) {
-      setChildren(results, el('p', { class: 'muted qa-note' }, el('span', { class: 'spinner' }), ' Loading protocol catalog…'), q ? manualRow(q) : null);
-      return;
-    }
-    if (!q) {
-      const picks = tokenlessByTvl(catalog, 6, new Set(state.projects.map((p) => p.source_slug).filter(Boolean)));
-      setChildren(results,
-        picks.length ? el('div', { class: 'qa-label' }, 'No token yet, highest TVL — possible airdrop candidates (not a guarantee)') : null,
-        picks.map(row),
-        !catalog.length ? el('p', { class: 'muted qa-note' }, 'Catalog unavailable right now: type a name to add it manually.') : null);
-      return;
-    }
-    const found = searchCatalog(catalog, q);
-    setChildren(results, found.map(row), manualRow(q));
-  };
-
-  let t;
-  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(draw, 120); });
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); results.querySelector('.qa-row')?.click(); }
-  });
-
-  async function create(values) {
-    if (creating) return;
-    creating = true;
-    results.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-    try {
-      if (state.loginWallet && !values.wallets) {
-        const { address, chain } = state.loginWallet;
-        values.wallets = [chain === 'evm' ? address.toLowerCase() : address];
-      }
-      const project = await db.saveProject(state.user.id, values);
-      state.projects.unshift(project);
-      if (withTasks.checked) {
-        const list = suggestedTasks(project);
-        for (let i = 0; i < list.length; i++) {
-          try { state.tasks.push(await db.addTask(state.user.id, project.id, list[i], i)); } catch (err) { console.warn(err); }
-        }
-      }
-      close();
-      renderAll();
-      toast(`${project.project_name} added`, 'success');
-      openProject(project);
-    } catch (err) {
-      toast(`Could not add: ${friendlyError(err)}`, 'error', 7000);
-      creating = false;
-      draw();
-    }
-  }
-
-  const close = openModal({
-    title: 'Add project',
-    body: [
-      input,
-      el('label', { class: 'qa-opt' }, withTasks, 'Add suggested tasks for this type of project'),
-      results,
-    ],
-  });
-  draw();
-  loadCatalog().then((list) => { catalog = list; draw(); });
-}
-
-// ---------------------------------------------------------------------
-// Project detail
+// Project card expanded: read-only. Changes only through "Edit".
+// (Ticking a task as done is allowed: it's daily use, not editing.)
 // ---------------------------------------------------------------------
 function openProject(project) {
   let close;
-  const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
+  const body = el('div', { class: 'view' });
 
   const draw = () => {
     const p = projectById(project.id);
     if (!p) { close?.(); return; }
+    const st = STATUS[p.status] || STATUS.farming;
     const tasks = tasksOf(p.id);
-    const links = (p.links || []).map((l) => ({ raw: l, url: safeUrl(l) }));
-    const net = p.reward_usd - p.cost_usd;
-
-    const taskList = el('div', { class: 'task-list' },
-      tasks.length ? tasks.map((t) => {
-        const row = taskRow(t, { onChange: draw });
-        row.appendChild(el('button', {
-          class: 'icon-btn', type: 'button', 'aria-label': `Delete task ${t.title}`, title: 'Delete task',
-          onclick: async () => {
-            if (!(await confirmDialog(`Delete task "${t.title}"?`, { okLabel: 'Delete', danger: true }))) return;
-            try {
-              await db.deleteTask(t.id);
-              state.tasks = state.tasks.filter((x) => x.id !== t.id);
-              rerenderTaskViews(draw);
-            } catch (err) { toast(friendlyError(err), 'error'); }
-          },
-        }, icon('trash', 16)));
-        return row;
-      }) : el('p', { class: 'muted', style: { margin: 0, fontSize: '0.88rem' } }, 'No tasks yet. Add what you need to do daily, weekly or once.'),
-    );
-
-    const titleIn = el('input', { type: 'text', class: 'input', placeholder: 'New task, e.g. Daily trade', maxlength: '120', list: 'task-suggestions', 'aria-label': 'Task title' });
-    const recIn = el('select', { class: 'input', 'aria-label': 'Repeat' },
-      el('option', { value: 'daily' }, 'Daily'), el('option', { value: 'weekly' }, 'Weekly'), el('option', { value: 'once' }, 'One-off'));
-    const dueIn = el('input', { type: 'datetime-local', class: 'input', 'aria-label': 'Due date (optional)', title: 'Due date (optional)' });
-    const addBtn = el('button', { class: 'btn btn-primary', type: 'submit' }, icon('plus', 16), 'Add');
-    const addForm = el('form', { class: 'add-task' }, titleIn, recIn, dueIn, addBtn);
-    addForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = titleIn.value.trim();
-      if (!title) return titleIn.focus();
-      addBtn.disabled = true;
-      try {
-        const task = await db.addTask(state.user.id, p.id, {
-          title, recurrence: recIn.value, due_at: fromLocalInput(dueIn.value),
-        }, tasks.length);
-        state.tasks.push(task);
-        rerenderTaskViews(draw);
-        setTimeout(() => body.querySelector('.add-task input[type="text"]')?.focus(), 0);
-      } catch (err) {
-        toast(friendlyError(err), 'error');
-        addBtn.disabled = false;
-      }
-    });
+    const done = tasks.filter((t) => isDone(t)).length;
+    const links = (p.links || []).map((l) => safeUrl(l)).filter(Boolean);
+    const facts = [
+      p.next_deadline ? [p.deadline_label || 'Next deadline', `${formatDate(p.next_deadline, true)} · ${relativeTime(p.next_deadline)}`] : null,
+      p.chain ? ['Chain', p.chain] : null,
+      p.category ? ['Category', p.category] : null,
+      p.points != null && p.points !== '' ? ['Points', Number(p.points).toLocaleString()] : null,
+      p.season ? ['Season', p.season] : null,
+      p.cost_usd || p.reward_usd ? ['Result', `${formatMoney(p.reward_usd - p.cost_usd)}  (${formatMoney(p.reward_usd)} rewards − ${formatMoney(p.cost_usd)} costs)`] : null,
+      p.tags?.length ? ['Tags', p.tags.map((t) => `#${t}`).join('  ')] : null,
+      ['Created', formatDate(p.created_at)],
+    ].filter(Boolean);
 
     setChildren(body,
-      el('div', { class: 'detail-head' },
-        logo(p, 40),
-        el('div', { class: 'detail-badges' },
-          statusSelect(p, draw),
-          p.token_symbol ? el('span', { class: 'badge', title: 'Token already launched' }, `$${p.token_symbol}`)
-            : p.source ? el('span', { class: 'badge ok', title: 'No token yet: a possible airdrop candidate (not a guarantee)' }, 'No token yet') : null,
-        p.chain ? el('span', { class: 'badge' }, p.chain) : null,
-        p.category ? el('span', { class: 'badge' }, p.category) : null,
-        ...(p.tags || []).map((t) => el('span', { class: 'badge' }, `#${t}`)))),
-      p.project_description ? el('p', { class: 'detail-desc' }, p.project_description) : null,
-      (() => {
-        const items = [
-          p.points != null && p.points !== '' ? kpi('Points', Number(p.points).toLocaleString()) : null,
-          p.season ? kpi('Season', p.season) : null,
-          p.next_deadline ? kpi(p.deadline_label || 'Next deadline', relativeTime(p.next_deadline), formatDate(p.next_deadline, true)) : null,
-          p.reward_usd || p.cost_usd ? kpi('Net result', formatMoney(net), `${formatMoney(p.reward_usd)} − ${formatMoney(p.cost_usd)}`) : null,
-        ].filter(Boolean);
-        return items.length ? el('div', { class: 'kpis' }, items) : null;
-      })(),
-      el('div', {},
-        el('div', { class: 'sub-title' }, el('span', {}, 'Tasks'), el('span', {}, tasks.length ? `${tasks.filter((t) => isDone(t)).length}/${tasks.length} done` : '')),
-        taskList,
-        addForm),
-      links.length ? el('div', {},
-        el('div', { class: 'sub-title' }, 'Links'),
-        el('ul', { class: 'link-list' }, links.map(({ raw, url }) => el('li', {},
+      el('div', { class: 'view-head' },
+        logo(p, 52),
+        el('div', { class: 'view-title' },
+          el('h3', {}, p.project_name),
+          el('div', { class: 'view-badges' },
+            el('span', { class: `badge status-${p.status}` }, st.label),
+            p.chain ? el('span', { class: 'badge' }, p.chain) : null))),
+      p.project_description ? el('p', { class: 'view-desc' }, p.project_description) : null,
+      section('Tasks', tasks.length ? `${done}/${tasks.length} done` : null,
+        tasks.length
+          ? el('div', { class: 'task-list' }, tasks.map((t) => taskRow(t, { onChange: draw })))
+          : el('p', { class: 'muted empty-line' }, 'No tasks yet.')),
+      links.length ? section('Links', null,
+        el('ul', { class: 'link-list' }, links.map((url) => el('li', {},
           icon('link', 14),
-          url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer nofollow', title: url }, hostOf(url) + (new URL(url).pathname.length > 1 ? new URL(url).pathname : ''))
-            : el('span', { class: 'muted', title: 'Not a valid web link' }, raw))))) : null,
-      p.wallets?.length ? el('div', {},
-        el('div', { class: 'sub-title' }, 'Wallets used'),
-        el('ul', { class: 'addr-list' }, p.wallets.map((w) => addressItem(w)))) : null,
-      p.notes ? el('div', {}, el('div', { class: 'sub-title' }, 'Notes'), el('p', { class: 'detail-desc' }, p.notes)) : null,
-      el('p', { class: 'muted', style: { margin: 0, fontSize: '0.75rem' } }, `Added ${formatDate(p.created_at)}`),
+          el('a', { href: url, target: '_blank', rel: 'noopener noreferrer nofollow', title: url }, prettyUrl(url)))))) : null,
+      p.wallets?.length ? section('Wallets', null, el('ul', { class: 'addr-list' }, p.wallets.map(addressItem))) : null,
+      p.notes ? section('Notes', null, el('p', { class: 'view-desc' }, p.notes)) : null,
+      section('Details', null, el('dl', { class: 'facts' }, facts.map(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]))),
     );
   };
 
   draw();
   close = openModal({
-    title: project.project_name,
+    title: 'Project',
     size: 'lg',
     body,
-    footer: [
+    footer: el('div', { class: 'right' },
       el('button', {
-        class: 'btn btn-danger', type: 'button',
-        onclick: async () => {
-          const p = projectById(project.id);
-          if (!(await confirmDialog(`Delete "${p.project_name}" and all its tasks? This cannot be undone.`, { okLabel: 'Delete', danger: true }))) return;
-          try {
-            await db.deleteProject(p.id);
-            state.projects = state.projects.filter((x) => x.id !== p.id);
-            state.tasks = state.tasks.filter((t) => String(t.project_id) !== String(p.id));
-            close();
-            renderAll();
-            toast('Project deleted', 'success');
-          } catch (err) { toast(friendlyError(err), 'error'); }
-        },
-      }, icon('trash', 16), 'Delete'),
-      el('div', { class: 'right' },
-        el('button', {
-          class: 'btn btn-primary', type: 'button',
-          onclick: () => { close(); openProjectForm(projectById(project.id)); },
-        }, icon('edit', 16), 'Edit')),
-    ],
+        class: 'btn btn-primary', type: 'button',
+        onclick: () => { close(); openProjectForm(projectById(project.id)); },
+      }, icon('edit', 16), 'Edit')),
   });
-}
-
-function kpi(label, value, title) {
-  return el('div', { class: 'kpi', title }, el('div', { class: 'label' }, label), el('div', { class: 'v' }, value));
 }
 
 function addressItem(address) {
@@ -676,111 +501,183 @@ function addressItem(address) {
 }
 
 // ---------------------------------------------------------------------
-// Project form (create / edit)
+// Project form: the same form creates and edits a project.
+// Order: name, description, tasks, links, wallets, (more details), Save.
 // ---------------------------------------------------------------------
-function dynamicList({ values, max, placeholder, type, datalistId }) {
-  const wrap = el('div', { class: 'dyn' });
+function dynamicList({ values, max, placeholder, type, datalistId, addLabel = 'Add' }) {
   const rows = el('div', { class: 'dyn' });
-  const addBtn = el('button', { class: 'btn btn-sm', type: 'button' }, icon('plus', 14), 'Add');
-  const addRow = (value = '') => {
-    if (rows.children.length >= max) return;
+  const addBtn = el('button', { class: 'btn btn-sm', type: 'button' }, icon('plus', 14), addLabel);
+  const sync = () => { addBtn.hidden = rows.children.length >= max; };
+  const add = (value = '') => {
+    if (rows.children.length >= max) return null;
     const input = el('input', { type, class: 'input', placeholder, maxlength: '200', value, list: datalistId || null });
     const row = el('div', { class: 'dyn-row' }, input,
-      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove', onclick: () => { row.remove(); sync(); } }, icon('x', 16)));
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove', title: 'Remove', onclick: () => { row.remove(); sync(); } }, icon('x', 16)));
     rows.appendChild(row);
     sync();
     return input;
   };
-  const sync = () => { addBtn.hidden = rows.children.length >= max; };
-  addBtn.addEventListener('click', () => addRow()?.focus());
-  values.forEach((v) => addRow(v));
-  wrap.append(rows, el('div', {}, addBtn));
-  return { node: wrap, values: () => [...rows.querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean) };
+  addBtn.addEventListener('click', () => add()?.focus());
+  values.forEach((v) => add(v));
+  sync();
+  const values_ = () => [...rows.querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean);
+  return { node: el('div', { class: 'dyn' }, rows, el('div', {}, addBtn)), values: values_, add };
+}
+
+function taskEditor(existing) {
+  const list = el('div', { class: 'task-edit-list' });
+  const chips = el('div', { class: 'preset-chips' });
+
+  const titles = () => [...list.querySelectorAll('.task-edit input')].map((i) => i.value.trim().toLowerCase());
+  const refreshChips = () => {
+    const have = new Set(titles());
+    chips.querySelectorAll('button').forEach((b) => { b.hidden = have.has(b.dataset.title.toLowerCase()); });
+  };
+
+  const addRow = (t = {}) => {
+    const title = el('input', { type: 'text', class: 'input', maxlength: '120', value: t.title || '', placeholder: 'What to do', list: 'task-suggestions', 'aria-label': 'Task' });
+    const rec = el('select', { class: 'input', 'aria-label': 'Repeat' },
+      ['daily', 'weekly', 'once'].map((r) => el('option', { value: r, selected: (t.recurrence || 'daily') === r }, RECURRENCE_LABEL[r])));
+    const row = el('div', { class: 'task-edit', dataset: { id: t.id || '' } }, title, rec,
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove task', title: 'Remove', onclick: () => { row.remove(); refreshChips(); } }, icon('x', 16)));
+    title.addEventListener('input', refreshChips);
+    list.appendChild(row);
+    refreshChips();
+    return title;
+  };
+
+  TASK_PRESETS.forEach(([title, recurrence]) => chips.appendChild(el('button', {
+    class: 'chip', type: 'button', dataset: { title },
+    onclick: () => addRow({ title, recurrence }),
+  }, icon('plus', 12), title)));
+
+  existing.forEach(addRow);
+
+  const node = el('div', { class: 'task-editor' },
+    list,
+    el('div', {}, el('button', { class: 'btn btn-sm', type: 'button', onclick: () => addRow().focus() }, icon('plus', 14), 'Add a task')),
+    el('div', { class: 'preset-label' }, 'Quick add'),
+    chips);
+
+  const rows = () => [...list.children].map((r, i) => ({
+    id: r.dataset.id || null,
+    title: r.querySelector('input').value.trim(),
+    recurrence: r.querySelector('select').value,
+    position: i,
+  })).filter((t) => t.title);
+
+  return { node, rows };
 }
 
 function openProjectForm(project = null) {
   const p = project || {};
   const v = (x) => (x === null || x === undefined ? '' : x);
-  const f = {
-    name: el('input', { type: 'text', required: true, maxlength: '60', value: v(p.project_name), placeholder: 'e.g. Lighter' }),
-    status: el('select', {}, STATUSES.map((s) => el('option', { value: s.id, selected: (p.status || 'farming') === s.id }, s.label))),
-    chain: el('input', { type: 'text', maxlength: '40', list: 'chain-options', value: v(p.chain), placeholder: 'Ethereum, Solana, Base…' }),
-    category: el('input', { type: 'text', maxlength: '40', list: 'category-options', value: v(p.category), placeholder: 'Perp DEX, L2, Lending…' }),
-    description: el('textarea', { maxlength: '500', placeholder: 'What is it, how does the program work?' }, v(p.project_description)),
-    points: el('input', { type: 'number', min: '0', step: 'any', value: v(p.points), placeholder: '0' }),
-    season: el('input', { type: 'text', maxlength: '40', value: v(p.season), placeholder: 'Season 2' }),
-    deadline: el('input', { type: 'datetime-local', value: toLocalInput(p.next_deadline) }),
-    deadlineLabel: el('input', { type: 'text', maxlength: '40', list: 'deadline-labels', value: v(p.deadline_label), placeholder: 'Snapshot, TGE, Claim ends…' }),
-    cost: el('input', { type: 'number', min: '0', step: 'any', value: p.cost_usd ? p.cost_usd : '', placeholder: '0' }),
-    reward: el('input', { type: 'number', min: '0', step: 'any', value: p.reward_usd ? p.reward_usd : '', placeholder: '0' }),
-    tags: el('input', { type: 'text', maxlength: '120', value: (p.tags || []).join(', '), placeholder: 'tier-1, testnet, needs-volume' }),
-    notes: el('textarea', { maxlength: '2000', placeholder: 'Strategy, referral codes, reminders…' }, v(p.notes)),
+  const existingTasks = project ? tasksOf(project.id) : [];
+
+  const name = el('input', { type: 'text', class: 'input', required: true, maxlength: '60', value: v(p.project_name), placeholder: 'e.g. Lighter' });
+  const description = el('textarea', { class: 'input', maxlength: '250', rows: '3', placeholder: 'What is it and how does the airdrop work? (optional)' }, v(p.project_description));
+  const tasks = taskEditor(existingTasks);
+  const links = dynamicList({ values: p.links || [], max: MAX_LINKS, placeholder: 'https://…', type: 'url', addLabel: 'Add a link' });
+  const wallets = dynamicList({ values: p.wallets || [], max: MAX_WALLETS, placeholder: '0x… or Solana address', type: 'text', addLabel: 'Add a wallet' });
+  const myWallets = state.wallets.length ? el('div', { class: 'preset-chips' },
+    state.wallets.map((w) => el('button', {
+      class: 'chip', type: 'button', title: w.address,
+      onclick: () => {
+        if (!wallets.values().some((x) => x.toLowerCase() === w.address.toLowerCase())) wallets.add(w.address);
+      },
+    }, icon('plus', 12), w.label || shortAddress(w.address)))) : null;
+
+  const more = {
+    status: el('select', { class: 'input' }, STATUSES.map((s) => el('option', { value: s.id, selected: (p.status || 'farming') === s.id }, s.label))),
+    deadline: el('input', { type: 'datetime-local', class: 'input', value: toLocalInput(p.next_deadline) }),
+    deadlineLabel: el('input', { type: 'text', class: 'input', maxlength: '40', list: 'deadline-labels', value: v(p.deadline_label), placeholder: 'Snapshot, TGE, Claim ends…' }),
+    chain: el('input', { type: 'text', class: 'input', maxlength: '40', list: 'chain-options', value: v(p.chain), placeholder: 'Ethereum, Solana, Base…' }),
+    category: el('input', { type: 'text', class: 'input', maxlength: '40', list: 'category-options', value: v(p.category), placeholder: 'Perp DEX, L2, Lending…' }),
+    points: el('input', { type: 'number', class: 'input', min: '0', step: 'any', value: v(p.points), placeholder: '0' }),
+    season: el('input', { type: 'text', class: 'input', maxlength: '40', value: v(p.season), placeholder: 'Season 2' }),
+    cost: el('input', { type: 'number', class: 'input', min: '0', step: 'any', value: p.cost_usd ? p.cost_usd : '', placeholder: '0' }),
+    reward: el('input', { type: 'number', class: 'input', min: '0', step: 'any', value: p.reward_usd ? p.reward_usd : '', placeholder: '0' }),
+    tags: el('input', { type: 'text', class: 'input', maxlength: '120', value: (p.tags || []).join(', '), placeholder: 'tier-1, testnet' }),
+    notes: el('textarea', { class: 'input', maxlength: '2000', rows: '3', placeholder: 'Strategy, referral codes, reminders…' }, v(p.notes)),
   };
-  const links = dynamicList({ values: p.links || [], max: MAX_LINKS, placeholder: 'https://…', type: 'url' });
-  const wallets = dynamicList({ values: p.wallets || [], max: MAX_WALLETS, placeholder: '0x… or Solana address', type: 'text', datalistId: 'my-wallets' });
-  const myWallets = el('datalist', { id: 'my-wallets' }, state.wallets.map((w) => el('option', { value: w.address }, w.label || CHAIN_LABEL[w.chain])));
+
+  const field = (label, input) => el('div', { class: 'field' }, el('label', {}, label), input);
+  const block = (title, ...content) => el('section', { class: 'form-sec' }, el('h4', {}, title), ...content);
   const deadlineLabels = el('datalist', { id: 'deadline-labels' },
-    ['Snapshot', 'TGE', 'Claim opens', 'Claim ends', 'Season ends', 'Testnet ends', 'Registration closes'].map((x) => el('option', { value: x })));
+    ['Snapshot', 'TGE', 'Claim opens', 'Claim ends', 'Season ends', 'Testnet ends'].map((x) => el('option', { value: x })));
 
-  const field = (label, input, hint) => el('div', { class: 'field' }, el('label', {}, label), input, hint ? el('span', { class: 'hint' }, hint) : null);
-
-  const form = el('form', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' }, novalidate: true },
-    myWallets, deadlineLabels,
-    field('Project name *', f.name),
-    el('div', { class: 'grid-3' }, field('Status', f.status), field('Next deadline', f.deadline), field('Deadline type', f.deadlineLabel)),
-    el('details', { class: 'more', open: !project || null },
-      el('summary', {}, 'More details', el('span', { class: 'muted' }, ' — chain, points, costs, links, wallets, notes')),
+  const form = el('form', { class: 'project-form', novalidate: true },
+    deadlineLabels,
+    field('Project name *', name),
+    field('Short description', description),
+    block('Tasks', tasks.node),
+    block('Links', links.node),
+    block('Wallets', myWallets ? el('div', { class: 'preset-label' }, 'Your wallets') : null, myWallets, wallets.node),
+    el('details', { class: 'more' },
+      el('summary', {}, 'More details', el('span', { class: 'muted' }, ' — status, deadline, chain, points, costs, notes')),
       el('div', { class: 'more-body' },
-        el('div', { class: 'grid-2' }, field('Chain', f.chain), field('Category', f.category)),
-        field('Description', f.description),
-        el('div', { class: 'grid-2' }, field('Points', f.points, 'Your current points, if the program has them'), field('Season', f.season)),
-        el('div', { class: 'grid-2' }, field('Costs (USD)', f.cost, 'Gas, bridges, fees spent so far'), field('Rewards (USD)', f.reward, 'Value received / claimed')),
-        field('Tags', f.tags, 'Comma separated'),
-        field(`Links (max ${MAX_LINKS})`, links.node),
-        field(`Wallets used (max ${MAX_WALLETS})`, wallets.node),
-        field('Notes', f.notes))),
+        el('div', { class: 'grid-3' }, field('Status', more.status), field('Next deadline', more.deadline), field('Deadline type', more.deadlineLabel)),
+        el('div', { class: 'grid-2' }, field('Chain', more.chain), field('Category', more.category)),
+        el('div', { class: 'grid-2' }, field('Points', more.points), field('Season', more.season)),
+        el('div', { class: 'grid-2' }, field('Costs (USD)', more.cost), field('Rewards (USD)', more.reward)),
+        field('Tags', more.tags),
+        field('Notes', more.notes))),
   );
 
-  const save = el('button', { class: 'btn btn-primary', type: 'button' }, project ? 'Save changes' : 'Create project');
+  const save = el('button', { class: 'btn btn-primary', type: 'button' }, icon('check', 16), project ? 'Save changes' : 'Save project');
+  const del = project ? el('button', { class: 'btn btn-danger', type: 'button' }, icon('trash', 16), 'Delete project') : null;
+
   const close = openModal({
     title: project ? 'Edit project' : 'New project',
     size: 'lg',
     body: form,
-    footer: el('div', { class: 'right' },
-      el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => close() }, 'Cancel'),
-      save),
+    footer: [del, el('div', { class: 'right' },
+      el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { close(); if (project) openProject(project); } }, 'Cancel'),
+      save)],
   });
-  form.addEventListener('submit', (e) => { e.preventDefault(); save.click(); });
+  form.addEventListener('submit', (e) => e.preventDefault());
+
+  del?.addEventListener('click', async () => {
+    if (!(await confirmDialog(`Delete "${project.project_name}" and all its tasks? This cannot be undone.`, { okLabel: 'Delete', danger: true }))) return;
+    try {
+      await db.deleteProject(project.id);
+      state.projects = state.projects.filter((x) => x.id !== project.id);
+      state.tasks = state.tasks.filter((t) => String(t.project_id) !== String(project.id));
+      close();
+      renderAll();
+      toast('Project deleted', 'success');
+    } catch (err) { toast(friendlyError(err), 'error'); }
+  });
 
   save.addEventListener('click', async () => {
-    const name = f.name.value.trim();
-    if (!name) { f.name.focus(); return toast('Project name is required.', 'error'); }
+    const projectName = name.value.trim();
+    if (!projectName) { name.focus(); return toast('Give the project a name.', 'error'); }
 
     const linkValues = links.values();
     const bad = linkValues.find((l) => !safeUrl(l));
     if (bad) return toast(`Not a valid web link: ${bad}`, 'error');
 
-    const walletValues = wallets.values();
+    const walletValues = wallets.values().map((w) => (detectChain(w) === 'evm' ? w.toLowerCase() : w));
     const badWallet = walletValues.find((w) => !detectChain(w) && !/^[\w.-]+\.(eth|sol)$/i.test(w));
     if (badWallet) return toast(`Not a valid EVM/Solana address or ENS/SNS name: ${badWallet}`, 'error');
 
     const num = (input) => (input.value === '' ? null : Math.max(0, Number(input.value)));
     const values = {
-      project_name: name,
-      status: f.status.value,
-      chain: f.chain.value.trim() || null,
-      category: f.category.value.trim() || null,
-      project_description: f.description.value.trim() || null,
-      points: num(f.points),
-      season: f.season.value.trim() || null,
-      next_deadline: fromLocalInput(f.deadline.value),
-      deadline_label: f.deadlineLabel.value.trim() || null,
-      cost_usd: num(f.cost) || 0,
-      reward_usd: num(f.reward) || 0,
-      tags: [...new Set(f.tags.value.split(',').map((t) => t.trim().replace(/^#/, '')).filter(Boolean))].slice(0, 10),
+      project_name: projectName,
+      project_description: description.value.trim() || null,
       links: linkValues.map((l) => safeUrl(l)),
-      wallets: walletValues,
-      notes: f.notes.value.trim() || null,
+      wallets: [...new Set(walletValues)],
+      status: more.status.value,
+      next_deadline: fromLocalInput(more.deadline.value),
+      deadline_label: more.deadlineLabel.value.trim() || null,
+      chain: more.chain.value.trim() || null,
+      category: more.category.value.trim() || null,
+      points: num(more.points),
+      season: more.season.value.trim() || null,
+      cost_usd: num(more.cost) || 0,
+      reward_usd: num(more.reward) || 0,
+      tags: [...new Set(more.tags.value.split(',').map((t) => t.trim().replace(/^#/, '')).filter(Boolean))].slice(0, 10),
+      notes: more.notes.value.trim() || null,
     };
 
     save.disabled = true;
@@ -788,15 +685,40 @@ function openProjectForm(project = null) {
       const saved = await db.saveProject(state.user.id, values, project?.id);
       if (project) state.projects = state.projects.map((x) => (x.id === saved.id ? saved : x));
       else state.projects.unshift(saved);
+      await syncTasks(saved.id, existingTasks, tasks.rows());
       close();
       renderAll();
-      toast(project ? 'Project updated' : 'Project created', 'success');
+      toast(project ? 'Changes saved' : 'Project created', 'success');
       openProject(saved);
     } catch (err) {
       toast(`Save failed: ${friendlyError(err)}`, 'error', 7000);
       save.disabled = false;
     }
   });
+}
+
+/** Creates, updates and deletes tasks so the project matches the form. */
+async function syncTasks(projectId, before, rows) {
+  const keep = new Set(rows.filter((r) => r.id).map((r) => String(r.id)));
+  for (const t of before) {
+    if (!keep.has(String(t.id))) {
+      await db.deleteTask(t.id);
+      state.tasks = state.tasks.filter((x) => x.id !== t.id);
+    }
+  }
+  for (const r of rows) {
+    if (!r.id) {
+      state.tasks.push(await db.addTask(state.user.id, projectId, r, r.position));
+      continue;
+    }
+    const old = before.find((t) => String(t.id) === String(r.id));
+    if (old && (old.title !== r.title || old.recurrence !== r.recurrence || old.position !== r.position)) {
+      const patch = { title: r.title, recurrence: r.recurrence, position: r.position };
+      const updated = await db.updateTask(r.id, patch);
+      state.tasks = state.tasks.map((x) => (x.id === updated.id ? updated : x));
+    }
+  }
+  state.tasks.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 }
 
 // ---------------------------------------------------------------------

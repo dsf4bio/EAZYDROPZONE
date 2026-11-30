@@ -21,42 +21,43 @@ body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hid
   backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 255, 224, 0.07);
 }
 .login-card h2 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 0.3rem; color: var(--accent); letter-spacing: 0.04em; }
-.small { font-size: 0.86rem; margin: 0 0 1.2rem; }
 
-.btn-connect { width: 100%; padding: 0.95rem 1rem; font-size: 1.02rem; border-radius: 12px; box-shadow: 0 0 24px rgba(0, 255, 224, 0.25); }
+.login-card { display: flex; align-items: center; justify-content: center; padding: 2.2rem 1.8rem; }
+.btn-connect { width: 100%; padding: 1.05rem 1rem; font-size: 1.08rem; border-radius: 14px; box-shadow: 0 0 24px rgba(0, 255, 224, 0.25); }
 .btn-connect:hover { box-shadow: 0 0 34px rgba(0, 255, 224, 0.4); }
-.email-link { display: block; margin: 1rem auto 0; background: none; border: 0; color: var(--muted); font-size: 0.85rem; cursor: pointer; }
-.email-link:hover { color: var(--text); text-decoration: underline; }
 
 /* connect modal */
-.steps { display: flex; gap: 0.5rem; font-size: 0.78rem; color: var(--muted); margin: 0; }
-.steps span { display: inline-flex; align-items: center; gap: 0.35rem; }
-.steps b { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 0.7rem; }
-.net-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; padding: 0.25rem; background: var(--bg-2); border-radius: 12px; }
-.net-tab { padding: 0.6rem; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; }
-.net-tab small { font-weight: 400; font-size: 0.72rem; opacity: 0.8; }
-.net-tab[aria-selected="true"] { background: var(--panel-2); color: var(--accent); box-shadow: 0 0 0 1px var(--line-strong); }
+.connect { display: flex; flex-direction: column; gap: 0.8rem; }
+.net-choice { display: flex; flex-direction: column; gap: 0.6rem; }
+.net-btn {
+  display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 1rem; border-radius: 14px; cursor: pointer; text-align: left;
+  background: var(--bg-2); border: 1px solid rgba(255, 255, 255, 0.09); color: var(--text); transition: border-color 0.2s, transform 0.15s;
+}
+.net-btn:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.net-glyph { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; background: var(--accent-soft); color: var(--accent); flex: none; }
+.net-text { flex: 1; display: flex; flex-direction: column; }
+.net-text strong { font-size: 1.02rem; }
+.net-text small { color: var(--muted); font-size: 0.78rem; }
+.back-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.3rem; background: none; border: 0; color: var(--muted); cursor: pointer; font-weight: 600; padding: 0.2rem 0; }
+.back-btn:hover { color: var(--text); }
 .wallet-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.wallet-list.missing { border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 0.8rem; }
 .wallet-btn {
-  display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.8rem 0.95rem; border-radius: 12px;
+  display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.8rem 0.95rem; border-radius: 12px; color: var(--text);
   background: var(--bg-2); border: 1px solid rgba(255, 255, 255, 0.09); cursor: pointer; text-align: left; transition: border-color 0.2s, background 0.2s, transform 0.15s;
 }
-.wallet-btn:hover { border-color: var(--line-strong); background: #0f1424; transform: translateY(-1px); }
+.wallet-btn:hover { border-color: var(--line-strong); background: #0f1424; transform: translateY(-1px); text-decoration: none; }
 .wallet-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
-.wallet-btn .w-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #1b2133; font-size: 1rem; overflow: hidden; flex: none; }
+.wallet-btn.ghost { background: transparent; opacity: 0.75; }
+.wallet-btn.ghost:hover { opacity: 1; }
+.wallet-btn .w-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #1b2133; font-size: 1rem; overflow: hidden; flex: none; color: var(--accent); }
 .wallet-btn .w-icon img { width: 100%; height: 100%; object-fit: cover; }
 .wallet-btn .w-name { font-weight: 600; flex: 1; }
-.wallet-btn .w-hint { font-size: 0.75rem; color: var(--muted); }
+.wallet-btn .w-hint { font-size: 0.78rem; color: var(--accent); }
 .wallet-btn .spinner { width: 16px; height: 16px; border: 2px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.no-wallet { display: flex; flex-direction: column; gap: 0.5rem; }
-.no-wallet p { margin: 0 0 0.3rem; color: var(--muted); font-size: 0.9rem; }
-.status-line { font-size: 0.84rem; color: var(--accent); min-height: 1.2em; margin: 0; }
-
-.safety { display: flex; gap: 0.7rem; margin: 1.2rem 0 0; padding: 0.8rem 0.9rem; border-radius: 12px; background: rgba(55, 214, 122, 0.07); border: 1px solid rgba(55, 214, 122, 0.22); }
-.safety p { margin: 0; font-size: 0.82rem; color: #b9d8c6; }
-.email-form { display: flex; flex-direction: column; gap: 0.8rem; }
-.email-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.none { margin: 0.2rem 0; font-size: 0.9rem; }
+.email-form { display: flex; flex-direction: column; gap: 0.7rem; }
 
 .landing-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 1.2rem 24px; font-size: 0.78rem; color: var(--muted); max-width: 1140px; width: 100%; margin: 0 auto; }
 

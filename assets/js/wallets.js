@@ -77,10 +77,29 @@ export function mobileDeepLinks() {
   ];
 }
 
-export const INSTALL_LINKS = [
-  { name: 'Get MetaMask (EVM)', url: 'https://metamask.io/download/' },
-  { name: 'Get Phantom (Solana + EVM)', url: 'https://phantom.com/download' },
-];
+/** Popular wallets, shown with an "Install" link when not detected. */
+export const POPULAR_WALLETS = {
+  evm: [
+    { name: 'MetaMask', rdns: 'io.metamask', url: 'https://metamask.io/download/' },
+    { name: 'Phantom', rdns: 'app.phantom', url: 'https://phantom.com/download' },
+    { name: 'Rabby', rdns: 'io.rabby', url: 'https://rabby.io/' },
+    { name: 'Coinbase Wallet', rdns: 'com.coinbase.wallet', url: 'https://www.coinbase.com/wallet/downloads' },
+    { name: 'OKX Wallet', rdns: 'com.okex.wallet', url: 'https://www.okx.com/web3' },
+  ],
+  solana: [
+    { name: 'Phantom', id: 'solana:phantom', url: 'https://phantom.com/download' },
+    { name: 'Solflare', id: 'solana:solflare', url: 'https://solflare.com/download' },
+    { name: 'Backpack', id: 'solana:backpack', url: 'https://backpack.app/download' },
+  ],
+};
+
+/** Popular wallets of a network that are NOT installed in this browser. */
+export function missingPopular(network, installed) {
+  const names = new Set(installed.map((w) => w.name.toLowerCase()));
+  const ids = new Set(installed.map((w) => w.id));
+  return POPULAR_WALLETS[network].filter((p) => !names.has(p.name.toLowerCase())
+    && !ids.has(p.id || `evm:${p.rdns}`));
+}
 
 // ---------------------------------------------------------------------
 // Sign in
