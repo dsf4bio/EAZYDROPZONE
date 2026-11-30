@@ -1,0 +1,126 @@
+// In-browser stand-in for supabase-js, used only by tests/browser/e2e.cjs.
+// Persists to localStorage so page navigations keep the "database".
+const KEY = '__mock_supabase__';
+const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || { session: null, users: [], tables: { users: [], projects: [], tasks: [], user_wallets: [] } };
+const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
+const uuid = () => crypto.randomUUID();
+const now = () => new Date().toISOString();
+
+const DEFAULTS = {
+  projects: () => ({ status: 'farming', tags: [], links: [], wallets: [], cost_usd: 0, reward_usd: 0, created_at: now(), updated_at: now() }),
+  tasks: () => ({ recurrence: 'once', streak: 0, position: 0, last_done_at: null, prev_done_at: null, due_at: null, created_at: now() }),
+  user_wallets: () => ({ kind: 'watch', verified: false, created_at: now() }),
+  users: () => ({ plan: 'free', created_at: now() }),
+};
+
+class Query {
+  constructor(table) { this.table = table; this.filters = []; this.orders = []; this.op = 'select'; this.returning = false; this.one = false; }
+  select() { if (this.op !== 'select') this.returning = true; return this; }
+  eq(col, val) { this.filters.push([col, val]); return this; }
+  order(col, { ascending = true } = {}) { this.orders.push([col, ascending]); return this; }
+  insert(rows) { this.op = 'insert'; this.rows = [].concat(rows); return this; }
+  upsert(rows, opts = {}) { this.op = 'upsert'; this.rows = [].concat(rows); this.opts = opts; return this; }
+  update(patch) { this.op = 'update'; this.patch = patch; return this; }
+  delete() { this.op = 'delete'; return this; }
+  single() { this.one = true; return this; }
+  then(resolve, reject) { return Promise.resolve().then(() => this.run()).then(resolve, reject); }
+
+  run() {
+    const s = load();
+    const uid = s.session?.user?.id;
+    if (!uid) return { data: null, error: { message: 'not authenticated' } };
+    const rows = s.tables[this.table];
+    const owner = this.table === 'users' ? 'id' : 'user_id';
+    const match = (r) => r[owner] === uid && this.filters.every(([c, v]) => String(r[c]) === String(v));
+    let data = null;
+
+    if (this.op === 'select') {
+      data = rows.filter(match);
+      for (const [col, asc] of [...this.orders].reverse()) {
+        data.sort((a, b) => (a[col] > b[col] ? 1 : a[col] < b[col] ? -1 : 0) * (asc ? 1 : -1));
+      }
+    } else if (this.op === 'insert' || this.op === 'upsert') {
+      data = [];
+      for (const r of this.rows) {
+        if (r[owner] !== uid) return { data: null, error: { message: 'new row violates row-level security policy' } };
+        if (this.op === 'upsert') {
+          const keys = (this.opts.onConflict || 'id').split(',');
+          const existing = rows.find((x) => keys.every((k) => String(x[k]) === String(r[k])));
+          if (existing) { if (!this.opts.ignoreDuplicates) Object.assign(existing, r); continue; }
+        }
+        const row = { id: uuid(), ...DEFAULTS[this.table](), ...r };
+        if (this.table === 'user_wallets') {
+          if (row.chain === 'evm') row.address = row.address.toLowerCase();
+          if (rows.some((x) => x.user_id === uid && x.chain === row.chain && x.address === row.address)) {
+            return { data: null, error: { message: 'duplicate key value violates unique constraint' } };
+          }
+          row.verified = false; row.kind = 'watch';
+        }
+        rows.push(row);
+        data.push(row);
+      }
+    } else if (this.op === 'update') {
+      data = rows.filter(match);
+      data.forEach((r) => Object.assign(r, this.patch, this.table === 'projects' ? { updated_at: now() } : {}));
+    } else if (this.op === 'delete') {
+      const del = rows.filter(match);
+      s.tables[this.table] = rows.filter((r) => !del.includes(r));
+      if (this.table === 'projects') {
+        const ids = new Set(del.map((p) => p.id));
+        s.tables.tasks = s.tables.tasks.filter((t) => !ids.has(t.project_id));
+      }
+    }
+    save(s);
+    if (this.op !== 'select' && !this.returning) return { data: null, error: null };
+    if (this.one) return data && data.length ? { data: JSON.parse(JSON.stringify(data[0])), error: null } : { data: null, error: { message: 'no rows' } };
+    return { data: JSON.parse(JSON.stringify(data)), error: null };
+  }
+}
+
+function signInUser(s, { email = null, chain = null, address = null }) {
+  let user = s.users.find((u) => (email && u.email === email) || (address && u.identities?.[0]?.provider_id === `web3:${chain}:${address}`));
+  if (!user) {
+    user = { id: uuid(), email, identities: [], user_metadata: {} };
+    if (address) {
+      const sub = `web3:${chain}:${address}`;
+      user.identities.push({ provider: 'web3', provider_id: sub, identity_data: { sub, custom_claims: { address, chain } } });
+      user.user_metadata = { sub, custom_claims: { address, chain } };
+      // what the DB trigger does
+      s.tables.user_wallets.push({ id: uuid(), user_id: user.id, chain: chain === 'ethereum' ? 'evm' : 'solana', address: chain === 'ethereum' ? address.toLowerCase() : address, kind: 'login', verified: true, label: 'Login wallet', created_at: now() });
+    }
+    s.users.push(user);
+    s.tables.users.push({ id: user.id, email, plan: 'free', created_at: now() });
+  }
+  s.session = { access_token: 'mock', user };
+  save(s);
+  return { data: { session: s.session, user }, error: null };
+}
+
+export function createClient() {
+  const listeners = new Set();
+  return {
+    auth: {
+      async getSession() { return { data: { session: load().session }, error: null }; },
+      onAuthStateChange(fn) { listeners.add(fn); return { data: { subscription: { unsubscribe: () => listeners.delete(fn) } } }; },
+      async signInWithWeb3({ chain, wallet, statement }) {
+        window.__lastStatement = statement;
+        if (chain === 'ethereum') {
+          const [address] = await wallet.request({ method: 'eth_requestAccounts' });
+          await wallet.request({ method: 'eth_chainId' });
+          await wallet.request({ method: 'personal_sign', params: ['0x00', address] });
+          return signInUser(load(), { chain, address });
+        }
+        let address;
+        if (wallet.signIn) { const out = await wallet.signIn({ statement }); address = out.address; }
+        else { await wallet.signMessage(new Uint8Array([1])); address = wallet.publicKey.toBase58(); }
+        return signInUser(load(), { chain, address });
+      },
+      async signInWithPassword({ email }) { return signInUser(load(), { email }); },
+      async signUp() { return { data: {}, error: null }; },
+      async resetPasswordForEmail() { return { data: {}, error: null }; },
+      async updateUser() { return { data: {}, error: null }; },
+      async signOut() { const s = load(); s.session = null; save(s); listeners.forEach((fn) => fn('SIGNED_OUT', null)); return { error: null }; },
+    },
+    from(table) { return new Query(table); },
+  };
+}
