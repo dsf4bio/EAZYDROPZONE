@@ -33,6 +33,7 @@
       </label>
       <div class="topbar-actions">
         <button class="btn btn-sm" id="btn-wallets" type="button"></button>
+        <button class="btn btn-sm btn-support" id="btn-support" type="button"></button>
         <button class="btn btn-sm btn-ghost" id="btn-export" type="button"></button>
         <div class="account" id="account" title="Signed in"></div>
         <button class="icon-btn" id="btn-logout" type="button" aria-label="Log out" title="Log out"></button>
@@ -45,12 +46,14 @@
 
     <section class="edz" id="edz" aria-label="$EDZ points" hidden></section>
 
+    <section class="panel guide" id="guide" hidden></section>
+
     <section class="stats" id="stats" hidden></section>
 
     <section class="row-2" id="today-row" hidden>
       <div class="panel">
         <div class="panel-head">
-          <h2>Today</h2>
+          <h2>To do today <button class="help-btn" id="today-help" type="button" aria-label="How the to-do list works" title="How the to-do list works">?</button></h2>
           <span class="muted small" id="today-sub"></span>
         </div>
         <div id="today-list" class="today-list"></div>
@@ -58,7 +61,7 @@
       <div class="panel">
         <div class="panel-head">
           <h2>Upcoming</h2>
-          <span class="muted small">next 30 days</span>
+          <span class="panel-tools"><span class="muted small">next 30 days</span><span id="cal-slot"></span></span>
         </div>
         <div id="upcoming-list" class="upcoming-list"></div>
       </div>
@@ -75,15 +78,13 @@
       </div>
       <div class="project-grid" id="project-grid"></div>
     </section>
+
+    <section class="panel support" id="support" aria-label="Support the project" hidden></section>
   </main>
 
   <footer class="dash-foot">
     <span>© <span id="year"></span> EasyDropZone · Not financial advice.</span>
-    <span class="donate">
-      Support the project:
-      <button class="link-btn" type="button" data-copy="bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8">BTC</button>
-      <button class="link-btn" type="button" data-copy="0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b">ETH / EVM</button>
-    </span>
+    <button class="link-btn" type="button" id="foot-support">❤ Support the project · +100 $EDZ</button>
   </footer>
 
   <datalist id="chain-options">
@@ -104,6 +105,7 @@
   <datalist id="task-suggestions"></datalist>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
+  <script src="/assets/vendor/qrcode.js" defer></script>
   <script type="module" src="/assets/js/dashboard.js"></script>
 </body>
 </html>

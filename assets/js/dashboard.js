@@ -5,7 +5,9 @@ import {
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
 } from './ui.js';
 import * as db from './data.js';
-import { initEdz, refreshEdz } from './edz.js';
+import { initEdz, refreshEdz, getEdzSummary } from './edz.js';
+import { renderGuide, openTodayHelp, calendarButton } from './guide.js';
+import { initSupport } from './support.js';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
 } from './tasks.js';
@@ -68,6 +70,8 @@ async function boot() {
   ['stats', 'today-row', 'projects-section'].forEach((id) => { $(id).hidden = false; });
   $('app').setAttribute('aria-busy', 'false');
   renderAll();
+  setupSupport();
+  document.addEventListener('edz:update', (e) => { renderGuidePanel(); support?.update(!!e.detail?.donated); });
   initEdz($('edz'));
 
   // Open a project directly from ?p=<id>
@@ -83,6 +87,11 @@ function setupChrome() {
   $('search-icon').appendChild(icon('search', 16));
   $('btn-wallets').append(icon('wallet', 16), el('span', { class: 'btn-label' }, 'Wallets'));
   $('btn-export').append(icon('download', 16), el('span', { class: 'btn-label' }, 'Export'));
+  $('btn-support').append(el('span', { 'aria-hidden': 'true' }, '❤'), el('span', { class: 'btn-label' }, 'Support'));
+  $('btn-support').addEventListener('click', scrollToSupport);
+  $('foot-support').addEventListener('click', scrollToSupport);
+  $('today-help').addEventListener('click', openTodayHelp);
+  $('cal-slot').appendChild(calendarButton(state, () => toast('No deadlines yet. Add a date in a project (Edit, More details).', 'info', 5000)));
   $('btn-new').append(icon('plus', 16), 'New project');
   $('btn-logout').appendChild(icon('logout'));
 
@@ -122,6 +131,44 @@ function avatar(seed) {
   const a = h % 360;
   const b = (a + 80 + (h % 120)) % 360;
   return el('span', { class: 'avatar', style: { background: `linear-gradient(135deg, hsl(${a} 85% 60%), hsl(${b} 80% 45%))` } });
+}
+
+// ---------------------------------------------------------------------
+// Getting started + support
+// ---------------------------------------------------------------------
+let support = null;
+
+function scrollToSupport() {
+  $('support').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('support').classList.remove('flash');
+  void $('support').offsetWidth;
+  $('support').classList.add('flash');
+}
+
+function setupSupport() {
+  $('support').hidden = false;
+  support = initSupport($('support'), {
+    onDonated: () => refreshEdz(),
+    getState: () => state,
+    addWallet: async (w) => {
+      const saved = await db.addWallet(state.user.id, w);
+      state.wallets.push(saved);
+    },
+  });
+}
+
+function renderGuidePanel() {
+  renderGuide($('guide'), {
+    state,
+    summary: getEdzSummary(),
+    actions: {
+      newProject: () => openProjectForm(),
+      firstProject: () => (state.projects[0] ? openProject(state.projects[0]) : openProjectForm()),
+      scrollToToday: () => $('today-row').scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      openWallets: () => openWallets(),
+      openSupport: scrollToSupport,
+    },
+  });
 }
 
 // ---------------------------------------------------------------------
@@ -175,6 +222,7 @@ function projectProgress(p) {
 // Render
 // ---------------------------------------------------------------------
 function renderAll() {
+  renderGuidePanel();
   renderStats();
   renderToday();
   renderUpcoming();

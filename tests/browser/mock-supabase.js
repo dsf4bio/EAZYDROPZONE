@@ -40,7 +40,9 @@ function summary(s, uid) {
     return mine.filter((x) => x.created_at.slice(0, 10) === d).reduce((a, x) => a + x.amount, 0);
   });
   return { balance, today, rank: higher + 1, holders, top_pct: holders ? Math.max(1, Math.ceil(100 * (higher + 1) / holders)) : 100, series,
-    recent: [...mine].reverse().slice(0, 12).map(({ amount, reason, created_at }) => ({ amount, reason, created_at })) };
+    recent: [...mine].reverse().slice(0, 12).map(({ amount, reason, created_at }) => ({ amount, reason, created_at })),
+    streak: mine.some((x) => x.reason === 'daily_checkin') ? 1 : 0,
+    donated: mine.some((x) => x.reason === 'donation') };
 }
 
 class Query {
@@ -180,6 +182,20 @@ export function createClient() {
       async signOut() { const s = load(); s.session = null; save(s); listeners.forEach((fn) => fn('SIGNED_OUT', null)); return { error: null }; },
     },
     from(table) { return new Query(table); },
+    functions: {
+      async invoke(name, { body }) {
+        const s = load();
+        const uid = s.session?.user?.id;
+        if (name !== 'verify-donation' || !uid) return { data: null, error: { message: 'Failed to send a request to the Edge Function' } };
+        window.__verifyCalls = (window.__verifyCalls || 0) + 1;
+        if (!/^0x[0-9a-fA-F]{64}$/.test(body.tx || '')) {
+          return { data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { json: async () => ({ status: 'invalid', reason: 'bad_tx_hash' }) } } };
+        }
+        const awarded = award(s, uid, 100, 'donation');
+        save(s);
+        return { data: { status: 'ok', amount: '0.005 ETH', awarded }, error: null };
+      },
+    },
     async rpc(name) {
       const s = load();
       const uid = s.session?.user?.id;

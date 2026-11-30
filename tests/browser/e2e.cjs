@@ -47,6 +47,8 @@ const FAKE_WALLETS = `
         if (method === 'eth_requestAccounts') return ['0xAbCdEf0123456789aBcDeF0123456789AbCdEf01'];
         if (method === 'eth_chainId') return '0x1';
         if (method === 'personal_sign') return '0x' + '11'.repeat(65);
+        if (method === 'wallet_switchEthereumChain') return null;
+        if (method === 'eth_sendTransaction') return '0x' + 'cd'.repeat(32);
         throw new Error('unsupported ' + method);
       },
     };
@@ -202,6 +204,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForSelector('#edz:not([hidden])');
   check('$EDZ counter: welcome 25 + login wallet 3 + daily check-in 2 = 30', await waitEdz(30), String(await edzValue()));
   check('$EDZ level and today shown', /Level 1/.test(await page.textContent('#edz')) && /\+30 today/.test(await page.textContent('#edz')));
+  await page.waitForSelector('#guide:not([hidden])');
+  check('Getting started guide shown to a new user (0 of 6)', /0 of 6 done/.test(await page.textContent('#guide')));
+  await page.click('#today-help');
+  check('"?" explains the to-do list', /Daily/.test(await page.textContent('.modal')) && /resets? every Monday/.test(await page.textContent('.modal')));
+  await page.keyboard.press('Escape');
   check('EVM sign-in uses personal_sign (no transaction)', calls.includes('personal_sign') && !calls.includes('eth_sendTransaction'), calls.join(' '));
 
   // ---------- new project form ----------
@@ -307,6 +314,32 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('stats: net result $520.50', statsText.includes('$520.50'));
   check('upcoming shows snapshot deadline', (await page.textContent('#upcoming-list')).includes('Snapshot'));
   await page.screenshot({ path: path.join(OUT, '06-dashboard.png'), fullPage: true });
+
+  // ---------- calendar ----------
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#cal-slot button')]);
+  const icsText = fs.readFileSync(await dl.path(), 'utf8');
+  check('Add to calendar: .ics with the snapshot deadline and a reminder', dl.suggestedFilename() === 'easydropzone-deadlines.ics' && icsText.includes('SUMMARY:Snapshot · Lighter') && icsText.includes('TRIGGER:-PT24H'));
+  check('guide progress after using the app', /[3-5] of 6 done/.test(await page.textContent('#guide')), (await page.textContent('#guide .muted')));
+
+  // ---------- support / donation ----------
+  await page.click('#btn-support');
+  const supportText = await page.textContent('#support');
+  check('support card: BTC and ETH addresses with +100 $EDZ', supportText.includes('bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8')
+    && supportText.includes('0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b') && supportText.includes('+100 $EDZ'));
+  await page.locator('.tile-btc').getByRole('button', { name: 'QR code' }).click();
+  check('QR code rendered', (await page.locator('.tile-btc .qr svg path').count()) === 1);
+  await page.screenshot({ path: path.join(OUT, '06c-support.png'), fullPage: false });
+  const beforeDonation = await edzValue();
+  await page.getByRole('button', { name: 'Donate ETH' }).click();
+  await page.click('.donate-send');
+  await page.waitForSelector('.support-badge.done', { timeout: 8000 }).catch(() => {});
+  check('one-click ETH donation verified: +100 $EDZ and thank-you badge', await waitEdz(beforeDonation + 100) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
+  await page.getByRole('button', { name: 'I sent BTC' }).click();
+  await page.fill('.modal input.mono', 'nope');
+  await page.getByRole('button', { name: 'Verify donation' }).click();
+  await page.waitForSelector('.toast.error >> text=transaction hash');
+  check('bad BTC transaction id explained', true);
+  await page.keyboard.press('Escape');
 
   // ---------- wallets ----------
   await page.click('#btn-wallets');
