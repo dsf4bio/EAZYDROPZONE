@@ -24,4 +24,4 @@ User-agent: Google-Extended
 Allow: /
 Disallow: /dashboard
 
-Sitemap: https://eazydropzone.vercel.app/sitemap.xml
+Sitemap: https://easydropzone.com/sitemap.xml
