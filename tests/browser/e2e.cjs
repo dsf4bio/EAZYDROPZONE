@@ -334,6 +334,16 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('.donate-send');
   await page.waitForSelector('.support-badge.done', { timeout: 8000 }).catch(() => {});
   check('one-click ETH donation verified: +100 $EDZ and thank-you badge', await waitEdz(beforeDonation + 100) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
+  // function missing on the server (e.g. deployed with another name) -> clear message
+  await page.evaluate(() => { window.__mockFunctionMissing = true; });
+  await page.getByRole('button', { name: 'Donate ETH' }).click();
+  await page.locator('.modal details.more summary').click();
+  await page.fill('.modal input.mono', '0x' + 'ef'.repeat(32));
+  await page.locator('.modal').getByRole('button', { name: 'Verify', exact: true }).click();
+  await page.waitForSelector('.toast.error >> text=verify-donation', { timeout: 5000 }).catch(() => {});
+  check('missing Edge Function: message names "verify-donation"', (await page.locator('.toast.error', { hasText: 'named exactly "verify-donation"' }).count()) > 0);
+  await page.evaluate(() => { window.__mockFunctionMissing = false; });
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'I sent BTC' }).click();
   await page.fill('.modal input.mono', 'nope');
   await page.getByRole('button', { name: 'Verify donation' }).click();

@@ -186,7 +186,10 @@ export function createClient() {
       async invoke(name, { body }) {
         const s = load();
         const uid = s.session?.user?.id;
-        if (name !== 'verify-donation' || !uid) return { data: null, error: { message: 'Failed to send a request to the Edge Function' } };
+        if (window.__mockFunctionMissing || name !== 'verify-donation') {
+          return { data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status: 404, json: async () => ({ code: 'NOT_FOUND', message: 'Requested function was not found' }) } } };
+        }
+        if (!uid) return { data: null, error: { message: 'Failed to send a request to the Edge Function' } };
         window.__verifyCalls = (window.__verifyCalls || 0) + 1;
         if (!/^0x[0-9a-fA-F]{64}$/.test(body.tx || '')) {
           return { data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { json: async () => ({ status: 'invalid', reason: 'bad_tx_hash' }) } } };
