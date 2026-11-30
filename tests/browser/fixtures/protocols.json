@@ -1,0 +1,8 @@
+[
+  {"name":"Binance CEX","slug":"binance-cex","url":"https://www.binance.com","logo":"https://icons.llamao.fi/icons/protocols/binance-cex","category":"CEX","chains":["Ethereum"],"symbol":"BNB","tvl":100000000000,"twitter":"binance"},
+  {"name":"Lighter","slug":"lighter","url":"https://lighter.xyz","logo":"https://icons.llamao.fi/icons/protocols/lighter","category":"Derivatives","chains":["Ethereum"],"symbol":"-","tvl":1200000000,"twitter":"Lighter_xyz"},
+  {"name":"Variational","slug":"variational","url":"https://variational.io","logo":"https://icons.llamao.fi/icons/protocols/variational","category":"Derivatives","chains":["Arbitrum","Base"],"symbol":"-","tvl":150000000,"twitter":"variational_io"},
+  {"name":"Jupiter Perpetual Exchange","slug":"jupiter-perpetual-exchange","url":"https://jup.ag/perps","logo":"https://icons.llamao.fi/icons/protocols/jupiter-perpetual-exchange","category":"Derivatives","chains":["Solana"],"symbol":"JUP","tvl":900000000,"twitter":"JupiterExchange"},
+  {"name":"Jupiter Aggregator","slug":"jupiter-aggregator","url":"https://jup.ag","logo":"https://icons.llamao.fi/icons/protocols/jupiter-aggregator","category":"Dexs","chains":["Solana"],"symbol":"JUP","tvl":0,"twitter":"JupiterExchange"},
+  {"name":"Ethereum","slug":"ethereum","url":"https://ethereum.org","logo":null,"category":"Chain","chains":["Ethereum"],"symbol":"-","tvl":60000000000}
+]

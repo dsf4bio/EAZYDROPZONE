@@ -7,9 +7,10 @@ Si entra con il wallet (MetaMask, Rabby, Coinbase Wallet, Phantom, Solflare, Bac
 
 | Area | Funzioni |
 |---|---|
-| **Accesso** | Login firmando un messaggio (Sign in with Ethereum / Solana, EIP-4361): gratis, nessuna transazione, nessun accesso ai fondi. Scoperta automatica di tutti i wallet EVM installati (EIP-6963). Su mobile: link per aprire il sito dentro Phantom o MetaMask. E-mail + password come alternativa. |
+| **Accesso** | Un solo pulsante *Connect wallet* che apre la scelta EVM / Solana. Login firmando un messaggio (Sign in with Ethereum / Solana, EIP-4361): gratis, nessuna transazione, nessun accesso ai fondi. Scoperta automatica di tutti i wallet EVM installati (EIP-6963). Su mobile: link per aprire il sito dentro Phantom o MetaMask. E-mail + password come alternativa. |
 | **Wallet** | Più wallet per account, EVM e Solana. Il wallet del login è **verificato** dal server; gli altri sono in sola lettura. Link a DeBank / Solscan. |
-| **Progetti** | Stato (Research, Farming, Waiting TGE, Claimable, Claimed, Ended), chain, categoria, tag, punti, stagione, prossima scadenza (snapshot, TGE, claim…), costi e ricompense in USD, link, wallet usati, note. |
+| **Aggiunta automatica** | Cerchi un protocollo o incolli il suo sito: nome, logo, sito, X, chain, categoria e presenza del token arrivano dal catalogo pubblico DeFiLlama; vengono creati i task tipici della categoria e assegnato il wallet del login. Suggerimenti: protocolli senza token con TVL più alto. Se non è in catalogo basta il nome. |
+| **Progetti** | Stato (modificabile con un clic dal dettaglio) (Research, Farming, Waiting TGE, Claimable, Claimed, Ended), chain, categoria, tag, punti, stagione, prossima scadenza (snapshot, TGE, claim…), costi e ricompense in USD, link, wallet usati, note. |
 | **Task** | Task giornalieri, settimanali o una tantum con scadenza; contatore di giorni consecutivi (streak); suggerimenti pronti. |
 | **Dashboard** | Statistiche (progetti attivi, task di oggi, prossima scadenza, risultato netto), lista "Oggi", scadenze dei prossimi 30 giorni, filtri per stato e chain, ricerca (`/`), nuovo progetto (`n`). |
 | **Dati** | Export CSV e backup JSON. |
@@ -19,9 +20,11 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
 
 ## Attivazione su Supabase (una volta sola)
 
-1. **Database** — Supabase → *SQL Editor* → incolla ed esegui `supabase/migrations/20261130_wallet_mvp.sql`.
-   È sicuro rieseguirlo; mantiene utenti e progetti esistenti.
-2. **Login con wallet** — *Authentication → Sign In / Providers → Web3 Wallet*: attiva **Ethereum** e **Solana**.
+1. **Database** — Supabase → *SQL Editor* → esegui, in ordine:
+   - `supabase/migrations/20261130_wallet_mvp.sql`
+   - `supabase/migrations/20261130b_auto_fill.sql` (logo e dati del catalogo)
+   Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
+2. **Login con wallet** — *Authentication → Sign In / Providers → Web3 Wallet*: attiva **Ethereum** e **Solana** (sono due interruttori separati).
 3. **URL consentiti** — *Authentication → URL Configuration*:
    - *Site URL*: l'indirizzo del sito (es. `https://easydropzone.xyz`)
    - *Redirect URLs*: aggiungi `https://easydropzone.xyz/**` (e `http://localhost:8080/**` per i test locali).
@@ -37,7 +40,8 @@ assets/css/             stili (app, landing, dashboard)
 assets/js/config.js     URL e chiave pubblica Supabase, testo della firma
 assets/js/wallets.js    scoperta wallet e login Web3
 assets/js/data.js       accesso al database
-assets/js/tasks.js      logica dei task ricorrenti e streak
+assets/js/tasks.js      logica dei task ricorrenti, streak e task suggeriti per categoria
+assets/js/catalog.js    catalogo protocolli DeFiLlama (cache 24h nel browser)
 assets/js/dashboard.js  interfaccia della dashboard
 supabase/migrations/    schema del database e regole di sicurezza
 tests/                  test della migrazione (Postgres) e test nel browser (Playwright)

@@ -76,6 +76,32 @@ export function isOverdue(task, now = new Date()) {
 
 export const RECURRENCE_LABEL = { once: 'One-off', daily: 'Daily', weekly: 'Weekly' };
 
+/**
+ * Default tasks created with a new project, picked from its category
+ * (DeFiLlama names or the ones typed by the user).
+ */
+const TEMPLATES = [
+  [/deriv|perp|basis|option/i, (n) => [['daily', `Trade on ${n}`], ['weekly', 'Check points & leaderboard']]],
+  [/dex|swap|aggregator/i, (n) => [['daily', `Swap on ${n}`], ['weekly', 'Provide / check liquidity']]],
+  [/lend|cdp|borrow|money market/i, (n) => [['weekly', `Supply or borrow on ${n}`], ['weekly', 'Check health factor']]],
+  [/restak|staking|liquid/i, (n) => [['weekly', `Check ${n} points`], ['weekly', 'Review restaked position']]],
+  [/bridge|cross chain/i, (n) => [['weekly', `Bridge with ${n}`]]],
+  [/chain|l1|l2|rollup/i, (n) => [['weekly', `Bridge to ${n}`], ['weekly', `Use 2–3 dApps on ${n}`]]],
+  [/prediction/i, (n) => [['weekly', `Place a prediction on ${n}`]]],
+  [/testnet|node|depin/i, (n) => [['daily', `Check ${n} node / faucet`], ['weekly', 'Report feedback / bugs']]],
+  [/nft|gaming|social/i, (n) => [['daily', `Daily check-in on ${n}`]]],
+];
+
+export function suggestedTasks(project) {
+  const name = project.project_name;
+  const match = TEMPLATES.find(([re]) => re.test(project.category || ''));
+  const recurring = match ? match[1](name) : [['weekly', `Use ${name}`]];
+  return [
+    ...recurring.map(([recurrence, title]) => ({ title, recurrence })),
+    { title: 'Follow official X & check announcements', recurrence: 'weekly' },
+  ];
+}
+
 export const TASK_SUGGESTIONS = [
   'Daily trade / swap',
   'Check-in on app',

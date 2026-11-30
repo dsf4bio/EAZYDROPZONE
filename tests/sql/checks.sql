@@ -28,7 +28,7 @@ do $$ begin
   assert (select count(*) from public.projects) = 0, 'RLS leak: wallet user sees other projects';
 end $$;
 
-insert into public.projects (user_id, project_name, status, chain) values (auth.uid(), 'Lighter', 'farming', 'Ethereum');
+insert into public.projects (user_id, project_name, status, chain, logo_url, source, source_slug, token_symbol) values (auth.uid(), 'Lighter', 'farming', 'Ethereum', 'https://icons.llamao.fi/icons/protocols/lighter', 'defillama', 'lighter', null);
 insert into public.tasks (project_id, user_id, title, recurrence)
 select id, auth.uid(), 'Trade once', 'daily' from public.projects where project_name = 'Lighter';
 

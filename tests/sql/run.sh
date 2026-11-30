@@ -14,4 +14,6 @@ PSQL=(psql -h "$TMP" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/legacy_schema.sql"
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130_wallet_mvp.sql"
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130_wallet_mvp.sql"   # idempotent
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130b_auto_fill.sql"
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130b_auto_fill.sql"   # idempotent
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/checks.sql"

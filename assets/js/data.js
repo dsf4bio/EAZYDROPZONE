@@ -9,6 +9,7 @@ function check({ data, error }) {
 export const PROJECT_FIELDS = [
   'project_name', 'project_description', 'status', 'chain', 'category', 'tags', 'notes',
   'points', 'season', 'next_deadline', 'deadline_label', 'cost_usd', 'reward_usd', 'links', 'wallets',
+  'logo_url', 'source', 'source_slug', 'token_symbol',
 ];
 
 export async function loadAll(userId) {
@@ -37,13 +38,22 @@ export function normalizeProject(p) {
   };
 }
 
+// Columns added by the second migration: if it has not been run yet, save without them.
+const OPTIONAL_FIELDS = ['logo_url', 'source', 'source_slug', 'token_symbol'];
+
 export async function saveProject(userId, values, id) {
   const payload = {};
   for (const key of PROJECT_FIELDS) if (key in values) payload[key] = values[key];
-  const query = id
-    ? supabase.from('projects').update(payload).eq('id', id).select().single()
-    : supabase.from('projects').insert({ ...payload, user_id: userId }).select().single();
-  return normalizeProject(check(await query));
+  const run = (body) => (id
+    ? supabase.from('projects').update(body).eq('id', id).select().single()
+    : supabase.from('projects').insert({ ...body, user_id: userId }).select().single());
+  let res = await run(payload);
+  if (res.error && /column|schema cache/i.test(res.error.message || '') && OPTIONAL_FIELDS.some((k) => k in payload)) {
+    const reduced = { ...payload };
+    OPTIONAL_FIELDS.forEach((k) => delete reduced[k]);
+    res = await run(reduced);
+  }
+  return normalizeProject(check(res));
 }
 
 export async function deleteProject(id) {
