@@ -17,6 +17,12 @@
   <link rel="stylesheet" href="/assets/css/dashboard.css" />
 </head>
 <body>
+  <div class="scene" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/dashboard"><span>🪂</span> <span class="brand-text">EasyDropZone</span></a>
@@ -36,6 +42,8 @@
 
   <main class="page" id="app" aria-busy="true">
     <div class="loading" id="loading"><span class="spinner"></span> Loading your dashboard…</div>
+
+    <section class="edz" id="edz" aria-label="$EDZ points" hidden></section>
 
     <section class="stats" id="stats" hidden></section>
 

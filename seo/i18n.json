@@ -1,39 +1,99 @@
 {
   "site": "https://eazydropzone.vercel.app",
   "brand": "EasyDropZone",
-  "alternateNames": ["EazyDropZone", "Easy Drop Zone", "Eazy Drop Zone", "EasyDropZone airdrop tracker"],
+  "alternateNames": [
+    "EazyDropZone",
+    "Easy Drop Zone",
+    "Eazy Drop Zone",
+    "EasyDropZone airdrop tracker"
+  ],
   "defaultLanguage": "en",
   "languages": {
     "en": {
-      "name": "English", "hreflang": "en", "locale": "en_US", "path": "/",
+      "name": "English",
+      "hreflang": "en",
+      "locale": "en_US",
+      "path": "/",
       "title": "EasyDropZone · Free Airdrop Tracker for EVM and Solana",
       "description": "Track crypto airdrops, points programs, daily tasks, snapshots and claims in one free dashboard. Sign in with MetaMask or Phantom, no registration.",
-      "h1a": "Catch every", "h1b": "airdrop.",
+      "h1a": "Catch every",
+      "h1b": "airdrop.",
       "lead": "Points, tasks, snapshots and claims for all your projects on EVM and Solana, in one dashboard.",
-      "cta": "Connect wallet", "chipFree": "Free", "chipNoReg": "No registration",
+      "cta": "Connect wallet",
+      "chipFree": "Free",
+      "chipNoReg": "No registration",
       "howTitle": "How it works",
       "steps": [
-        ["Connect your wallet", "Sign in with MetaMask, Rabby, Phantom or any EVM or Solana wallet. One free signature, no transaction."],
-        ["Add your projects", "Create a card for every airdrop you farm: description, tasks, links and the wallets you use."],
-        ["Farm every day", "Tick your daily and weekly tasks, keep your streaks and never miss a snapshot or a claim window."]
+        [
+          "Connect your wallet",
+          "Sign in with MetaMask, Rabby, Phantom or any EVM or Solana wallet. One free signature, no transaction."
+        ],
+        [
+          "Add your projects",
+          "Create a card for every airdrop you farm: description, tasks, links and the wallets you use."
+        ],
+        [
+          "Farm every day",
+          "Tick your daily and weekly tasks, keep your streaks and never miss a snapshot or a claim window."
+        ]
       ],
       "featuresTitle": "Everything you need to farm airdrops",
       "features": [
-        ["Daily and weekly tasks", "Checklists that reset every day or week, with streaks to keep you consistent."],
-        ["Deadlines in one view", "Snapshots, TGEs and claim windows for the next 30 days, sorted by date."],
-        ["EVM and Solana wallets", "Link all your addresses. Your login wallet is verified, the others are read only."],
-        ["Real results", "Track gas and fees against rewards to see what each airdrop really paid."],
-        ["Status for every project", "Research, farming, waiting for TGE, claimable, claimed: always know where you are."],
-        ["Your data, exportable", "Download your projects as CSV or a full JSON backup whenever you want."]
+        [
+          "Daily and weekly tasks",
+          "Checklists that reset every day or week, with streaks to keep you consistent."
+        ],
+        [
+          "Deadlines in one view",
+          "Snapshots, TGEs and claim windows for the next 30 days, sorted by date."
+        ],
+        [
+          "EVM and Solana wallets",
+          "Link all your addresses. Your login wallet is verified, the others are read only."
+        ],
+        [
+          "Real results",
+          "Track gas and fees against rewards to see what each airdrop really paid."
+        ],
+        [
+          "Status for every project",
+          "Research, farming, waiting for TGE, claimable, claimed: always know where you are."
+        ],
+        [
+          "Your data, exportable",
+          "Download your projects as CSV or a full JSON backup whenever you want."
+        ]
       ],
       "faqTitle": "Frequently asked questions",
       "faq": [
-        ["What is EasyDropZone?", "EasyDropZone is a free dashboard to track crypto airdrops and points programs. You keep every project, task, deadline and wallet in one place, on EVM chains and Solana."],
-        ["Is it free?", "Yes. EasyDropZone is free to use and you do not need to register: your wallet is your account."],
-        ["Is it safe to connect my wallet?", "Signing in only asks you to sign a text message. It sends no transaction, costs no gas and gives no access to your funds. We never ask for your seed phrase."],
-        ["Which wallets and blockchains are supported?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack and other browser wallets, on Ethereum, Base, Arbitrum, BNB Chain and other EVM networks, and on Solana."],
-        ["Does EasyDropZone guarantee airdrops?", "No. It helps you organize your activity, but no one can guarantee an airdrop. It is not financial advice: always check official channels before claiming."],
-        ["Can I export my data?", "Yes. You can download your projects as a CSV file or a full JSON backup at any time."]
+        [
+          "What is EasyDropZone?",
+          "EasyDropZone is a free dashboard to track crypto airdrops and points programs. You keep every project, task, deadline and wallet in one place, on EVM chains and Solana."
+        ],
+        [
+          "What are $EDZ points?",
+          "$EDZ are points you earn by using EasyDropZone: completing project cards, ticking tasks, linking wallets and opening the dashboard every day. They have no monetary value and do not guarantee any future token or airdrop."
+        ],
+        [
+          "Is it free?",
+          "Yes. EasyDropZone is free to use and you do not need to register: your wallet is your account."
+        ],
+        [
+          "Is it safe to connect my wallet?",
+          "Signing in only asks you to sign a text message. It sends no transaction, costs no gas and gives no access to your funds. We never ask for your seed phrase."
+        ],
+        [
+          "Which wallets and blockchains are supported?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack and other browser wallets, on Ethereum, Base, Arbitrum, BNB Chain and other EVM networks, and on Solana."
+        ],
+        [
+          "Does EasyDropZone guarantee airdrops?",
+          "No. It helps you organize your activity, but no one can guarantee an airdrop. It is not financial advice: always check official channels before claiming."
+        ],
+        [
+          "Can I export my data?",
+          "Yes. You can download your projects as a CSV file or a full JSON backup at any time."
+        ]
       ],
       "ctaTitle": "Ready for the next drop?",
       "ctaText": "Connect your wallet and build your airdrop list in a minute.",
@@ -41,35 +101,90 @@
       "langLabel": "Language"
     },
     "it": {
-      "name": "Italiano", "hreflang": "it", "locale": "it_IT", "path": "/it",
+      "name": "Italiano",
+      "hreflang": "it",
+      "locale": "it_IT",
+      "path": "/it",
       "title": "EasyDropZone · Tracker airdrop gratuito per EVM e Solana",
       "description": "Organizza airdrop crypto, programmi a punti, task giornalieri, snapshot e claim in un'unica dashboard gratuita. Accedi con MetaMask o Phantom, senza registrazione.",
-      "h1a": "Non perdere", "h1b": "nessun airdrop.",
+      "h1a": "Non perdere",
+      "h1b": "nessun airdrop.",
       "lead": "Punti, task, snapshot e claim di tutti i tuoi progetti su EVM e Solana, in un'unica dashboard.",
-      "cta": "Collega il wallet", "chipFree": "Gratis", "chipNoReg": "Senza registrazione",
+      "cta": "Collega il wallet",
+      "chipFree": "Gratis",
+      "chipNoReg": "Senza registrazione",
       "howTitle": "Come funziona",
       "steps": [
-        ["Collega il wallet", "Accedi con MetaMask, Rabby, Phantom o qualsiasi wallet EVM o Solana. Una firma gratuita, nessuna transazione."],
-        ["Aggiungi i progetti", "Crea una scheda per ogni airdrop che farmi: descrizione, task, link e wallet che usi."],
-        ["Farma ogni giorno", "Spunta i task giornalieri e settimanali, mantieni le serie e non perdere mai uno snapshot o una finestra di claim."]
+        [
+          "Collega il wallet",
+          "Accedi con MetaMask, Rabby, Phantom o qualsiasi wallet EVM o Solana. Una firma gratuita, nessuna transazione."
+        ],
+        [
+          "Aggiungi i progetti",
+          "Crea una scheda per ogni airdrop che farmi: descrizione, task, link e wallet che usi."
+        ],
+        [
+          "Farma ogni giorno",
+          "Spunta i task giornalieri e settimanali, mantieni le serie e non perdere mai uno snapshot o una finestra di claim."
+        ]
       ],
       "featuresTitle": "Tutto quello che serve per farmare airdrop",
       "features": [
-        ["Task giornalieri e settimanali", "Checklist che si azzerano ogni giorno o settimana, con le serie per restare costante."],
-        ["Scadenze in un colpo d'occhio", "Snapshot, TGE e finestre di claim dei prossimi 30 giorni, in ordine di data."],
-        ["Wallet EVM e Solana", "Collega tutti i tuoi indirizzi. Il wallet di accesso è verificato, gli altri sono in sola lettura."],
-        ["Risultati reali", "Confronta gas e commissioni con le ricompense per vedere quanto ha reso davvero ogni airdrop."],
-        ["Stato di ogni progetto", "Ricerca, farming, in attesa del TGE, da riscuotere, riscosso: sai sempre a che punto sei."],
-        ["I tuoi dati, esportabili", "Scarica i progetti in CSV o un backup JSON completo quando vuoi."]
+        [
+          "Task giornalieri e settimanali",
+          "Checklist che si azzerano ogni giorno o settimana, con le serie per restare costante."
+        ],
+        [
+          "Scadenze in un colpo d'occhio",
+          "Snapshot, TGE e finestre di claim dei prossimi 30 giorni, in ordine di data."
+        ],
+        [
+          "Wallet EVM e Solana",
+          "Collega tutti i tuoi indirizzi. Il wallet di accesso è verificato, gli altri sono in sola lettura."
+        ],
+        [
+          "Risultati reali",
+          "Confronta gas e commissioni con le ricompense per vedere quanto ha reso davvero ogni airdrop."
+        ],
+        [
+          "Stato di ogni progetto",
+          "Ricerca, farming, in attesa del TGE, da riscuotere, riscosso: sai sempre a che punto sei."
+        ],
+        [
+          "I tuoi dati, esportabili",
+          "Scarica i progetti in CSV o un backup JSON completo quando vuoi."
+        ]
       ],
       "faqTitle": "Domande frequenti",
       "faq": [
-        ["Che cos'è EasyDropZone?", "EasyDropZone è una dashboard gratuita per seguire airdrop crypto e programmi a punti. Tieni progetti, task, scadenze e wallet in un unico posto, su chain EVM e Solana."],
-        ["È gratis?", "Sì. EasyDropZone è gratuito e non serve registrarsi: il tuo wallet è il tuo account."],
-        ["È sicuro collegare il wallet?", "L'accesso chiede solo di firmare un messaggio di testo. Non invia transazioni, non costa gas e non dà accesso ai tuoi fondi. Non chiediamo mai la seed phrase."],
-        ["Quali wallet e blockchain sono supportati?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack e altri wallet del browser, su Ethereum, Base, Arbitrum, BNB Chain e altre reti EVM, e su Solana."],
-        ["EasyDropZone garantisce gli airdrop?", "No. Ti aiuta a organizzare la tua attività, ma nessuno può garantire un airdrop. Non è un consiglio finanziario: verifica sempre i canali ufficiali prima del claim."],
-        ["Posso esportare i miei dati?", "Sì. Puoi scaricare i progetti in un file CSV o un backup JSON completo in qualsiasi momento."]
+        [
+          "Che cos'è EasyDropZone?",
+          "EasyDropZone è una dashboard gratuita per seguire airdrop crypto e programmi a punti. Tieni progetti, task, scadenze e wallet in un unico posto, su chain EVM e Solana."
+        ],
+        [
+          "Cosa sono i punti $EDZ?",
+          "I $EDZ sono punti che guadagni usando EasyDropZone: completando le schede dei progetti, spuntando i task, collegando i wallet e aprendo la dashboard ogni giorno. Non hanno valore economico e non garantiscono alcun token o airdrop futuro."
+        ],
+        [
+          "È gratis?",
+          "Sì. EasyDropZone è gratuito e non serve registrarsi: il tuo wallet è il tuo account."
+        ],
+        [
+          "È sicuro collegare il wallet?",
+          "L'accesso chiede solo di firmare un messaggio di testo. Non invia transazioni, non costa gas e non dà accesso ai tuoi fondi. Non chiediamo mai la seed phrase."
+        ],
+        [
+          "Quali wallet e blockchain sono supportati?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack e altri wallet del browser, su Ethereum, Base, Arbitrum, BNB Chain e altre reti EVM, e su Solana."
+        ],
+        [
+          "EasyDropZone garantisce gli airdrop?",
+          "No. Ti aiuta a organizzare la tua attività, ma nessuno può garantire un airdrop. Non è un consiglio finanziario: verifica sempre i canali ufficiali prima del claim."
+        ],
+        [
+          "Posso esportare i miei dati?",
+          "Sì. Puoi scaricare i progetti in un file CSV o un backup JSON completo in qualsiasi momento."
+        ]
       ],
       "ctaTitle": "Pronto per il prossimo drop?",
       "ctaText": "Collega il wallet e crea la tua lista di airdrop in un minuto.",
@@ -77,35 +192,90 @@
       "langLabel": "Lingua"
     },
     "es": {
-      "name": "Español", "hreflang": "es", "locale": "es_ES", "path": "/es",
+      "name": "Español",
+      "hreflang": "es",
+      "locale": "es_ES",
+      "path": "/es",
       "title": "EasyDropZone · Rastreador de airdrops gratis para EVM y Solana",
       "description": "Sigue airdrops cripto, programas de puntos, tareas diarias, snapshots y claims en un solo panel gratuito. Entra con MetaMask o Phantom, sin registro.",
-      "h1a": "Atrapa cada", "h1b": "airdrop.",
+      "h1a": "Atrapa cada",
+      "h1b": "airdrop.",
       "lead": "Puntos, tareas, snapshots y claims de todos tus proyectos en EVM y Solana, en un solo panel.",
-      "cta": "Conectar wallet", "chipFree": "Gratis", "chipNoReg": "Sin registro",
+      "cta": "Conectar wallet",
+      "chipFree": "Gratis",
+      "chipNoReg": "Sin registro",
       "howTitle": "Cómo funciona",
       "steps": [
-        ["Conecta tu wallet", "Entra con MetaMask, Rabby, Phantom o cualquier wallet EVM o Solana. Una firma gratuita, ninguna transacción."],
-        ["Añade tus proyectos", "Crea una ficha para cada airdrop que farmeas: descripción, tareas, enlaces y las wallets que usas."],
-        ["Farmea cada día", "Marca tus tareas diarias y semanales, mantén tus rachas y no pierdas nunca un snapshot ni una ventana de claim."]
+        [
+          "Conecta tu wallet",
+          "Entra con MetaMask, Rabby, Phantom o cualquier wallet EVM o Solana. Una firma gratuita, ninguna transacción."
+        ],
+        [
+          "Añade tus proyectos",
+          "Crea una ficha para cada airdrop que farmeas: descripción, tareas, enlaces y las wallets que usas."
+        ],
+        [
+          "Farmea cada día",
+          "Marca tus tareas diarias y semanales, mantén tus rachas y no pierdas nunca un snapshot ni una ventana de claim."
+        ]
       ],
       "featuresTitle": "Todo lo que necesitas para farmear airdrops",
       "features": [
-        ["Tareas diarias y semanales", "Listas que se reinician cada día o semana, con rachas para mantener la constancia."],
-        ["Fechas clave de un vistazo", "Snapshots, TGEs y ventanas de claim de los próximos 30 días, ordenados por fecha."],
-        ["Wallets EVM y Solana", "Vincula todas tus direcciones. Tu wallet de acceso está verificada, las demás son de solo lectura."],
-        ["Resultados reales", "Compara gas y comisiones con las recompensas para ver cuánto pagó de verdad cada airdrop."],
-        ["Estado de cada proyecto", "Investigación, farmeo, esperando el TGE, reclamable, reclamado: siempre sabes dónde estás."],
-        ["Tus datos, exportables", "Descarga tus proyectos en CSV o una copia JSON completa cuando quieras."]
+        [
+          "Tareas diarias y semanales",
+          "Listas que se reinician cada día o semana, con rachas para mantener la constancia."
+        ],
+        [
+          "Fechas clave de un vistazo",
+          "Snapshots, TGEs y ventanas de claim de los próximos 30 días, ordenados por fecha."
+        ],
+        [
+          "Wallets EVM y Solana",
+          "Vincula todas tus direcciones. Tu wallet de acceso está verificada, las demás son de solo lectura."
+        ],
+        [
+          "Resultados reales",
+          "Compara gas y comisiones con las recompensas para ver cuánto pagó de verdad cada airdrop."
+        ],
+        [
+          "Estado de cada proyecto",
+          "Investigación, farmeo, esperando el TGE, reclamable, reclamado: siempre sabes dónde estás."
+        ],
+        [
+          "Tus datos, exportables",
+          "Descarga tus proyectos en CSV o una copia JSON completa cuando quieras."
+        ]
       ],
       "faqTitle": "Preguntas frecuentes",
       "faq": [
-        ["¿Qué es EasyDropZone?", "EasyDropZone es un panel gratuito para seguir airdrops cripto y programas de puntos. Guardas cada proyecto, tarea, fecha y wallet en un solo lugar, en redes EVM y Solana."],
-        ["¿Es gratis?", "Sí. EasyDropZone es gratuito y no necesitas registrarte: tu wallet es tu cuenta."],
-        ["¿Es seguro conectar mi wallet?", "Para entrar solo se firma un mensaje de texto. No envía transacciones, no cuesta gas y no da acceso a tus fondos. Nunca pedimos tu frase semilla."],
-        ["¿Qué wallets y blockchains son compatibles?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack y otras wallets de navegador, en Ethereum, Base, Arbitrum, BNB Chain y otras redes EVM, y en Solana."],
-        ["¿EasyDropZone garantiza los airdrops?", "No. Te ayuda a organizar tu actividad, pero nadie puede garantizar un airdrop. No es asesoramiento financiero: revisa siempre los canales oficiales antes de reclamar."],
-        ["¿Puedo exportar mis datos?", "Sí. Puedes descargar tus proyectos en un archivo CSV o una copia JSON completa en cualquier momento."]
+        [
+          "¿Qué es EasyDropZone?",
+          "EasyDropZone es un panel gratuito para seguir airdrops cripto y programas de puntos. Guardas cada proyecto, tarea, fecha y wallet en un solo lugar, en redes EVM y Solana."
+        ],
+        [
+          "¿Qué son los puntos $EDZ?",
+          "Los $EDZ son puntos que ganas usando EasyDropZone: completando fichas de proyectos, marcando tareas, vinculando wallets y abriendo el panel cada día. No tienen valor económico y no garantizan ningún token ni airdrop futuro."
+        ],
+        [
+          "¿Es gratis?",
+          "Sí. EasyDropZone es gratuito y no necesitas registrarte: tu wallet es tu cuenta."
+        ],
+        [
+          "¿Es seguro conectar mi wallet?",
+          "Para entrar solo se firma un mensaje de texto. No envía transacciones, no cuesta gas y no da acceso a tus fondos. Nunca pedimos tu frase semilla."
+        ],
+        [
+          "¿Qué wallets y blockchains son compatibles?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack y otras wallets de navegador, en Ethereum, Base, Arbitrum, BNB Chain y otras redes EVM, y en Solana."
+        ],
+        [
+          "¿EasyDropZone garantiza los airdrops?",
+          "No. Te ayuda a organizar tu actividad, pero nadie puede garantizar un airdrop. No es asesoramiento financiero: revisa siempre los canales oficiales antes de reclamar."
+        ],
+        [
+          "¿Puedo exportar mis datos?",
+          "Sí. Puedes descargar tus proyectos en un archivo CSV o una copia JSON completa en cualquier momento."
+        ]
       ],
       "ctaTitle": "¿Listo para el próximo drop?",
       "ctaText": "Conecta tu wallet y crea tu lista de airdrops en un minuto.",
@@ -113,35 +283,90 @@
       "langLabel": "Idioma"
     },
     "pt": {
-      "name": "Português", "hreflang": "pt", "locale": "pt_BR", "path": "/pt",
+      "name": "Português",
+      "hreflang": "pt",
+      "locale": "pt_BR",
+      "path": "/pt",
       "title": "EasyDropZone · Rastreador de airdrops grátis para EVM e Solana",
       "description": "Acompanhe airdrops cripto, programas de pontos, tarefas diárias, snapshots e claims em um painel gratuito. Entre com MetaMask ou Phantom, sem cadastro.",
-      "h1a": "Pegue cada", "h1b": "airdrop.",
+      "h1a": "Pegue cada",
+      "h1b": "airdrop.",
       "lead": "Pontos, tarefas, snapshots e claims de todos os seus projetos em EVM e Solana, em um só painel.",
-      "cta": "Conectar carteira", "chipFree": "Grátis", "chipNoReg": "Sem cadastro",
+      "cta": "Conectar carteira",
+      "chipFree": "Grátis",
+      "chipNoReg": "Sem cadastro",
       "howTitle": "Como funciona",
       "steps": [
-        ["Conecte sua carteira", "Entre com MetaMask, Rabby, Phantom ou qualquer carteira EVM ou Solana. Uma assinatura grátis, nenhuma transação."],
-        ["Adicione seus projetos", "Crie um cartão para cada airdrop que você farma: descrição, tarefas, links e as carteiras que usa."],
-        ["Farme todos os dias", "Marque suas tarefas diárias e semanais, mantenha suas sequências e nunca perca um snapshot ou uma janela de claim."]
+        [
+          "Conecte sua carteira",
+          "Entre com MetaMask, Rabby, Phantom ou qualquer carteira EVM ou Solana. Uma assinatura grátis, nenhuma transação."
+        ],
+        [
+          "Adicione seus projetos",
+          "Crie um cartão para cada airdrop que você farma: descrição, tarefas, links e as carteiras que usa."
+        ],
+        [
+          "Farme todos os dias",
+          "Marque suas tarefas diárias e semanais, mantenha suas sequências e nunca perca um snapshot ou uma janela de claim."
+        ]
       ],
       "featuresTitle": "Tudo o que você precisa para farmar airdrops",
       "features": [
-        ["Tarefas diárias e semanais", "Listas que reiniciam todo dia ou semana, com sequências para manter a constância."],
-        ["Prazos em uma só tela", "Snapshots, TGEs e janelas de claim dos próximos 30 dias, por data."],
-        ["Carteiras EVM e Solana", "Vincule todos os seus endereços. A carteira de acesso é verificada, as outras são somente leitura."],
-        ["Resultados reais", "Compare gas e taxas com as recompensas para ver quanto cada airdrop rendeu de verdade."],
-        ["Status de cada projeto", "Pesquisa, farming, aguardando TGE, disponível para claim, recebido: você sempre sabe onde está."],
-        ["Seus dados, exportáveis", "Baixe seus projetos em CSV ou um backup JSON completo quando quiser."]
+        [
+          "Tarefas diárias e semanais",
+          "Listas que reiniciam todo dia ou semana, com sequências para manter a constância."
+        ],
+        [
+          "Prazos em uma só tela",
+          "Snapshots, TGEs e janelas de claim dos próximos 30 dias, por data."
+        ],
+        [
+          "Carteiras EVM e Solana",
+          "Vincule todos os seus endereços. A carteira de acesso é verificada, as outras são somente leitura."
+        ],
+        [
+          "Resultados reais",
+          "Compare gas e taxas com as recompensas para ver quanto cada airdrop rendeu de verdade."
+        ],
+        [
+          "Status de cada projeto",
+          "Pesquisa, farming, aguardando TGE, disponível para claim, recebido: você sempre sabe onde está."
+        ],
+        [
+          "Seus dados, exportáveis",
+          "Baixe seus projetos em CSV ou um backup JSON completo quando quiser."
+        ]
       ],
       "faqTitle": "Perguntas frequentes",
       "faq": [
-        ["O que é o EasyDropZone?", "EasyDropZone é um painel gratuito para acompanhar airdrops cripto e programas de pontos. Você guarda projetos, tarefas, prazos e carteiras em um só lugar, em redes EVM e Solana."],
-        ["É grátis?", "Sim. O EasyDropZone é gratuito e não precisa de cadastro: sua carteira é sua conta."],
-        ["É seguro conectar minha carteira?", "Para entrar você só assina uma mensagem de texto. Não envia transações, não custa gas e não dá acesso aos seus fundos. Nunca pedimos sua frase de recuperação."],
-        ["Quais carteiras e blockchains são suportadas?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack e outras carteiras de navegador, em Ethereum, Base, Arbitrum, BNB Chain e outras redes EVM, e em Solana."],
-        ["O EasyDropZone garante airdrops?", "Não. Ele ajuda a organizar sua atividade, mas ninguém pode garantir um airdrop. Não é recomendação financeira: confira sempre os canais oficiais antes do claim."],
-        ["Posso exportar meus dados?", "Sim. Você pode baixar seus projetos em um arquivo CSV ou um backup JSON completo a qualquer momento."]
+        [
+          "O que é o EasyDropZone?",
+          "EasyDropZone é um painel gratuito para acompanhar airdrops cripto e programas de pontos. Você guarda projetos, tarefas, prazos e carteiras em um só lugar, em redes EVM e Solana."
+        ],
+        [
+          "O que são os pontos $EDZ?",
+          "$EDZ são pontos que você ganha usando o EasyDropZone: completando cartões de projetos, marcando tarefas, vinculando carteiras e abrindo o painel todos os dias. Não têm valor monetário e não garantem nenhum token ou airdrop futuro."
+        ],
+        [
+          "É grátis?",
+          "Sim. O EasyDropZone é gratuito e não precisa de cadastro: sua carteira é sua conta."
+        ],
+        [
+          "É seguro conectar minha carteira?",
+          "Para entrar você só assina uma mensagem de texto. Não envia transações, não custa gas e não dá acesso aos seus fundos. Nunca pedimos sua frase de recuperação."
+        ],
+        [
+          "Quais carteiras e blockchains são suportadas?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack e outras carteiras de navegador, em Ethereum, Base, Arbitrum, BNB Chain e outras redes EVM, e em Solana."
+        ],
+        [
+          "O EasyDropZone garante airdrops?",
+          "Não. Ele ajuda a organizar sua atividade, mas ninguém pode garantir um airdrop. Não é recomendação financeira: confira sempre os canais oficiais antes do claim."
+        ],
+        [
+          "Posso exportar meus dados?",
+          "Sim. Você pode baixar seus projetos em um arquivo CSV ou um backup JSON completo a qualquer momento."
+        ]
       ],
       "ctaTitle": "Pronto para o próximo drop?",
       "ctaText": "Conecte sua carteira e monte sua lista de airdrops em um minuto.",
@@ -149,35 +374,90 @@
       "langLabel": "Idioma"
     },
     "fr": {
-      "name": "Français", "hreflang": "fr", "locale": "fr_FR", "path": "/fr",
+      "name": "Français",
+      "hreflang": "fr",
+      "locale": "fr_FR",
+      "path": "/fr",
       "title": "EasyDropZone · Suivi d'airdrops gratuit pour EVM et Solana",
       "description": "Suivez vos airdrops crypto, programmes de points, tâches quotidiennes, snapshots et claims dans un tableau de bord gratuit. Connexion avec MetaMask ou Phantom, sans inscription.",
-      "h1a": "Ne ratez aucun", "h1b": "airdrop.",
+      "h1a": "Ne ratez aucun",
+      "h1b": "airdrop.",
       "lead": "Points, tâches, snapshots et claims de tous vos projets sur EVM et Solana, dans un seul tableau de bord.",
-      "cta": "Connecter le wallet", "chipFree": "Gratuit", "chipNoReg": "Sans inscription",
+      "cta": "Connecter le wallet",
+      "chipFree": "Gratuit",
+      "chipNoReg": "Sans inscription",
       "howTitle": "Comment ça marche",
       "steps": [
-        ["Connectez votre wallet", "Connectez-vous avec MetaMask, Rabby, Phantom ou tout wallet EVM ou Solana. Une signature gratuite, aucune transaction."],
-        ["Ajoutez vos projets", "Créez une fiche pour chaque airdrop que vous farmez : description, tâches, liens et wallets utilisés."],
-        ["Farmez chaque jour", "Cochez vos tâches quotidiennes et hebdomadaires, gardez vos séries et ne manquez plus aucun snapshot ni aucune fenêtre de claim."]
+        [
+          "Connectez votre wallet",
+          "Connectez-vous avec MetaMask, Rabby, Phantom ou tout wallet EVM ou Solana. Une signature gratuite, aucune transaction."
+        ],
+        [
+          "Ajoutez vos projets",
+          "Créez une fiche pour chaque airdrop que vous farmez : description, tâches, liens et wallets utilisés."
+        ],
+        [
+          "Farmez chaque jour",
+          "Cochez vos tâches quotidiennes et hebdomadaires, gardez vos séries et ne manquez plus aucun snapshot ni aucune fenêtre de claim."
+        ]
       ],
       "featuresTitle": "Tout ce qu'il faut pour farmer des airdrops",
       "features": [
-        ["Tâches quotidiennes et hebdomadaires", "Des checklists qui se réinitialisent chaque jour ou chaque semaine, avec des séries pour rester régulier."],
-        ["Échéances en un coup d'œil", "Snapshots, TGE et fenêtres de claim des 30 prochains jours, triés par date."],
-        ["Wallets EVM et Solana", "Ajoutez toutes vos adresses. Le wallet de connexion est vérifié, les autres sont en lecture seule."],
-        ["Résultats réels", "Comparez gas et frais aux récompenses pour voir ce que chaque airdrop a vraiment rapporté."],
-        ["Statut de chaque projet", "Recherche, farming, en attente du TGE, à réclamer, réclamé : vous savez toujours où vous en êtes."],
-        ["Vos données, exportables", "Téléchargez vos projets en CSV ou une sauvegarde JSON complète quand vous voulez."]
+        [
+          "Tâches quotidiennes et hebdomadaires",
+          "Des checklists qui se réinitialisent chaque jour ou chaque semaine, avec des séries pour rester régulier."
+        ],
+        [
+          "Échéances en un coup d'œil",
+          "Snapshots, TGE et fenêtres de claim des 30 prochains jours, triés par date."
+        ],
+        [
+          "Wallets EVM et Solana",
+          "Ajoutez toutes vos adresses. Le wallet de connexion est vérifié, les autres sont en lecture seule."
+        ],
+        [
+          "Résultats réels",
+          "Comparez gas et frais aux récompenses pour voir ce que chaque airdrop a vraiment rapporté."
+        ],
+        [
+          "Statut de chaque projet",
+          "Recherche, farming, en attente du TGE, à réclamer, réclamé : vous savez toujours où vous en êtes."
+        ],
+        [
+          "Vos données, exportables",
+          "Téléchargez vos projets en CSV ou une sauvegarde JSON complète quand vous voulez."
+        ]
       ],
       "faqTitle": "Questions fréquentes",
       "faq": [
-        ["Qu'est-ce qu'EasyDropZone ?", "EasyDropZone est un tableau de bord gratuit pour suivre les airdrops crypto et les programmes de points. Projets, tâches, échéances et wallets au même endroit, sur les réseaux EVM et Solana."],
-        ["Est-ce gratuit ?", "Oui. EasyDropZone est gratuit et sans inscription : votre wallet est votre compte."],
-        ["Est-ce sûr de connecter mon wallet ?", "La connexion demande seulement de signer un message texte. Aucune transaction, aucun gas, aucun accès à vos fonds. Nous ne demandons jamais votre phrase de récupération."],
-        ["Quels wallets et blockchains sont pris en charge ?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack et d'autres wallets de navigateur, sur Ethereum, Base, Arbitrum, BNB Chain et d'autres réseaux EVM, ainsi que sur Solana."],
-        ["EasyDropZone garantit-il les airdrops ?", "Non. Il vous aide à organiser votre activité, mais personne ne peut garantir un airdrop. Ce n'est pas un conseil financier : vérifiez toujours les canaux officiels avant un claim."],
-        ["Puis-je exporter mes données ?", "Oui. Vous pouvez télécharger vos projets en fichier CSV ou en sauvegarde JSON complète à tout moment."]
+        [
+          "Qu'est-ce qu'EasyDropZone ?",
+          "EasyDropZone est un tableau de bord gratuit pour suivre les airdrops crypto et les programmes de points. Projets, tâches, échéances et wallets au même endroit, sur les réseaux EVM et Solana."
+        ],
+        [
+          "Que sont les points $EDZ ?",
+          "Les $EDZ sont des points que vous gagnez en utilisant EasyDropZone : fiches de projet complètes, tâches cochées, wallets ajoutés et visite quotidienne du tableau de bord. Ils n'ont aucune valeur monétaire et ne garantissent aucun token ni airdrop futur."
+        ],
+        [
+          "Est-ce gratuit ?",
+          "Oui. EasyDropZone est gratuit et sans inscription : votre wallet est votre compte."
+        ],
+        [
+          "Est-ce sûr de connecter mon wallet ?",
+          "La connexion demande seulement de signer un message texte. Aucune transaction, aucun gas, aucun accès à vos fonds. Nous ne demandons jamais votre phrase de récupération."
+        ],
+        [
+          "Quels wallets et blockchains sont pris en charge ?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack et d'autres wallets de navigateur, sur Ethereum, Base, Arbitrum, BNB Chain et d'autres réseaux EVM, ainsi que sur Solana."
+        ],
+        [
+          "EasyDropZone garantit-il les airdrops ?",
+          "Non. Il vous aide à organiser votre activité, mais personne ne peut garantir un airdrop. Ce n'est pas un conseil financier : vérifiez toujours les canaux officiels avant un claim."
+        ],
+        [
+          "Puis-je exporter mes données ?",
+          "Oui. Vous pouvez télécharger vos projets en fichier CSV ou en sauvegarde JSON complète à tout moment."
+        ]
       ],
       "ctaTitle": "Prêt pour le prochain drop ?",
       "ctaText": "Connectez votre wallet et créez votre liste d'airdrops en une minute.",
@@ -185,35 +465,90 @@
       "langLabel": "Langue"
     },
     "de": {
-      "name": "Deutsch", "hreflang": "de", "locale": "de_DE", "path": "/de",
+      "name": "Deutsch",
+      "hreflang": "de",
+      "locale": "de_DE",
+      "path": "/de",
       "title": "EasyDropZone · Kostenloser Airdrop Tracker für EVM und Solana",
       "description": "Verfolge Krypto Airdrops, Punkteprogramme, tägliche Aufgaben, Snapshots und Claims in einem kostenlosen Dashboard. Login mit MetaMask oder Phantom, ohne Registrierung.",
-      "h1a": "Verpasse keinen", "h1b": "Airdrop.",
+      "h1a": "Verpasse keinen",
+      "h1b": "Airdrop.",
       "lead": "Punkte, Aufgaben, Snapshots und Claims all deiner Projekte auf EVM und Solana, in einem Dashboard.",
-      "cta": "Wallet verbinden", "chipFree": "Kostenlos", "chipNoReg": "Ohne Registrierung",
+      "cta": "Wallet verbinden",
+      "chipFree": "Kostenlos",
+      "chipNoReg": "Ohne Registrierung",
       "howTitle": "So funktioniert es",
       "steps": [
-        ["Wallet verbinden", "Melde dich mit MetaMask, Rabby, Phantom oder jeder EVM oder Solana Wallet an. Eine kostenlose Signatur, keine Transaktion."],
-        ["Projekte hinzufügen", "Lege für jeden Airdrop, den du farmst, eine Karte an: Beschreibung, Aufgaben, Links und deine Wallets."],
-        ["Jeden Tag farmen", "Hake tägliche und wöchentliche Aufgaben ab, halte deine Serien und verpasse nie einen Snapshot oder ein Claim Fenster."]
+        [
+          "Wallet verbinden",
+          "Melde dich mit MetaMask, Rabby, Phantom oder jeder EVM oder Solana Wallet an. Eine kostenlose Signatur, keine Transaktion."
+        ],
+        [
+          "Projekte hinzufügen",
+          "Lege für jeden Airdrop, den du farmst, eine Karte an: Beschreibung, Aufgaben, Links und deine Wallets."
+        ],
+        [
+          "Jeden Tag farmen",
+          "Hake tägliche und wöchentliche Aufgaben ab, halte deine Serien und verpasse nie einen Snapshot oder ein Claim Fenster."
+        ]
       ],
       "featuresTitle": "Alles, was du zum Airdrop Farmen brauchst",
       "features": [
-        ["Tägliche und wöchentliche Aufgaben", "Checklisten, die sich täglich oder wöchentlich zurücksetzen, mit Serien für mehr Beständigkeit."],
-        ["Fristen auf einen Blick", "Snapshots, TGEs und Claim Fenster der nächsten 30 Tage, nach Datum sortiert."],
-        ["EVM und Solana Wallets", "Verknüpfe alle Adressen. Deine Login Wallet ist verifiziert, die anderen sind schreibgeschützt."],
-        ["Echte Ergebnisse", "Vergleiche Gas und Gebühren mit den Belohnungen und sieh, was jeder Airdrop wirklich gebracht hat."],
-        ["Status für jedes Projekt", "Recherche, Farming, warten auf TGE, claimbar, geclaimt: du weißt immer, wo du stehst."],
-        ["Deine Daten, exportierbar", "Lade deine Projekte jederzeit als CSV oder vollständiges JSON Backup herunter."]
+        [
+          "Tägliche und wöchentliche Aufgaben",
+          "Checklisten, die sich täglich oder wöchentlich zurücksetzen, mit Serien für mehr Beständigkeit."
+        ],
+        [
+          "Fristen auf einen Blick",
+          "Snapshots, TGEs und Claim Fenster der nächsten 30 Tage, nach Datum sortiert."
+        ],
+        [
+          "EVM und Solana Wallets",
+          "Verknüpfe alle Adressen. Deine Login Wallet ist verifiziert, die anderen sind schreibgeschützt."
+        ],
+        [
+          "Echte Ergebnisse",
+          "Vergleiche Gas und Gebühren mit den Belohnungen und sieh, was jeder Airdrop wirklich gebracht hat."
+        ],
+        [
+          "Status für jedes Projekt",
+          "Recherche, Farming, warten auf TGE, claimbar, geclaimt: du weißt immer, wo du stehst."
+        ],
+        [
+          "Deine Daten, exportierbar",
+          "Lade deine Projekte jederzeit als CSV oder vollständiges JSON Backup herunter."
+        ]
       ],
       "faqTitle": "Häufige Fragen",
       "faq": [
-        ["Was ist EasyDropZone?", "EasyDropZone ist ein kostenloses Dashboard für Krypto Airdrops und Punkteprogramme. Projekte, Aufgaben, Fristen und Wallets an einem Ort, auf EVM Netzwerken und Solana."],
-        ["Ist es kostenlos?", "Ja. EasyDropZone ist kostenlos und du musst dich nicht registrieren: deine Wallet ist dein Konto."],
-        ["Ist es sicher, meine Wallet zu verbinden?", "Beim Login signierst du nur eine Textnachricht. Es wird keine Transaktion gesendet, es kostet kein Gas und gibt keinen Zugriff auf dein Guthaben. Wir fragen nie nach deiner Seed Phrase."],
-        ["Welche Wallets und Blockchains werden unterstützt?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack und weitere Browser Wallets, auf Ethereum, Base, Arbitrum, BNB Chain und anderen EVM Netzwerken sowie auf Solana."],
-        ["Garantiert EasyDropZone Airdrops?", "Nein. Es hilft dir, deine Aktivität zu organisieren, aber niemand kann einen Airdrop garantieren. Keine Finanzberatung: prüfe vor jedem Claim die offiziellen Kanäle."],
-        ["Kann ich meine Daten exportieren?", "Ja. Du kannst deine Projekte jederzeit als CSV Datei oder vollständiges JSON Backup herunterladen."]
+        [
+          "Was ist EasyDropZone?",
+          "EasyDropZone ist ein kostenloses Dashboard für Krypto Airdrops und Punkteprogramme. Projekte, Aufgaben, Fristen und Wallets an einem Ort, auf EVM Netzwerken und Solana."
+        ],
+        [
+          "Was sind $EDZ Punkte?",
+          "$EDZ sind Punkte, die du durch die Nutzung von EasyDropZone sammelst: vollständige Projektkarten, erledigte Aufgaben, verknüpfte Wallets und der tägliche Besuch im Dashboard. Sie haben keinen Geldwert und garantieren keinen zukünftigen Token oder Airdrop."
+        ],
+        [
+          "Ist es kostenlos?",
+          "Ja. EasyDropZone ist kostenlos und du musst dich nicht registrieren: deine Wallet ist dein Konto."
+        ],
+        [
+          "Ist es sicher, meine Wallet zu verbinden?",
+          "Beim Login signierst du nur eine Textnachricht. Es wird keine Transaktion gesendet, es kostet kein Gas und gibt keinen Zugriff auf dein Guthaben. Wir fragen nie nach deiner Seed Phrase."
+        ],
+        [
+          "Welche Wallets und Blockchains werden unterstützt?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack und weitere Browser Wallets, auf Ethereum, Base, Arbitrum, BNB Chain und anderen EVM Netzwerken sowie auf Solana."
+        ],
+        [
+          "Garantiert EasyDropZone Airdrops?",
+          "Nein. Es hilft dir, deine Aktivität zu organisieren, aber niemand kann einen Airdrop garantieren. Keine Finanzberatung: prüfe vor jedem Claim die offiziellen Kanäle."
+        ],
+        [
+          "Kann ich meine Daten exportieren?",
+          "Ja. Du kannst deine Projekte jederzeit als CSV Datei oder vollständiges JSON Backup herunterladen."
+        ]
       ],
       "ctaTitle": "Bereit für den nächsten Drop?",
       "ctaText": "Verbinde deine Wallet und erstelle deine Airdrop Liste in einer Minute.",
@@ -221,35 +556,90 @@
       "langLabel": "Sprache"
     },
     "tr": {
-      "name": "Türkçe", "hreflang": "tr", "locale": "tr_TR", "path": "/tr",
+      "name": "Türkçe",
+      "hreflang": "tr",
+      "locale": "tr_TR",
+      "path": "/tr",
       "title": "EasyDropZone · EVM ve Solana için ücretsiz airdrop takip aracı",
       "description": "Kripto airdroplarını, puan programlarını, günlük görevleri, snapshotları ve claimleri tek bir ücretsiz panelde takip et. MetaMask veya Phantom ile giriş, kayıt yok.",
-      "h1a": "Hiçbir airdropu", "h1b": "kaçırma.",
+      "h1a": "Hiçbir airdropu",
+      "h1b": "kaçırma.",
       "lead": "EVM ve Solana üzerindeki tüm projelerinin puanları, görevleri, snapshotları ve claimleri tek panelde.",
-      "cta": "Cüzdanı bağla", "chipFree": "Ücretsiz", "chipNoReg": "Kayıt yok",
+      "cta": "Cüzdanı bağla",
+      "chipFree": "Ücretsiz",
+      "chipNoReg": "Kayıt yok",
       "howTitle": "Nasıl çalışır",
       "steps": [
-        ["Cüzdanını bağla", "MetaMask, Rabby, Phantom veya herhangi bir EVM ya da Solana cüzdanıyla giriş yap. Tek ücretsiz imza, işlem yok."],
-        ["Projelerini ekle", "Farmladığın her airdrop için bir kart oluştur: açıklama, görevler, linkler ve kullandığın cüzdanlar."],
-        ["Her gün farmla", "Günlük ve haftalık görevlerini işaretle, serini koru ve hiçbir snapshot ya da claim penceresini kaçırma."]
+        [
+          "Cüzdanını bağla",
+          "MetaMask, Rabby, Phantom veya herhangi bir EVM ya da Solana cüzdanıyla giriş yap. Tek ücretsiz imza, işlem yok."
+        ],
+        [
+          "Projelerini ekle",
+          "Farmladığın her airdrop için bir kart oluştur: açıklama, görevler, linkler ve kullandığın cüzdanlar."
+        ],
+        [
+          "Her gün farmla",
+          "Günlük ve haftalık görevlerini işaretle, serini koru ve hiçbir snapshot ya da claim penceresini kaçırma."
+        ]
       ],
       "featuresTitle": "Airdrop farmlamak için ihtiyacın olan her şey",
       "features": [
-        ["Günlük ve haftalık görevler", "Her gün veya her hafta sıfırlanan kontrol listeleri, düzenli kalman için seriler."],
-        ["Tüm tarihler tek bakışta", "Önümüzdeki 30 günün snapshot, TGE ve claim pencereleri, tarihe göre sıralı."],
-        ["EVM ve Solana cüzdanları", "Tüm adreslerini ekle. Giriş cüzdanın doğrulanmıştır, diğerleri salt okunurdur."],
-        ["Gerçek sonuçlar", "Gas ve ücretleri ödüllerle karşılaştır, her airdropun gerçekte ne kazandırdığını gör."],
-        ["Her projenin durumu", "Araştırma, farming, TGE bekleniyor, claim edilebilir, claim edildi: nerede olduğunu her zaman bil."],
-        ["Verilerin dışa aktarılabilir", "Projelerini istediğin zaman CSV veya tam JSON yedeği olarak indir."]
+        [
+          "Günlük ve haftalık görevler",
+          "Her gün veya her hafta sıfırlanan kontrol listeleri, düzenli kalman için seriler."
+        ],
+        [
+          "Tüm tarihler tek bakışta",
+          "Önümüzdeki 30 günün snapshot, TGE ve claim pencereleri, tarihe göre sıralı."
+        ],
+        [
+          "EVM ve Solana cüzdanları",
+          "Tüm adreslerini ekle. Giriş cüzdanın doğrulanmıştır, diğerleri salt okunurdur."
+        ],
+        [
+          "Gerçek sonuçlar",
+          "Gas ve ücretleri ödüllerle karşılaştır, her airdropun gerçekte ne kazandırdığını gör."
+        ],
+        [
+          "Her projenin durumu",
+          "Araştırma, farming, TGE bekleniyor, claim edilebilir, claim edildi: nerede olduğunu her zaman bil."
+        ],
+        [
+          "Verilerin dışa aktarılabilir",
+          "Projelerini istediğin zaman CSV veya tam JSON yedeği olarak indir."
+        ]
       ],
       "faqTitle": "Sık sorulan sorular",
       "faq": [
-        ["EasyDropZone nedir?", "EasyDropZone, kripto airdroplarını ve puan programlarını takip etmek için ücretsiz bir paneldir. Tüm projeler, görevler, tarihler ve cüzdanlar EVM ağlarında ve Solana'da tek yerde."],
-        ["Ücretsiz mi?", "Evet. EasyDropZone ücretsizdir ve kayıt gerekmez: cüzdanın senin hesabındır."],
-        ["Cüzdanımı bağlamak güvenli mi?", "Giriş sadece bir metin mesajını imzalamanı ister. İşlem göndermez, gas ücreti yoktur ve fonlarına erişim vermez. Asla seed phrase istemeyiz."],
-        ["Hangi cüzdanlar ve blokzincirler destekleniyor?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack ve diğer tarayıcı cüzdanları; Ethereum, Base, Arbitrum, BNB Chain ve diğer EVM ağlarında ve Solana'da."],
-        ["EasyDropZone airdrop garanti eder mi?", "Hayır. Aktiviteni düzenlemene yardımcı olur, ama kimse bir airdropu garanti edemez. Yatırım tavsiyesi değildir: claim öncesi her zaman resmi kanalları kontrol et."],
-        ["Verilerimi dışa aktarabilir miyim?", "Evet. Projelerini istediğin zaman CSV dosyası veya tam JSON yedeği olarak indirebilirsin."]
+        [
+          "EasyDropZone nedir?",
+          "EasyDropZone, kripto airdroplarını ve puan programlarını takip etmek için ücretsiz bir paneldir. Tüm projeler, görevler, tarihler ve cüzdanlar EVM ağlarında ve Solana'da tek yerde."
+        ],
+        [
+          "$EDZ puanları nedir?",
+          "$EDZ, EasyDropZone'u kullanarak kazandığın puanlardır: proje kartlarını tamamlamak, görevleri işaretlemek, cüzdan bağlamak ve paneli her gün açmak. Parasal değeri yoktur ve gelecekte bir token ya da airdrop garanti etmez."
+        ],
+        [
+          "Ücretsiz mi?",
+          "Evet. EasyDropZone ücretsizdir ve kayıt gerekmez: cüzdanın senin hesabındır."
+        ],
+        [
+          "Cüzdanımı bağlamak güvenli mi?",
+          "Giriş sadece bir metin mesajını imzalamanı ister. İşlem göndermez, gas ücreti yoktur ve fonlarına erişim vermez. Asla seed phrase istemeyiz."
+        ],
+        [
+          "Hangi cüzdanlar ve blokzincirler destekleniyor?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack ve diğer tarayıcı cüzdanları; Ethereum, Base, Arbitrum, BNB Chain ve diğer EVM ağlarında ve Solana'da."
+        ],
+        [
+          "EasyDropZone airdrop garanti eder mi?",
+          "Hayır. Aktiviteni düzenlemene yardımcı olur, ama kimse bir airdropu garanti edemez. Yatırım tavsiyesi değildir: claim öncesi her zaman resmi kanalları kontrol et."
+        ],
+        [
+          "Verilerimi dışa aktarabilir miyim?",
+          "Evet. Projelerini istediğin zaman CSV dosyası veya tam JSON yedeği olarak indirebilirsin."
+        ]
       ],
       "ctaTitle": "Sıradaki drop için hazır mısın?",
       "ctaText": "Cüzdanını bağla ve airdrop listeni bir dakikada oluştur.",
@@ -257,35 +647,90 @@
       "langLabel": "Dil"
     },
     "ru": {
-      "name": "Русский", "hreflang": "ru", "locale": "ru_RU", "path": "/ru",
+      "name": "Русский",
+      "hreflang": "ru",
+      "locale": "ru_RU",
+      "path": "/ru",
       "title": "EasyDropZone · Бесплатный трекер аирдропов для EVM и Solana",
       "description": "Отслеживайте криптовалютные аирдропы, программы поинтов, ежедневные задания, снапшоты и клеймы в одной бесплатной панели. Вход через MetaMask или Phantom без регистрации.",
-      "h1a": "Не пропустите", "h1b": "ни один аирдроп.",
+      "h1a": "Не пропустите",
+      "h1b": "ни один аирдроп.",
       "lead": "Поинты, задания, снапшоты и клеймы всех ваших проектов в EVM и Solana в одной панели.",
-      "cta": "Подключить кошелёк", "chipFree": "Бесплатно", "chipNoReg": "Без регистрации",
+      "cta": "Подключить кошелёк",
+      "chipFree": "Бесплатно",
+      "chipNoReg": "Без регистрации",
       "howTitle": "Как это работает",
       "steps": [
-        ["Подключите кошелёк", "Войдите через MetaMask, Rabby, Phantom или любой кошелёк EVM или Solana. Одна бесплатная подпись, никаких транзакций."],
-        ["Добавьте проекты", "Создайте карточку для каждого аирдропа, который вы фармите: описание, задания, ссылки и кошельки."],
-        ["Фармите каждый день", "Отмечайте ежедневные и еженедельные задания, держите серию и не пропускайте снапшоты и окна клейма."]
+        [
+          "Подключите кошелёк",
+          "Войдите через MetaMask, Rabby, Phantom или любой кошелёк EVM или Solana. Одна бесплатная подпись, никаких транзакций."
+        ],
+        [
+          "Добавьте проекты",
+          "Создайте карточку для каждого аирдропа, который вы фармите: описание, задания, ссылки и кошельки."
+        ],
+        [
+          "Фармите каждый день",
+          "Отмечайте ежедневные и еженедельные задания, держите серию и не пропускайте снапшоты и окна клейма."
+        ]
       ],
       "featuresTitle": "Всё для фарма аирдропов",
       "features": [
-        ["Ежедневные и еженедельные задания", "Чек-листы, которые обновляются каждый день или неделю, и серии для регулярности."],
-        ["Все сроки на одном экране", "Снапшоты, TGE и окна клейма на ближайшие 30 дней, по датам."],
-        ["Кошельки EVM и Solana", "Добавьте все адреса. Кошелёк для входа подтверждён, остальные только для просмотра."],
-        ["Реальный результат", "Сравнивайте газ и комиссии с наградами и смотрите, сколько на самом деле принёс каждый аирдроп."],
-        ["Статус каждого проекта", "Исследование, фарм, ожидание TGE, доступен клейм, получено: вы всегда знаете, где находитесь."],
-        ["Экспорт данных", "Скачивайте проекты в CSV или полную резервную копию JSON в любой момент."]
+        [
+          "Ежедневные и еженедельные задания",
+          "Чек-листы, которые обновляются каждый день или неделю, и серии для регулярности."
+        ],
+        [
+          "Все сроки на одном экране",
+          "Снапшоты, TGE и окна клейма на ближайшие 30 дней, по датам."
+        ],
+        [
+          "Кошельки EVM и Solana",
+          "Добавьте все адреса. Кошелёк для входа подтверждён, остальные только для просмотра."
+        ],
+        [
+          "Реальный результат",
+          "Сравнивайте газ и комиссии с наградами и смотрите, сколько на самом деле принёс каждый аирдроп."
+        ],
+        [
+          "Статус каждого проекта",
+          "Исследование, фарм, ожидание TGE, доступен клейм, получено: вы всегда знаете, где находитесь."
+        ],
+        [
+          "Экспорт данных",
+          "Скачивайте проекты в CSV или полную резервную копию JSON в любой момент."
+        ]
       ],
       "faqTitle": "Частые вопросы",
       "faq": [
-        ["Что такое EasyDropZone?", "EasyDropZone это бесплатная панель для отслеживания криптовалютных аирдропов и программ поинтов. Все проекты, задания, сроки и кошельки в одном месте, в сетях EVM и Solana."],
-        ["Это бесплатно?", "Да. EasyDropZone бесплатен, регистрация не нужна: ваш кошелёк и есть ваш аккаунт."],
-        ["Безопасно ли подключать кошелёк?", "Для входа нужно только подписать текстовое сообщение. Транзакции не отправляются, газ не списывается, доступа к средствам нет. Мы никогда не просим сид-фразу."],
-        ["Какие кошельки и блокчейны поддерживаются?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack и другие браузерные кошельки в Ethereum, Base, Arbitrum, BNB Chain, других сетях EVM и в Solana."],
-        ["Гарантирует ли EasyDropZone аирдропы?", "Нет. Сервис помогает организовать активность, но никто не может гарантировать аирдроп. Это не финансовый совет: перед клеймом всегда проверяйте официальные каналы."],
-        ["Можно ли экспортировать данные?", "Да. Проекты можно в любой момент скачать в файле CSV или как полную резервную копию JSON."]
+        [
+          "Что такое EasyDropZone?",
+          "EasyDropZone это бесплатная панель для отслеживания криптовалютных аирдропов и программ поинтов. Все проекты, задания, сроки и кошельки в одном месте, в сетях EVM и Solana."
+        ],
+        [
+          "Что такое баллы $EDZ?",
+          "$EDZ это баллы за использование EasyDropZone: заполненные карточки проектов, отмеченные задания, добавленные кошельки и ежедневный вход в панель. Они не имеют денежной стоимости и не гарантируют будущий токен или аирдроп."
+        ],
+        [
+          "Это бесплатно?",
+          "Да. EasyDropZone бесплатен, регистрация не нужна: ваш кошелёк и есть ваш аккаунт."
+        ],
+        [
+          "Безопасно ли подключать кошелёк?",
+          "Для входа нужно только подписать текстовое сообщение. Транзакции не отправляются, газ не списывается, доступа к средствам нет. Мы никогда не просим сид-фразу."
+        ],
+        [
+          "Какие кошельки и блокчейны поддерживаются?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack и другие браузерные кошельки в Ethereum, Base, Arbitrum, BNB Chain, других сетях EVM и в Solana."
+        ],
+        [
+          "Гарантирует ли EasyDropZone аирдропы?",
+          "Нет. Сервис помогает организовать активность, но никто не может гарантировать аирдроп. Это не финансовый совет: перед клеймом всегда проверяйте официальные каналы."
+        ],
+        [
+          "Можно ли экспортировать данные?",
+          "Да. Проекты можно в любой момент скачать в файле CSV или как полную резервную копию JSON."
+        ]
       ],
       "ctaTitle": "Готовы к следующему дропу?",
       "ctaText": "Подключите кошелёк и соберите список аирдропов за минуту.",
@@ -293,35 +738,90 @@
       "langLabel": "Язык"
     },
     "zh": {
-      "name": "中文", "hreflang": "zh-Hans", "locale": "zh_CN", "path": "/zh",
+      "name": "中文",
+      "hreflang": "zh-Hans",
+      "locale": "zh_CN",
+      "path": "/zh",
       "title": "EasyDropZone · 免费空投追踪工具，支持 EVM 和 Solana",
       "description": "在一个免费面板中追踪加密货币空投、积分活动、每日任务、快照和领取。使用 MetaMask 或 Phantom 登录，无需注册。",
-      "h1a": "不错过", "h1b": "任何空投。",
+      "h1a": "不错过",
+      "h1b": "任何空投。",
       "lead": "EVM 和 Solana 上所有项目的积分、任务、快照和领取，集中在一个面板。",
-      "cta": "连接钱包", "chipFree": "免费", "chipNoReg": "无需注册",
+      "cta": "连接钱包",
+      "chipFree": "免费",
+      "chipNoReg": "无需注册",
       "howTitle": "使用方法",
       "steps": [
-        ["连接钱包", "使用 MetaMask、Rabby、Phantom 或任何 EVM 或 Solana 钱包登录。一次免费签名，不发送交易。"],
-        ["添加项目", "为你参与的每个空投创建卡片：简介、任务、链接和使用的钱包。"],
-        ["每天交互", "勾选每日和每周任务，保持连续记录，不错过任何快照或领取窗口。"]
+        [
+          "连接钱包",
+          "使用 MetaMask、Rabby、Phantom 或任何 EVM 或 Solana 钱包登录。一次免费签名，不发送交易。"
+        ],
+        [
+          "添加项目",
+          "为你参与的每个空投创建卡片：简介、任务、链接和使用的钱包。"
+        ],
+        [
+          "每天交互",
+          "勾选每日和每周任务，保持连续记录，不错过任何快照或领取窗口。"
+        ]
       ],
       "featuresTitle": "撸空投所需的一切",
       "features": [
-        ["每日和每周任务", "每天或每周自动重置的清单，用连续记录帮你坚持。"],
-        ["时间节点一目了然", "未来 30 天的快照、TGE 和领取窗口，按日期排列。"],
-        ["EVM 和 Solana 钱包", "添加你所有的地址。登录钱包经过验证，其他地址为只读。"],
-        ["真实收益", "将 Gas 和手续费与奖励对比，看清每个空投的真实回报。"],
-        ["每个项目的状态", "研究中、交互中、等待 TGE、可领取、已领取：随时掌握进度。"],
-        ["数据可导出", "随时将项目导出为 CSV 或完整的 JSON 备份。"]
+        [
+          "每日和每周任务",
+          "每天或每周自动重置的清单，用连续记录帮你坚持。"
+        ],
+        [
+          "时间节点一目了然",
+          "未来 30 天的快照、TGE 和领取窗口，按日期排列。"
+        ],
+        [
+          "EVM 和 Solana 钱包",
+          "添加你所有的地址。登录钱包经过验证，其他地址为只读。"
+        ],
+        [
+          "真实收益",
+          "将 Gas 和手续费与奖励对比，看清每个空投的真实回报。"
+        ],
+        [
+          "每个项目的状态",
+          "研究中、交互中、等待 TGE、可领取、已领取：随时掌握进度。"
+        ],
+        [
+          "数据可导出",
+          "随时将项目导出为 CSV 或完整的 JSON 备份。"
+        ]
       ],
       "faqTitle": "常见问题",
       "faq": [
-        ["EasyDropZone 是什么？", "EasyDropZone 是一个免费面板，用于追踪加密货币空投和积分活动。你可以在一个地方管理 EVM 链和 Solana 上的所有项目、任务、时间节点和钱包。"],
-        ["免费吗？", "是的。EasyDropZone 免费使用，无需注册：你的钱包就是你的账户。"],
-        ["连接钱包安全吗？", "登录只需签署一条文本消息。不会发送交易，不消耗 Gas，也无法动用你的资金。我们绝不会索要你的助记词。"],
-        ["支持哪些钱包和区块链？", "支持 MetaMask、Rabby、Phantom、Coinbase Wallet、OKX Wallet、Solflare、Backpack 等浏览器钱包，覆盖 Ethereum、Base、Arbitrum、BNB Chain 等 EVM 网络以及 Solana。"],
-        ["EasyDropZone 能保证获得空投吗？", "不能。它帮助你整理交互记录，但没有人能保证空投。本站不构成投资建议：领取前请务必核实官方渠道。"],
-        ["可以导出我的数据吗？", "可以。你可以随时将项目下载为 CSV 文件或完整的 JSON 备份。"]
+        [
+          "EasyDropZone 是什么？",
+          "EasyDropZone 是一个免费面板，用于追踪加密货币空投和积分活动。你可以在一个地方管理 EVM 链和 Solana 上的所有项目、任务、时间节点和钱包。"
+        ],
+        [
+          "什么是 $EDZ 积分？",
+          "$EDZ 是你使用 EasyDropZone 获得的积分：完善项目卡片、勾选任务、添加钱包以及每天打开面板。积分没有任何货币价值，也不保证未来会有代币或空投。"
+        ],
+        [
+          "免费吗？",
+          "是的。EasyDropZone 免费使用，无需注册：你的钱包就是你的账户。"
+        ],
+        [
+          "连接钱包安全吗？",
+          "登录只需签署一条文本消息。不会发送交易，不消耗 Gas，也无法动用你的资金。我们绝不会索要你的助记词。"
+        ],
+        [
+          "支持哪些钱包和区块链？",
+          "支持 MetaMask、Rabby、Phantom、Coinbase Wallet、OKX Wallet、Solflare、Backpack 等浏览器钱包，覆盖 Ethereum、Base、Arbitrum、BNB Chain 等 EVM 网络以及 Solana。"
+        ],
+        [
+          "EasyDropZone 能保证获得空投吗？",
+          "不能。它帮助你整理交互记录，但没有人能保证空投。本站不构成投资建议：领取前请务必核实官方渠道。"
+        ],
+        [
+          "可以导出我的数据吗？",
+          "可以。你可以随时将项目下载为 CSV 文件或完整的 JSON 备份。"
+        ]
       ],
       "ctaTitle": "准备好迎接下一个空投了吗？",
       "ctaText": "连接钱包，一分钟建好你的空投清单。",
@@ -329,35 +829,90 @@
       "langLabel": "语言"
     },
     "ko": {
-      "name": "한국어", "hreflang": "ko", "locale": "ko_KR", "path": "/ko",
+      "name": "한국어",
+      "hreflang": "ko",
+      "locale": "ko_KR",
+      "path": "/ko",
       "title": "EasyDropZone · EVM과 솔라나를 위한 무료 에어드랍 트래커",
       "description": "크립토 에어드랍, 포인트 프로그램, 일일 퀘스트, 스냅샷과 클레임을 하나의 무료 대시보드에서 관리하세요. MetaMask 또는 Phantom으로 로그인, 회원가입 없음.",
-      "h1a": "모든 에어드랍을", "h1b": "놓치지 마세요.",
+      "h1a": "모든 에어드랍을",
+      "h1b": "놓치지 마세요.",
       "lead": "EVM과 솔라나의 모든 프로젝트 포인트, 퀘스트, 스냅샷, 클레임을 하나의 대시보드에서.",
-      "cta": "지갑 연결", "chipFree": "무료", "chipNoReg": "회원가입 없음",
+      "cta": "지갑 연결",
+      "chipFree": "무료",
+      "chipNoReg": "회원가입 없음",
       "howTitle": "이용 방법",
       "steps": [
-        ["지갑 연결", "MetaMask, Rabby, Phantom 등 EVM 또는 솔라나 지갑으로 로그인하세요. 무료 서명 한 번, 트랜잭션 없음."],
-        ["프로젝트 추가", "파밍 중인 에어드랍마다 카드를 만드세요: 설명, 퀘스트, 링크, 사용하는 지갑."],
-        ["매일 파밍", "일일 및 주간 퀘스트를 체크하고 연속 기록을 유지하며 스냅샷과 클레임 기간을 놓치지 마세요."]
+        [
+          "지갑 연결",
+          "MetaMask, Rabby, Phantom 등 EVM 또는 솔라나 지갑으로 로그인하세요. 무료 서명 한 번, 트랜잭션 없음."
+        ],
+        [
+          "프로젝트 추가",
+          "파밍 중인 에어드랍마다 카드를 만드세요: 설명, 퀘스트, 링크, 사용하는 지갑."
+        ],
+        [
+          "매일 파밍",
+          "일일 및 주간 퀘스트를 체크하고 연속 기록을 유지하며 스냅샷과 클레임 기간을 놓치지 마세요."
+        ]
       ],
       "featuresTitle": "에어드랍 파밍에 필요한 모든 것",
       "features": [
-        ["일일 및 주간 퀘스트", "매일 또는 매주 초기화되는 체크리스트와 꾸준함을 위한 연속 기록."],
-        ["일정을 한눈에", "앞으로 30일간의 스냅샷, TGE, 클레임 기간을 날짜순으로."],
-        ["EVM 및 솔라나 지갑", "모든 주소를 연결하세요. 로그인 지갑은 인증되며 나머지는 읽기 전용입니다."],
-        ["실제 수익", "가스비와 수수료를 보상과 비교해 각 에어드랍의 실제 수익을 확인하세요."],
-        ["프로젝트별 상태", "리서치, 파밍, TGE 대기, 클레임 가능, 클레임 완료: 진행 상황을 항상 파악하세요."],
-        ["데이터 내보내기", "언제든지 프로젝트를 CSV 또는 전체 JSON 백업으로 다운로드하세요."]
+        [
+          "일일 및 주간 퀘스트",
+          "매일 또는 매주 초기화되는 체크리스트와 꾸준함을 위한 연속 기록."
+        ],
+        [
+          "일정을 한눈에",
+          "앞으로 30일간의 스냅샷, TGE, 클레임 기간을 날짜순으로."
+        ],
+        [
+          "EVM 및 솔라나 지갑",
+          "모든 주소를 연결하세요. 로그인 지갑은 인증되며 나머지는 읽기 전용입니다."
+        ],
+        [
+          "실제 수익",
+          "가스비와 수수료를 보상과 비교해 각 에어드랍의 실제 수익을 확인하세요."
+        ],
+        [
+          "프로젝트별 상태",
+          "리서치, 파밍, TGE 대기, 클레임 가능, 클레임 완료: 진행 상황을 항상 파악하세요."
+        ],
+        [
+          "데이터 내보내기",
+          "언제든지 프로젝트를 CSV 또는 전체 JSON 백업으로 다운로드하세요."
+        ]
       ],
       "faqTitle": "자주 묻는 질문",
       "faq": [
-        ["EasyDropZone은 무엇인가요?", "EasyDropZone은 크립토 에어드랍과 포인트 프로그램을 관리하는 무료 대시보드입니다. EVM 체인과 솔라나의 모든 프로젝트, 퀘스트, 일정, 지갑을 한 곳에서 관리합니다."],
-        ["무료인가요?", "네. EasyDropZone은 무료이며 회원가입이 필요 없습니다: 지갑이 곧 계정입니다."],
-        ["지갑을 연결해도 안전한가요?", "로그인은 텍스트 메시지에 서명만 요청합니다. 트랜잭션을 보내지 않고 가스비도 들지 않으며 자금에 접근하지 않습니다. 시드 문구는 절대 요구하지 않습니다."],
-        ["어떤 지갑과 블록체인을 지원하나요?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack 등 브라우저 지갑을 Ethereum, Base, Arbitrum, BNB Chain 등 EVM 네트워크와 솔라나에서 지원합니다."],
-        ["EasyDropZone이 에어드랍을 보장하나요?", "아니요. 활동 정리를 도와줄 뿐, 누구도 에어드랍을 보장할 수 없습니다. 투자 조언이 아닙니다: 클레임 전에 항상 공식 채널을 확인하세요."],
-        ["데이터를 내보낼 수 있나요?", "네. 언제든지 프로젝트를 CSV 파일이나 전체 JSON 백업으로 다운로드할 수 있습니다."]
+        [
+          "EasyDropZone은 무엇인가요?",
+          "EasyDropZone은 크립토 에어드랍과 포인트 프로그램을 관리하는 무료 대시보드입니다. EVM 체인과 솔라나의 모든 프로젝트, 퀘스트, 일정, 지갑을 한 곳에서 관리합니다."
+        ],
+        [
+          "$EDZ 포인트란 무엇인가요?",
+          "$EDZ는 EasyDropZone을 사용하며 얻는 포인트입니다: 프로젝트 카드 완성, 퀘스트 체크, 지갑 연결, 매일 대시보드 방문. 금전적 가치가 없으며 향후 토큰이나 에어드랍을 보장하지 않습니다."
+        ],
+        [
+          "무료인가요?",
+          "네. EasyDropZone은 무료이며 회원가입이 필요 없습니다: 지갑이 곧 계정입니다."
+        ],
+        [
+          "지갑을 연결해도 안전한가요?",
+          "로그인은 텍스트 메시지에 서명만 요청합니다. 트랜잭션을 보내지 않고 가스비도 들지 않으며 자금에 접근하지 않습니다. 시드 문구는 절대 요구하지 않습니다."
+        ],
+        [
+          "어떤 지갑과 블록체인을 지원하나요?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack 등 브라우저 지갑을 Ethereum, Base, Arbitrum, BNB Chain 등 EVM 네트워크와 솔라나에서 지원합니다."
+        ],
+        [
+          "EasyDropZone이 에어드랍을 보장하나요?",
+          "아니요. 활동 정리를 도와줄 뿐, 누구도 에어드랍을 보장할 수 없습니다. 투자 조언이 아닙니다: 클레임 전에 항상 공식 채널을 확인하세요."
+        ],
+        [
+          "데이터를 내보낼 수 있나요?",
+          "네. 언제든지 프로젝트를 CSV 파일이나 전체 JSON 백업으로 다운로드할 수 있습니다."
+        ]
       ],
       "ctaTitle": "다음 에어드랍을 맞을 준비가 되셨나요?",
       "ctaText": "지갑을 연결하고 1분 만에 에어드랍 리스트를 만드세요.",
@@ -365,35 +920,90 @@
       "langLabel": "언어"
     },
     "ja": {
-      "name": "日本語", "hreflang": "ja", "locale": "ja_JP", "path": "/ja",
+      "name": "日本語",
+      "hreflang": "ja",
+      "locale": "ja_JP",
+      "path": "/ja",
       "title": "EasyDropZone · EVMとSolana対応の無料エアドロップ管理ツール",
       "description": "暗号資産のエアドロップ、ポイントプログラム、デイリータスク、スナップショット、クレームを無料ダッシュボードでまとめて管理。MetaMaskやPhantomでログイン、登録不要。",
-      "h1a": "すべてのエアドロップを", "h1b": "逃さない。",
+      "h1a": "すべてのエアドロップを",
+      "h1b": "逃さない。",
       "lead": "EVMとSolanaの全プロジェクトのポイント、タスク、スナップショット、クレームをひとつのダッシュボードに。",
-      "cta": "ウォレットを接続", "chipFree": "無料", "chipNoReg": "登録不要",
+      "cta": "ウォレットを接続",
+      "chipFree": "無料",
+      "chipNoReg": "登録不要",
       "howTitle": "使い方",
       "steps": [
-        ["ウォレットを接続", "MetaMask、Rabby、Phantomなど、EVMまたはSolanaのウォレットでログイン。無料の署名1回だけで、トランザクションは発生しません。"],
-        ["プロジェクトを追加", "取り組んでいるエアドロップごとにカードを作成：説明、タスク、リンク、使用ウォレット。"],
-        ["毎日コツコツ", "デイリー・ウィークリータスクにチェックを入れ、連続記録を伸ばし、スナップショットやクレーム期間を逃しません。"]
+        [
+          "ウォレットを接続",
+          "MetaMask、Rabby、Phantomなど、EVMまたはSolanaのウォレットでログイン。無料の署名1回だけで、トランザクションは発生しません。"
+        ],
+        [
+          "プロジェクトを追加",
+          "取り組んでいるエアドロップごとにカードを作成：説明、タスク、リンク、使用ウォレット。"
+        ],
+        [
+          "毎日コツコツ",
+          "デイリー・ウィークリータスクにチェックを入れ、連続記録を伸ばし、スナップショットやクレーム期間を逃しません。"
+        ]
       ],
       "featuresTitle": "エアドロップ活動に必要なすべて",
       "features": [
-        ["デイリー・ウィークリータスク", "毎日または毎週リセットされるチェックリストと、継続を後押しする連続記録。"],
-        ["期限をひと目で", "今後30日間のスナップショット、TGE、クレーム期間を日付順に表示。"],
-        ["EVMとSolanaのウォレット", "すべてのアドレスを登録。ログインウォレットは認証済み、その他は閲覧専用です。"],
-        ["本当の収支", "ガス代や手数料と報酬を比較して、各エアドロップの実際の成果を確認。"],
-        ["プロジェクトごとのステータス", "調査中、活動中、TGE待ち、クレーム可能、受取済み：今どこにいるかが常にわかります。"],
-        ["データをエクスポート", "プロジェクトをいつでもCSVまたは完全なJSONバックアップでダウンロード。"]
+        [
+          "デイリー・ウィークリータスク",
+          "毎日または毎週リセットされるチェックリストと、継続を後押しする連続記録。"
+        ],
+        [
+          "期限をひと目で",
+          "今後30日間のスナップショット、TGE、クレーム期間を日付順に表示。"
+        ],
+        [
+          "EVMとSolanaのウォレット",
+          "すべてのアドレスを登録。ログインウォレットは認証済み、その他は閲覧専用です。"
+        ],
+        [
+          "本当の収支",
+          "ガス代や手数料と報酬を比較して、各エアドロップの実際の成果を確認。"
+        ],
+        [
+          "プロジェクトごとのステータス",
+          "調査中、活動中、TGE待ち、クレーム可能、受取済み：今どこにいるかが常にわかります。"
+        ],
+        [
+          "データをエクスポート",
+          "プロジェクトをいつでもCSVまたは完全なJSONバックアップでダウンロード。"
+        ]
       ],
       "faqTitle": "よくある質問",
       "faq": [
-        ["EasyDropZoneとは？", "EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、期限、ウォレットを一か所で管理できます。"],
-        ["無料ですか？", "はい。EasyDropZoneは無料で、登録も不要です。ウォレットがそのままアカウントになります。"],
-        ["ウォレットを接続しても安全ですか？", "ログイン時はテキストメッセージへの署名だけを求めます。トランザクションは送信されず、ガス代もかからず、資金にアクセスすることもありません。シードフレーズを求めることは決してありません。"],
-        ["対応しているウォレットとブロックチェーンは？", "MetaMask、Rabby、Phantom、Coinbase Wallet、OKX Wallet、Solflare、Backpackなどのブラウザウォレットに対応し、Ethereum、Base、Arbitrum、BNB ChainなどのEVMネットワークとSolanaで使えます。"],
-        ["EasyDropZoneはエアドロップを保証しますか？", "いいえ。活動の整理をお手伝いしますが、エアドロップを保証できる人はいません。投資助言ではありません。クレーム前に必ず公式チャンネルを確認してください。"],
-        ["データをエクスポートできますか？", "はい。プロジェクトはいつでもCSVファイルまたは完全なJSONバックアップとしてダウンロードできます。"]
+        [
+          "EasyDropZoneとは？",
+          "EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、期限、ウォレットを一か所で管理できます。"
+        ],
+        [
+          "$EDZポイントとは？",
+          "$EDZはEasyDropZoneを使うことで貯まるポイントです。プロジェクトカードの完成、タスクのチェック、ウォレットの登録、毎日のダッシュボード訪問で獲得できます。金銭的価値はなく、将来のトークンやエアドロップを保証するものではありません。"
+        ],
+        [
+          "無料ですか？",
+          "はい。EasyDropZoneは無料で、登録も不要です。ウォレットがそのままアカウントになります。"
+        ],
+        [
+          "ウォレットを接続しても安全ですか？",
+          "ログイン時はテキストメッセージへの署名だけを求めます。トランザクションは送信されず、ガス代もかからず、資金にアクセスすることもありません。シードフレーズを求めることは決してありません。"
+        ],
+        [
+          "対応しているウォレットとブロックチェーンは？",
+          "MetaMask、Rabby、Phantom、Coinbase Wallet、OKX Wallet、Solflare、Backpackなどのブラウザウォレットに対応し、Ethereum、Base、Arbitrum、BNB ChainなどのEVMネットワークとSolanaで使えます。"
+        ],
+        [
+          "EasyDropZoneはエアドロップを保証しますか？",
+          "いいえ。活動の整理をお手伝いしますが、エアドロップを保証できる人はいません。投資助言ではありません。クレーム前に必ず公式チャンネルを確認してください。"
+        ],
+        [
+          "データをエクスポートできますか？",
+          "はい。プロジェクトはいつでもCSVファイルまたは完全なJSONバックアップとしてダウンロードできます。"
+        ]
       ],
       "ctaTitle": "次のドロップの準備はできましたか？",
       "ctaText": "ウォレットを接続して、1分でエアドロップリストを作りましょう。",
@@ -401,35 +1011,90 @@
       "langLabel": "言語"
     },
     "vi": {
-      "name": "Tiếng Việt", "hreflang": "vi", "locale": "vi_VN", "path": "/vi",
+      "name": "Tiếng Việt",
+      "hreflang": "vi",
+      "locale": "vi_VN",
+      "path": "/vi",
       "title": "EasyDropZone · Công cụ theo dõi airdrop miễn phí cho EVM và Solana",
       "description": "Theo dõi airdrop crypto, chương trình điểm, nhiệm vụ hằng ngày, snapshot và claim trong một bảng điều khiển miễn phí. Đăng nhập bằng MetaMask hoặc Phantom, không cần đăng ký.",
-      "h1a": "Không bỏ lỡ", "h1b": "airdrop nào.",
+      "h1a": "Không bỏ lỡ",
+      "h1b": "airdrop nào.",
       "lead": "Điểm, nhiệm vụ, snapshot và claim của mọi dự án trên EVM và Solana, trong một bảng điều khiển.",
-      "cta": "Kết nối ví", "chipFree": "Miễn phí", "chipNoReg": "Không cần đăng ký",
+      "cta": "Kết nối ví",
+      "chipFree": "Miễn phí",
+      "chipNoReg": "Không cần đăng ký",
       "howTitle": "Cách hoạt động",
       "steps": [
-        ["Kết nối ví", "Đăng nhập bằng MetaMask, Rabby, Phantom hoặc bất kỳ ví EVM hay Solana nào. Một chữ ký miễn phí, không có giao dịch."],
-        ["Thêm dự án", "Tạo một thẻ cho mỗi airdrop bạn đang farm: mô tả, nhiệm vụ, liên kết và các ví bạn dùng."],
-        ["Farm mỗi ngày", "Đánh dấu nhiệm vụ hằng ngày và hằng tuần, giữ chuỗi ngày và không bao giờ lỡ snapshot hay thời gian claim."]
+        [
+          "Kết nối ví",
+          "Đăng nhập bằng MetaMask, Rabby, Phantom hoặc bất kỳ ví EVM hay Solana nào. Một chữ ký miễn phí, không có giao dịch."
+        ],
+        [
+          "Thêm dự án",
+          "Tạo một thẻ cho mỗi airdrop bạn đang farm: mô tả, nhiệm vụ, liên kết và các ví bạn dùng."
+        ],
+        [
+          "Farm mỗi ngày",
+          "Đánh dấu nhiệm vụ hằng ngày và hằng tuần, giữ chuỗi ngày và không bao giờ lỡ snapshot hay thời gian claim."
+        ]
       ],
       "featuresTitle": "Mọi thứ bạn cần để farm airdrop",
       "features": [
-        ["Nhiệm vụ hằng ngày và hằng tuần", "Danh sách tự làm mới mỗi ngày hoặc mỗi tuần, kèm chuỗi ngày để bạn đều đặn."],
-        ["Mọi mốc thời gian trong một màn hình", "Snapshot, TGE và thời gian claim trong 30 ngày tới, sắp xếp theo ngày."],
-        ["Ví EVM và Solana", "Thêm tất cả địa chỉ của bạn. Ví đăng nhập được xác minh, các ví khác chỉ để xem."],
-        ["Kết quả thực", "So sánh phí gas và phí giao dịch với phần thưởng để biết mỗi airdrop thực sự mang lại bao nhiêu."],
-        ["Trạng thái từng dự án", "Nghiên cứu, đang farm, chờ TGE, có thể claim, đã claim: luôn biết mình đang ở đâu."],
-        ["Xuất dữ liệu", "Tải dự án dưới dạng CSV hoặc bản sao lưu JSON đầy đủ bất cứ lúc nào."]
+        [
+          "Nhiệm vụ hằng ngày và hằng tuần",
+          "Danh sách tự làm mới mỗi ngày hoặc mỗi tuần, kèm chuỗi ngày để bạn đều đặn."
+        ],
+        [
+          "Mọi mốc thời gian trong một màn hình",
+          "Snapshot, TGE và thời gian claim trong 30 ngày tới, sắp xếp theo ngày."
+        ],
+        [
+          "Ví EVM và Solana",
+          "Thêm tất cả địa chỉ của bạn. Ví đăng nhập được xác minh, các ví khác chỉ để xem."
+        ],
+        [
+          "Kết quả thực",
+          "So sánh phí gas và phí giao dịch với phần thưởng để biết mỗi airdrop thực sự mang lại bao nhiêu."
+        ],
+        [
+          "Trạng thái từng dự án",
+          "Nghiên cứu, đang farm, chờ TGE, có thể claim, đã claim: luôn biết mình đang ở đâu."
+        ],
+        [
+          "Xuất dữ liệu",
+          "Tải dự án dưới dạng CSV hoặc bản sao lưu JSON đầy đủ bất cứ lúc nào."
+        ]
       ],
       "faqTitle": "Câu hỏi thường gặp",
       "faq": [
-        ["EasyDropZone là gì?", "EasyDropZone là bảng điều khiển miễn phí để theo dõi airdrop crypto và chương trình điểm. Mọi dự án, nhiệm vụ, mốc thời gian và ví ở cùng một nơi, trên các mạng EVM và Solana."],
-        ["Có miễn phí không?", "Có. EasyDropZone miễn phí và không cần đăng ký: ví của bạn chính là tài khoản."],
-        ["Kết nối ví có an toàn không?", "Đăng nhập chỉ yêu cầu ký một tin nhắn văn bản. Không gửi giao dịch, không tốn gas và không có quyền truy cập tiền của bạn. Chúng tôi không bao giờ hỏi cụm từ khôi phục."],
-        ["Hỗ trợ những ví và blockchain nào?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack và các ví trình duyệt khác, trên Ethereum, Base, Arbitrum, BNB Chain, các mạng EVM khác và Solana."],
-        ["EasyDropZone có đảm bảo airdrop không?", "Không. Công cụ giúp bạn sắp xếp hoạt động, nhưng không ai có thể đảm bảo một airdrop. Đây không phải lời khuyên tài chính: luôn kiểm tra kênh chính thức trước khi claim."],
-        ["Tôi có thể xuất dữ liệu không?", "Có. Bạn có thể tải dự án dưới dạng tệp CSV hoặc bản sao lưu JSON đầy đủ bất cứ lúc nào."]
+        [
+          "EasyDropZone là gì?",
+          "EasyDropZone là bảng điều khiển miễn phí để theo dõi airdrop crypto và chương trình điểm. Mọi dự án, nhiệm vụ, mốc thời gian và ví ở cùng một nơi, trên các mạng EVM và Solana."
+        ],
+        [
+          "Điểm $EDZ là gì?",
+          "$EDZ là điểm bạn nhận được khi dùng EasyDropZone: hoàn thiện thẻ dự án, đánh dấu nhiệm vụ, liên kết ví và mở bảng điều khiển mỗi ngày. Điểm không có giá trị tiền tệ và không đảm bảo bất kỳ token hay airdrop nào trong tương lai."
+        ],
+        [
+          "Có miễn phí không?",
+          "Có. EasyDropZone miễn phí và không cần đăng ký: ví của bạn chính là tài khoản."
+        ],
+        [
+          "Kết nối ví có an toàn không?",
+          "Đăng nhập chỉ yêu cầu ký một tin nhắn văn bản. Không gửi giao dịch, không tốn gas và không có quyền truy cập tiền của bạn. Chúng tôi không bao giờ hỏi cụm từ khôi phục."
+        ],
+        [
+          "Hỗ trợ những ví và blockchain nào?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack và các ví trình duyệt khác, trên Ethereum, Base, Arbitrum, BNB Chain, các mạng EVM khác và Solana."
+        ],
+        [
+          "EasyDropZone có đảm bảo airdrop không?",
+          "Không. Công cụ giúp bạn sắp xếp hoạt động, nhưng không ai có thể đảm bảo một airdrop. Đây không phải lời khuyên tài chính: luôn kiểm tra kênh chính thức trước khi claim."
+        ],
+        [
+          "Tôi có thể xuất dữ liệu không?",
+          "Có. Bạn có thể tải dự án dưới dạng tệp CSV hoặc bản sao lưu JSON đầy đủ bất cứ lúc nào."
+        ]
       ],
       "ctaTitle": "Sẵn sàng cho đợt drop tiếp theo?",
       "ctaText": "Kết nối ví và tạo danh sách airdrop chỉ trong một phút.",
@@ -437,35 +1102,90 @@
       "langLabel": "Ngôn ngữ"
     },
     "id": {
-      "name": "Bahasa Indonesia", "hreflang": "id", "locale": "id_ID", "path": "/id",
+      "name": "Bahasa Indonesia",
+      "hreflang": "id",
+      "locale": "id_ID",
+      "path": "/id",
       "title": "EasyDropZone · Pelacak airdrop gratis untuk EVM dan Solana",
       "description": "Lacak airdrop kripto, program poin, tugas harian, snapshot, dan klaim dalam satu dasbor gratis. Masuk dengan MetaMask atau Phantom, tanpa pendaftaran.",
-      "h1a": "Jangan lewatkan", "h1b": "satu airdrop pun.",
+      "h1a": "Jangan lewatkan",
+      "h1b": "satu airdrop pun.",
       "lead": "Poin, tugas, snapshot, dan klaim semua proyekmu di EVM dan Solana, dalam satu dasbor.",
-      "cta": "Hubungkan wallet", "chipFree": "Gratis", "chipNoReg": "Tanpa daftar",
+      "cta": "Hubungkan wallet",
+      "chipFree": "Gratis",
+      "chipNoReg": "Tanpa daftar",
       "howTitle": "Cara kerjanya",
       "steps": [
-        ["Hubungkan wallet", "Masuk dengan MetaMask, Rabby, Phantom, atau wallet EVM maupun Solana apa pun. Satu tanda tangan gratis, tanpa transaksi."],
-        ["Tambahkan proyek", "Buat kartu untuk setiap airdrop yang kamu garap: deskripsi, tugas, tautan, dan wallet yang dipakai."],
-        ["Garap setiap hari", "Centang tugas harian dan mingguan, jaga streak, dan jangan pernah lewatkan snapshot atau jendela klaim."]
+        [
+          "Hubungkan wallet",
+          "Masuk dengan MetaMask, Rabby, Phantom, atau wallet EVM maupun Solana apa pun. Satu tanda tangan gratis, tanpa transaksi."
+        ],
+        [
+          "Tambahkan proyek",
+          "Buat kartu untuk setiap airdrop yang kamu garap: deskripsi, tugas, tautan, dan wallet yang dipakai."
+        ],
+        [
+          "Garap setiap hari",
+          "Centang tugas harian dan mingguan, jaga streak, dan jangan pernah lewatkan snapshot atau jendela klaim."
+        ]
       ],
       "featuresTitle": "Semua yang kamu butuhkan untuk menggarap airdrop",
       "features": [
-        ["Tugas harian dan mingguan", "Daftar periksa yang direset setiap hari atau minggu, dengan streak agar kamu konsisten."],
-        ["Semua tenggat dalam satu layar", "Snapshot, TGE, dan jendela klaim 30 hari ke depan, diurutkan berdasarkan tanggal."],
-        ["Wallet EVM dan Solana", "Tautkan semua alamatmu. Wallet login terverifikasi, yang lain hanya untuk dilihat."],
-        ["Hasil nyata", "Bandingkan gas dan biaya dengan hadiah untuk melihat hasil sebenarnya dari setiap airdrop."],
-        ["Status setiap proyek", "Riset, farming, menunggu TGE, bisa diklaim, sudah diklaim: selalu tahu posisimu."],
-        ["Data bisa diekspor", "Unduh proyekmu sebagai CSV atau cadangan JSON lengkap kapan saja."]
+        [
+          "Tugas harian dan mingguan",
+          "Daftar periksa yang direset setiap hari atau minggu, dengan streak agar kamu konsisten."
+        ],
+        [
+          "Semua tenggat dalam satu layar",
+          "Snapshot, TGE, dan jendela klaim 30 hari ke depan, diurutkan berdasarkan tanggal."
+        ],
+        [
+          "Wallet EVM dan Solana",
+          "Tautkan semua alamatmu. Wallet login terverifikasi, yang lain hanya untuk dilihat."
+        ],
+        [
+          "Hasil nyata",
+          "Bandingkan gas dan biaya dengan hadiah untuk melihat hasil sebenarnya dari setiap airdrop."
+        ],
+        [
+          "Status setiap proyek",
+          "Riset, farming, menunggu TGE, bisa diklaim, sudah diklaim: selalu tahu posisimu."
+        ],
+        [
+          "Data bisa diekspor",
+          "Unduh proyekmu sebagai CSV atau cadangan JSON lengkap kapan saja."
+        ]
       ],
       "faqTitle": "Pertanyaan umum",
       "faq": [
-        ["Apa itu EasyDropZone?", "EasyDropZone adalah dasbor gratis untuk melacak airdrop kripto dan program poin. Semua proyek, tugas, tenggat, dan wallet ada di satu tempat, di jaringan EVM dan Solana."],
-        ["Apakah gratis?", "Ya. EasyDropZone gratis dan tidak perlu mendaftar: wallet kamu adalah akunmu."],
-        ["Apakah aman menghubungkan wallet?", "Login hanya meminta kamu menandatangani pesan teks. Tidak ada transaksi, tidak ada biaya gas, dan tidak ada akses ke dana kamu. Kami tidak pernah meminta seed phrase."],
-        ["Wallet dan blockchain apa saja yang didukung?", "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack, dan wallet browser lainnya, di Ethereum, Base, Arbitrum, BNB Chain, jaringan EVM lainnya, dan Solana."],
-        ["Apakah EasyDropZone menjamin airdrop?", "Tidak. Ini membantu mengatur aktivitasmu, tetapi tidak ada yang bisa menjamin airdrop. Bukan nasihat keuangan: selalu periksa kanal resmi sebelum klaim."],
-        ["Bisakah saya mengekspor data?", "Bisa. Kamu dapat mengunduh proyek sebagai file CSV atau cadangan JSON lengkap kapan saja."]
+        [
+          "Apa itu EasyDropZone?",
+          "EasyDropZone adalah dasbor gratis untuk melacak airdrop kripto dan program poin. Semua proyek, tugas, tenggat, dan wallet ada di satu tempat, di jaringan EVM dan Solana."
+        ],
+        [
+          "Apa itu poin $EDZ?",
+          "$EDZ adalah poin yang kamu dapat dengan memakai EasyDropZone: melengkapi kartu proyek, mencentang tugas, menautkan wallet, dan membuka dasbor setiap hari. Poin ini tidak bernilai uang dan tidak menjamin token atau airdrop di masa depan."
+        ],
+        [
+          "Apakah gratis?",
+          "Ya. EasyDropZone gratis dan tidak perlu mendaftar: wallet kamu adalah akunmu."
+        ],
+        [
+          "Apakah aman menghubungkan wallet?",
+          "Login hanya meminta kamu menandatangani pesan teks. Tidak ada transaksi, tidak ada biaya gas, dan tidak ada akses ke dana kamu. Kami tidak pernah meminta seed phrase."
+        ],
+        [
+          "Wallet dan blockchain apa saja yang didukung?",
+          "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack, dan wallet browser lainnya, di Ethereum, Base, Arbitrum, BNB Chain, jaringan EVM lainnya, dan Solana."
+        ],
+        [
+          "Apakah EasyDropZone menjamin airdrop?",
+          "Tidak. Ini membantu mengatur aktivitasmu, tetapi tidak ada yang bisa menjamin airdrop. Bukan nasihat keuangan: selalu periksa kanal resmi sebelum klaim."
+        ],
+        [
+          "Bisakah saya mengekspor data?",
+          "Bisa. Kamu dapat mengunduh proyek sebagai file CSV atau cadangan JSON lengkap kapan saja."
+        ]
       ],
       "ctaTitle": "Siap untuk drop berikutnya?",
       "ctaText": "Hubungkan wallet dan buat daftar airdrop-mu dalam satu menit.",

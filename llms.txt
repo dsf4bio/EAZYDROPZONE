@@ -8,6 +8,7 @@
 - Multiple wallets per account: the login wallet is verified by signature, other addresses are read only.
 - Net result per project (rewards minus gas and fees).
 - Export to CSV or a full JSON backup.
+- $EDZ points: users earn points for activity (complete project cards, tasks done, wallets linked, daily visits), shown as a live counter in the dashboard. $EDZ points have no monetary value, cannot be transferred and do not guarantee any future token or airdrop.
 
 ## Facts
 - Price: free.

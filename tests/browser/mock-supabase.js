@@ -1,7 +1,7 @@
 // In-browser stand-in for supabase-js, used only by tests/browser/e2e.cjs.
 // Persists to localStorage so page navigations keep the "database".
 const KEY = '__mock_supabase__';
-const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || { session: null, users: [], tables: { users: [], projects: [], tasks: [], user_wallets: [] } };
+const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || { session: null, users: [], tables: { users: [], projects: [], tasks: [], user_wallets: [], edz_ledger: [] } };
 const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
 const uuid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
@@ -12,6 +12,36 @@ const DEFAULTS = {
   user_wallets: () => ({ kind: 'watch', verified: false, created_at: now() }),
   users: () => ({ plan: 'free', created_at: now() }),
 };
+
+// ---- $EDZ rules (same as supabase/migrations/*_edz_points.sql) ----
+function award(s, user_id, amount, reason, ref = '', period = '') {
+  const L = s.tables.edz_ledger;
+  if (L.some((x) => x.user_id === user_id && x.reason === reason && x.ref === ref && x.period === period)) return false;
+  L.push({ id: L.length + 1, user_id, amount, reason, ref, period, created_at: now() });
+  return true;
+}
+function evalProject(s, id) {
+  const p = s.tables.projects.find((x) => x.id === id);
+  if (!p) return;
+  if ((p.project_description || '').trim() && (p.links || []).length && (p.wallets || []).length
+      && s.tables.tasks.some((t) => t.project_id === id)) award(s, p.user_id, 10, 'project_complete', id);
+}
+const day = () => new Date().toISOString().slice(0, 10);
+function summary(s, uid) {
+  const mine = s.tables.edz_ledger.filter((x) => x.user_id === uid);
+  const balance = mine.reduce((a, x) => a + x.amount, 0);
+  const today = mine.filter((x) => x.created_at.slice(0, 10) === day()).reduce((a, x) => a + x.amount, 0);
+  const totals = {};
+  s.tables.edz_ledger.forEach((x) => { totals[x.user_id] = (totals[x.user_id] || 0) + x.amount; });
+  const holders = Object.keys(totals).length;
+  const higher = Object.values(totals).filter((v) => v > balance).length;
+  const series = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(Date.now() - (13 - i) * 86400000).toISOString().slice(0, 10);
+    return mine.filter((x) => x.created_at.slice(0, 10) === d).reduce((a, x) => a + x.amount, 0);
+  });
+  return { balance, today, rank: higher + 1, holders, top_pct: holders ? Math.max(1, Math.ceil(100 * (higher + 1) / holders)) : 100, series,
+    recent: [...mine].reverse().slice(0, 12).map(({ amount, reason, created_at }) => ({ amount, reason, created_at })) };
+}
 
 class Query {
   constructor(table) { this.table = table; this.filters = []; this.orders = []; this.op = 'select'; this.returning = false; this.one = false; }
@@ -58,14 +88,29 @@ class Query {
         }
         rows.push(row);
         data.push(row);
+        if (this.table === 'projects') evalProject(s, row.id);
+        if (this.table === 'tasks') evalProject(s, row.project_id);
+        if (this.table === 'user_wallets' && s.tables.edz_ledger.filter((x) => x.user_id === uid && x.reason === 'wallet_added').length < 10) {
+          award(s, uid, 3, 'wallet_added', `${row.chain}:${row.address}`);
+        }
       }
     } else if (this.op === 'update') {
       data = rows.filter(match);
-      data.forEach((r) => Object.assign(r, this.patch, this.table === 'projects' ? { updated_at: now() } : {}));
+      data.forEach((r) => {
+        const before = r.last_done_at;
+        Object.assign(r, this.patch, this.table === 'projects' ? { updated_at: now() } : {});
+        if (this.table === 'projects') evalProject(s, r.id);
+        if (this.table === 'tasks' && 'last_done_at' in this.patch && before !== r.last_done_at) {
+          const period = r.recurrence === 'daily' ? day() : r.recurrence === 'weekly' ? 'week' : 'once';
+          if (r.last_done_at && (!before || r.last_done_at > before)) award(s, uid, 1, 'task_done', r.id, period);
+          else s.tables.edz_ledger = s.tables.edz_ledger.filter((x) => !(x.reason === 'task_done' && x.ref === r.id && x.period === period));
+        }
+      });
     } else if (this.op === 'delete') {
       const del = rows.filter(match);
       s.tables[this.table] = rows.filter((r) => !del.includes(r));
       if (this.table === 'projects') {
+        del.forEach((p) => { if (s.tables.edz_ledger.some((x) => x.reason === 'project_complete' && x.ref === p.id)) award(s, uid, -10, 'project_removed', p.id); });
         const ids = new Set(del.map((p) => p.id));
         s.tables.tasks = s.tables.tasks.filter((t) => !ids.has(t.project_id));
       }
@@ -86,10 +131,13 @@ function signInUser(s, { email = null, chain = null, address = null }) {
       user.identities.push({ provider: 'web3', provider_id: sub, identity_data: { sub, custom_claims: { address, chain } } });
       user.user_metadata = { sub, custom_claims: { address, chain } };
       // what the DB trigger does
-      s.tables.user_wallets.push({ id: uuid(), user_id: user.id, chain: chain === 'ethereum' ? 'evm' : 'solana', address: chain === 'ethereum' ? address.toLowerCase() : address, kind: 'login', verified: true, label: 'Login wallet', created_at: now() });
+      const lw = { id: uuid(), user_id: user.id, chain: chain === 'ethereum' ? 'evm' : 'solana', address: chain === 'ethereum' ? address.toLowerCase() : address, kind: 'login', verified: true, label: 'Login wallet', created_at: now() };
+      s.tables.user_wallets.push(lw);
+      award(s, user.id, 3, 'wallet_added', `${lw.chain}:${lw.address}`);
     }
     s.users.push(user);
     s.tables.users.push({ id: user.id, email, plan: 'free', created_at: now() });
+    award(s, user.id, 25, 'welcome');
   }
   s.session = { access_token: 'mock', user };
   save(s);
@@ -125,5 +173,14 @@ export function createClient() {
       async signOut() { const s = load(); s.session = null; save(s); listeners.forEach((fn) => fn('SIGNED_OUT', null)); return { error: null }; },
     },
     from(table) { return new Query(table); },
+    async rpc(name) {
+      const s = load();
+      const uid = s.session?.user?.id;
+      if (!uid) return { data: null, error: { message: 'not authenticated' } };
+      if (name === 'edz_checkin') award(s, uid, 2, 'daily_checkin', '', day());
+      else if (name !== 'edz_summary') return { data: null, error: { message: `unknown rpc ${name}` } };
+      save(s);
+      return { data: summary(s, uid), error: null };
+    },
   };
 }

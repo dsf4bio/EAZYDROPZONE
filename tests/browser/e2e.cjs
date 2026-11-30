@@ -123,7 +123,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   }));
   check('SEO head: title, description, canonical, 13 languages + x-default, og:image',
     seo.title.includes('Airdrop Tracker') && seo.desc.length > 100 && seo.canonical === 'https://eazydropzone.vercel.app/' && seo.hreflang === 14 && /og-image\.png$/.test(seo.og), JSON.stringify(seo).slice(0, 200));
-  check('one h1, structured data with FAQ and WebApplication', seo.h1 === 1 && Array.isArray(seo.ld) && seo.ld.includes('FAQPage') && seo.ld.includes('WebApplication') && seo.faq === 6, String(seo.ld));
+  check('one h1, structured data with FAQ and WebApplication', seo.h1 === 1 && Array.isArray(seo.ld) && seo.ld.includes('FAQPage') && seo.ld.includes('WebApplication') && seo.faq === 7, String(seo.ld));
   for (const [url, expect] of [['/sitemap.xml', 'hreflang="ko"'], ['/robots.txt', 'Sitemap:'], ['/llms.txt', 'EasyDropZone'], ['/site.webmanifest', 'EasyDropZone']]) {
     const r = await page.request.get(base + url);
     check(`${url} served`, r.ok() && (await r.text()).includes(expect));
@@ -140,7 +140,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const nf = await page.request.get(`${base}/nope`);
   check('unknown page returns 404 page', nf.status() === 404 && (await nf.text()).includes('404'));
   await page.waitForFunction(() => parseFloat(document.getElementById('cc-counter').textContent.replace(/,/g, '')) >= 73687.78, null, { timeout: 15000 }).catch(() => {});
-  check('claim counter reaches 73,687.78 $DROP', parseFloat((await page.textContent('#cc-counter')).replace(/,/g, '')) >= 73687.78);
+  check('home counter reaches 73,687.78 $EDZ', parseFloat((await page.textContent('#cc-counter')).replace(/,/g, '')) >= 73687.78);
   if (process.env.THREE_DIR) {
     await page.waitForSelector('#gl.ready', { timeout: 10000 });
     check('3D scene (WebGL) running', await page.evaluate(() => document.getElementById('gl').width > 0));
@@ -165,6 +165,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForURL('**/dashboard');
   await page.waitForSelector('#stats:not([hidden])');
   const calls = (await page.evaluate(() => sessionStorage.getItem('calls') || '')).split(',');
+  const edzValue = () => page.evaluate(() => parseFloat(document.querySelector('.edz-amount')?.textContent.replace(/,/g, '') || 'NaN'));
+  const waitEdz = (v) => page.waitForFunction((x) => parseFloat(document.querySelector('.edz-amount')?.textContent.replace(/,/g, '')) === x, v, { timeout: 8000 }).then(() => true).catch(() => false);
+  await page.waitForSelector('#edz:not([hidden])');
+  check('$EDZ counter: welcome 25 + login wallet 3 + daily check-in 2 = 30', await waitEdz(30), String(await edzValue()));
+  check('$EDZ level and today shown', /Level 1/.test(await page.textContent('#edz')) && /\+30 today/.test(await page.textContent('#edz')));
   check('EVM sign-in uses personal_sign (no transaction)', calls.includes('personal_sign') && !calls.includes('eth_sendTransaction'), calls.join(' '));
 
   // ---------- new project form ----------
@@ -193,6 +198,9 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 
   // ---------- expanded card is read-only ----------
   await page.waitForSelector('.view');
+  check('complete project card earns +10 $EDZ', await waitEdz(40), String(await edzValue()));
+  await page.waitForSelector('.edz-chip');
+  check('earn animation (+10 $EDZ chip)', (await page.textContent('.edz-fx')).includes('+10 $EDZ'));
   const view = await page.textContent('.view');
   check('card shows name, description, tasks, link, wallet', view.includes('Lighter') && view.includes('Perp DEX on Ethereum') && view.includes('Daily trade / swap')
     && view.includes('Check leaderboard') && view.includes('app.lighter.xyz/trade') && view.includes('0xabcd…ef01'));
@@ -204,6 +212,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('empty fields are not printed as "null"', !/\bnull\b/.test(view));
   await page.locator('.view .task-row', { hasText: 'Daily trade / swap' }).locator('input.check').check();
   await page.waitForSelector('.view .task-row.done');
+  check('ticking a task earns +1 $EDZ', await waitEdz(41), String(await edzValue()));
   await page.screenshot({ path: path.join(OUT, '05-project-card.png') });
 
   // ---------- edit: change, remove a task, set deadline & costs ----------
@@ -246,6 +255,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.getByRole('button', { name: 'Delete project' }).click();
   await page.click('.overlay:last-of-type .btn-danger');
   await page.waitForSelector('.toast >> text=Project deleted');
+  await page.keyboard.press('Escape').catch(() => {});
+  await page.click('.edz-how');
+  check('How to earn: rules, activity and no-value disclaimer', /Complete project card/.test(await page.textContent('.modal')) && /no monetary value/.test(await page.textContent('.modal')));
+  await page.screenshot({ path: path.join(OUT, '06b-edz-rules.png') });
+  await page.keyboard.press('Escape');
   check('delete only from Edit, with confirmation', (await page.locator('.p-card', { hasText: 'To delete' }).count()) === 0);
 
   const statsText = (await page.textContent('#stats')).replace(/\s+/g, ' ');

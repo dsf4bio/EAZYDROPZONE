@@ -5,6 +5,7 @@ import {
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
 } from './ui.js';
 import * as db from './data.js';
+import { initEdz, refreshEdz } from './edz.js';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
 } from './tasks.js';
@@ -67,6 +68,7 @@ async function boot() {
   ['stats', 'today-row', 'projects-section'].forEach((id) => { $(id).hidden = false; });
   $('app').setAttribute('aria-busy', 'false');
   renderAll();
+  initEdz($('edz'));
 
   // Open a project directly from ?p=<id>
   const pid = new URLSearchParams(window.location.search).get('p');
@@ -205,10 +207,10 @@ function renderStats() {
   setChildren($('stats'),
     stat('Active projects', active.length, claimable ? `${claimable} ready to claim` : `${state.projects.length} total`, { valueClass: 'accent' }),
     stat("Today's tasks", `${done}/${today.length}`,
-      [today.length ? (done === today.length ? 'All done — nice!' : `${today.length - done} left`) : 'Nothing due today',
+      [today.length ? (done === today.length ? 'All done, nice!' : `${today.length - done} left`) : 'Nothing due today',
         weekly.length ? `${weekDone}/${weekly.length} this week` : null].filter(Boolean).join(' · '),
       { progress: today.length ? done / today.length : 0 }),
-    stat('Next deadline', next ? relativeTime(next.when) : '—', next ? `${next.title} · ${next.project.project_name}` : 'Nothing scheduled'),
+    stat('Next deadline', next ? relativeTime(next.when) : 'None', next ? `${next.title} · ${next.project.project_name}` : 'Nothing scheduled'),
     stat('Net result', formatMoney(net), `${formatMoney(reward)} rewards − ${formatMoney(cost)} costs`, { valueClass: net > 0 ? 'pos' : net < 0 ? 'neg' : '' }),
   );
 }
@@ -380,6 +382,7 @@ async function toggleTask(task, after) {
   try {
     const saved = await db.updateTask(task.id, patch);
     Object.assign(task, saved);
+    refreshEdz();
     if (!isDone(before) && isDone(task) && currentStreak(task) > 1 && currentStreak(task) % 7 === 0) {
       toast(`🔥 ${currentStreak(task)}-${task.recurrence === 'daily' ? 'day' : 'week'} streak on "${task.title}"`, 'success');
     }
@@ -614,7 +617,7 @@ function openProjectForm(project = null) {
     block('Links', links.node),
     block('Wallets', myWallets ? el('div', { class: 'preset-label' }, 'Your wallets') : null, myWallets, wallets.node),
     el('details', { class: 'more' },
-      el('summary', {}, 'More details', el('span', { class: 'muted' }, ' — status, deadline, chain, points, costs, notes')),
+      el('summary', {}, 'More details', el('span', { class: 'muted' }, ' · status, deadline, chain, points, costs, notes')),
       el('div', { class: 'more-body' },
         el('div', { class: 'grid-3' }, field('Status', more.status), field('Next deadline', more.deadline), field('Deadline type', more.deadlineLabel)),
         el('div', { class: 'grid-2' }, field('Chain', more.chain), field('Category', more.category)),
@@ -645,6 +648,7 @@ function openProjectForm(project = null) {
       state.tasks = state.tasks.filter((t) => String(t.project_id) !== String(project.id));
       close();
       renderAll();
+      refreshEdz();
       toast('Project deleted', 'success');
     } catch (err) { toast(friendlyError(err), 'error'); }
   });
@@ -688,6 +692,7 @@ function openProjectForm(project = null) {
       await syncTasks(saved.id, existingTasks, tasks.rows());
       close();
       renderAll();
+      refreshEdz();
       toast(project ? 'Changes saved' : 'Project created', 'success');
       openProject(saved);
     } catch (err) {
@@ -776,6 +781,7 @@ function openWallets() {
     try {
       const w = await db.addWallet(state.user.id, { chain: chainIn.value, address, label: labelIn.value.trim() });
       state.wallets.push(w);
+      refreshEdz();
       addrIn.value = ''; labelIn.value = '';
       draw();
       toast('Wallet added', 'success');
