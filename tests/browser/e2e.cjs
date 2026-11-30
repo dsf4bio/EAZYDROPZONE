@@ -83,8 +83,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 
   // ---------- login: Connect → EVM / Solana → installed wallets ----------
   await page.goto(`${base}/index.html`);
-  check('login card is just the connect button (no texts, no e-mail)',
-    (await page.locator('.login-card button').count()) === 1 && !/e-mail|seed phrase/i.test(await page.textContent('.login-card')));
+  check('one connect button, no e-mail, no dashes in the copy',
+    (await page.locator('main button').count()) === 1 && !/e-mail|seed phrase|—| - /i.test(await page.textContent('main')));
+  await page.waitForTimeout(3600); // let the claim counter finish
+  check('claim counter reaches 73,687.78 $DROP', parseFloat((await page.textContent('#cc-counter')).replace(/,/g, '')) >= 73687.78);
+  check('parachutes and coins are falling/rising', (await page.locator('#sky .drop').count()) >= 4 && (await page.locator('#sky .float').count()) >= 1);
   await page.screenshot({ path: path.join(OUT, '01-login.png') });
   await page.click('#btn-connect');
   await page.waitForSelector('.net-btn');

@@ -3,49 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EasyDropZone — your airdrop command center</title>
-  <meta name="description" content="Track airdrops, points programs, tasks and deadlines across EVM and Solana. Sign in with your wallet — no registration." />
+  <title>EasyDropZone · your airdrop command center</title>
+  <meta name="description" content="Track airdrops, points, tasks and claims across EVM and Solana. Connect your wallet, no registration." />
   <meta name="theme-color" content="#05060d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/app.css" />
   <link rel="stylesheet" href="assets/css/landing.css" />
 </head>
 <body>
-  <canvas id="bg" aria-hidden="true"></canvas>
+  <!-- animated scene: aurora, falling parachutes, floating coins (decorative) -->
+  <div class="scene" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <div id="sky" class="sky"></div>
+  </div>
 
   <main class="landing">
     <section class="hero">
-      <div class="brand"><span class="brand-mark">🪂</span> EasyDropZone</div>
-      <h1>Your airdrop<br /><span class="glow">command center</span></h1>
-      <p class="lead">
-        Points programs, daily tasks, snapshots and claim windows across <strong>EVM</strong> and
-        <strong>Solana</strong> — in one dashboard. Sign in with your wallet, no registration.
-      </p>
-      <ul class="features">
-        <li><span class="dot"></span>Track every project: status, chain, points, deadlines</li>
-        <li><span class="dot"></span>Daily &amp; weekly task checklists with streaks</li>
-        <li><span class="dot"></span>Link all your wallets — EVM and Solana, watch-only</li>
-        <li><span class="dot"></span>Know your real result: costs vs rewards</li>
-      </ul>
+      <div class="brand"><span class="brand-chute" id="brand-chute"></span>EasyDropZone</div>
+      <h1>
+        <span class="line">Catch every</span>
+        <span class="line glow">airdrop.</span>
+      </h1>
+      <p class="lead">Points, tasks, snapshots and claims for all your projects on EVM and Solana, in one dashboard.</p>
+
+      <button class="btn btn-primary btn-connect" id="btn-connect" type="button">
+        <span class="btn-shine" aria-hidden="true"></span>
+        <span class="btn-label">Connect wallet</span>
+      </button>
+
+      <div class="chips" aria-label="Supported">
+        <span class="pill"><span class="coin-dot eth">Ξ</span>EVM</span>
+        <span class="pill"><span class="coin-dot sol">◎</span>Solana</span>
+        <span class="pill"><span class="coin-dot gift">🎁</span>Free</span>
+        <span class="pill"><span class="coin-dot ok">✓</span>No registration</span>
+      </div>
     </section>
 
-    <section class="login-card" aria-label="Sign in">
-      <button class="btn btn-primary btn-connect" id="btn-connect" type="button">
-        <span aria-hidden="true">⚡</span> Connect wallet
-      </button>
+    <!-- decorative live "claim" card -->
+    <section class="showcase" aria-hidden="true">
+      <div class="orbit">
+        <span class="orb o1"><i class="coin eth">Ξ</i></span>
+        <span class="orb o2"><i class="coin sol">◎</i></span>
+        <span class="orb o3"><i class="coin btc">₿</i></span>
+        <span class="orb o4"><i class="coin usd">$</i></span>
+      </div>
+
+      <div class="claim-card" id="claim-card">
+        <div class="cc-head">
+          <span class="cc-proj"><span class="cc-logo" id="cc-logo"></span>DROP Season 2</span>
+          <span class="cc-live"><span class="live-dot"></span>Claim live</span>
+        </div>
+
+        <div class="cc-label">Your allocation</div>
+        <div class="cc-amount"><span id="cc-counter">0.00</span><span class="cc-sym">$DROP</span></div>
+        <div class="cc-usd">≈ $<span id="cc-usd">0</span></div>
+
+        <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#00ffe0" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#00ffe0" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path class="spark-area" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6 L300 80 L0 80 Z" fill="url(#sg)" />
+          <path class="spark-line" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6" fill="none" stroke="#00ffe0" stroke-width="2.5" />
+          <circle class="spark-dot" cx="300" cy="6" r="4" fill="#00ffe0" />
+        </svg>
+
+        <div class="cc-stats">
+          <div><small>Points</small><b id="cc-points">125,400</b></div>
+          <div><small>Rank</small><b>Top 3%</b></div>
+          <div><small>Window closes</small><b id="cc-countdown">2d 14h</b></div>
+        </div>
+
+        <div class="cc-claim">
+          <span class="claim-btn" id="claim-btn"><span class="btn-shine"></span>Claim</span>
+          <span class="claim-ring"></span>
+        </div>
+
+        <div class="feed" id="feed"></div>
+      </div>
     </section>
   </main>
 
   <footer class="landing-foot">
     <span>© <span id="year"></span> EasyDropZone</span>
-    <span class="muted">Not financial advice. Always verify claim links on official channels.</span>
+    <span>Not financial advice. Always verify claim links on official channels.</span>
   </footer>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
 
   <script type="module" src="assets/js/login.js"></script>
-  <script src="assets/js/background.js" defer></script>
+  <script src="assets/js/landing-fx.js" defer></script>
 </body>
 </html>
