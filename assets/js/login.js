@@ -1,193 +1,127 @@
 import { supabase } from './supabase.js';
 import { DASHBOARD_PAGE } from './config.js';
-import { el, toast, friendlyError, openModal } from './ui.js';
+import { el, icon, toast, friendlyError, openModal } from './ui.js';
 import {
-  getEvmWallets, getSolanaWallets, onWalletsChanged, signInWithWallet, evmAlreadyConnected,
-  isMobile, mobileDeepLinks, INSTALL_LINKS,
+  getEvmWallets, getSolanaWallets, onWalletsChanged, signInWithWallet,
+  isMobile, mobileDeepLinks, missingPopular,
 } from './wallets.js';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-function goToDashboard() {
-  window.location.replace(DASHBOARD_PAGE);
-}
-
-// Coming back from a "reset password" e-mail: ask for the new password first.
+const goToDashboard = () => window.location.replace(DASHBOARD_PAGE);
+const params = new URLSearchParams(window.location.search);
 const isRecovery = /type=recovery/.test(window.location.hash + window.location.search);
 
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') askNewPassword();
 });
-
-// Already signed in? Skip the login page.
 supabase.auth.getSession().then(({ data }) => {
   if (data?.session && !isRecovery) goToDashboard();
 });
 
 // ---------------------------------------------------------------------
-// One "Connect wallet" button → modal with EVM / Solana choice
+// Connect wallet: 1) EVM or Solana  2) wallets installed in this browser
 // ---------------------------------------------------------------------
-let network = localStorage.getItem('edz:network') || 'evm';
+const NETWORKS = {
+  evm: { label: 'EVM', sub: 'Ethereum · Base · Arbitrum · BNB…', glyph: 'Ξ', list: getEvmWallets },
+  solana: { label: 'Solana', sub: 'Phantom · Solflare · Backpack', glyph: '◎', list: getSolanaWallets },
+};
 
 function openConnect() {
+  const body = el('div', { class: 'connect' });
+  let network = null;
   let busy = false;
-  const tabs = el('div', { class: 'net-tabs', role: 'tablist' });
-  const list = el('div', { class: 'wallet-list', 'aria-live': 'polite' });
-  const status = el('p', { class: 'status-line', role: 'status' });
 
-  const drawTabs = () => {
-    tabs.replaceChildren(
-      ...[['evm', 'EVM', 'Ethereum · Base · Arbitrum · BNB…'], ['solana', 'Solana', 'Phantom · Solflare · Backpack']].map(([id, label, sub]) =>
-        el('button', {
-          class: 'net-tab', type: 'button', role: 'tab', 'aria-selected': String(network === id), dataset: { network: id },
-          onclick: () => { network = id; localStorage.setItem('edz:network', id); drawTabs(); drawList(); },
-        }, label, el('small', {}, sub))),
-    );
+  const showNetworks = () => {
+    network = null;
+    body.replaceChildren(el('div', { class: 'net-choice' },
+      Object.entries(NETWORKS).map(([id, n]) => el('button', {
+        class: 'net-btn', type: 'button', dataset: { network: id },
+        onclick: () => showWallets(id),
+      },
+      el('span', { class: 'net-glyph' }, n.glyph),
+      el('span', { class: 'net-text' }, el('strong', {}, n.label), el('small', {}, n.sub)),
+      icon('chevron', 18)))));
   };
 
   const walletButton = (wallet) => {
-    const iconNode = wallet.icon ? el('img', { src: wallet.icon, alt: '' }) : (wallet.chain === 'solana' ? '◎' : 'Ξ');
     const btn = el('button', { class: 'wallet-btn', type: 'button', dataset: { wallet: wallet.id } },
-      el('span', { class: 'w-icon' }, iconNode),
-      el('span', { class: 'w-name' }, wallet.name),
-      el('span', { class: 'w-hint' }, 'Detected'));
+      el('span', { class: 'w-icon' }, wallet.icon ? el('img', { src: wallet.icon, alt: '' }) : NETWORKS[wallet.chain].glyph),
+      el('span', { class: 'w-name' }, wallet.name));
     btn.addEventListener('click', () => connect(wallet, btn));
     return btn;
   };
 
-  const drawList = () => {
-    const wallets = network === 'evm' ? getEvmWallets() : getSolanaWallets();
-    if (wallets.length) {
-      list.replaceChildren(...wallets.map(walletButton));
-      return;
-    }
-    const box = el('div', { class: 'no-wallet' });
-    if (isMobile()) {
-      box.append(el('p', {}, 'Open this page inside your wallet app to sign in:'),
-        ...mobileDeepLinks().map((l) => el('a', { class: 'btn', href: l.url }, l.name)));
-    } else {
-      const links = INSTALL_LINKS.filter((l) => network === 'evm' || /Phantom/.test(l.name));
-      box.append(el('p', {}, `No ${network === 'evm' ? 'EVM' : 'Solana'} wallet found in this browser.`),
-        ...links.map((l) => el('a', { class: 'btn', href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.name)));
-    }
-    list.replaceChildren(box);
+  const showWallets = (id) => {
+    network = id;
+    const installed = NETWORKS[id].list();
+    const missing = isMobile() ? [] : missingPopular(id, installed);
+    body.replaceChildren(
+      el('button', { class: 'back-btn', type: 'button', onclick: showNetworks }, icon('back', 16), NETWORKS[id].label),
+      el('div', { class: 'wallet-list' },
+        installed.map(walletButton),
+        !installed.length && isMobile()
+          ? mobileDeepLinks().map((l) => el('a', { class: 'wallet-btn', href: l.url }, el('span', { class: 'w-name' }, l.name)))
+          : null,
+        !installed.length && !isMobile() ? el('p', { class: 'muted none' }, 'No wallet found in this browser.') : null),
+      missing.length ? el('div', { class: 'wallet-list missing' },
+        missing.map((w) => el('a', { class: 'wallet-btn ghost', href: w.url, target: '_blank', rel: 'noopener noreferrer' },
+          el('span', { class: 'w-icon' }, NETWORKS[id].glyph),
+          el('span', { class: 'w-name' }, w.name),
+          el('span', { class: 'w-hint' }, 'Install')))) : null,
+    );
   };
 
   async function connect(wallet, btn) {
     if (busy) return;
     busy = true;
-    const buttons = list.querySelectorAll('button');
-    buttons.forEach((b) => { b.disabled = true; });
-    const spinner = el('span', { class: 'spinner', 'aria-hidden': 'true' });
-    btn.querySelector('.w-hint').replaceWith(spinner);
-    const alreadyConnected = wallet.chain === 'evm' && (await evmAlreadyConnected(wallet.provider));
-    status.textContent = alreadyConnected
-      ? `Sign the message in ${wallet.name} to log in…`
-      : `Step 1 of 2: approve the connection in ${wallet.name}. Then sign the message.`;
+    body.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    btn.appendChild(el('span', { class: 'spinner', 'aria-label': 'Waiting for wallet' }));
     try {
       await signInWithWallet(wallet);
-      status.textContent = 'Signed in — opening your dashboard…';
       goToDashboard();
     } catch (err) {
       console.error(err);
-      status.textContent = '';
       toast(friendlyError(err), 'error', 8000);
       busy = false;
-      drawList();
+      showWallets(wallet.chain);
     }
   }
 
-  drawTabs();
-  drawList();
-  const stop = onWalletsChanged(() => { if (!busy) drawList(); });
-
-  openModal({
-    title: 'Connect wallet',
-    size: 'sm',
-    body: [
-      tabs,
-      el('p', { class: 'steps' },
-        el('span', {}, el('b', {}, '1'), 'Connect'),
-        el('span', {}, el('b', {}, '2'), 'Sign a free message')),
-      list,
-      status,
-    ],
-    onClose: () => stop(),
-  });
+  showNetworks();
+  const stop = onWalletsChanged(() => { if (!busy && network) showWallets(network); });
+  openModal({ title: 'Connect wallet', size: 'sm', body, onClose: () => stop() });
 }
 
 document.getElementById('btn-connect').addEventListener('click', openConnect);
-// Extensions sometimes announce themselves a moment after load: nothing to do,
-// the modal reads the list when it opens and refreshes on new announcements.
 
 // ---------------------------------------------------------------------
-// E-mail login (accounts created before wallet sign-in)
+// Legacy e-mail accounts (created before wallet sign-in): index.html?email
+// No sign-up: new users join with a wallet.
 // ---------------------------------------------------------------------
-document.getElementById('btn-email').addEventListener('click', () => {
-  const email = el('input', { id: 'email', type: 'email', class: 'input', autocomplete: 'email', required: true });
-  const password = el('input', { id: 'password', type: 'password', class: 'input', autocomplete: 'current-password', required: true });
-  const submit = el('button', { class: 'btn btn-primary', type: 'submit', id: 'email-submit' }, 'Log in');
-
-  const creds = () => {
-    const v = { email: email.value.trim(), password: password.value };
-    if (!v.email || !v.password) { toast('Enter e-mail and password.', 'error'); return null; }
-    return v;
-  };
-
-  const form = el('form', { class: 'email-form', novalidate: true },
-    el('div', { class: 'field' }, el('label', { for: 'email' }, 'E-mail'), email),
-    el('div', { class: 'field' }, el('label', { for: 'password' }, 'Password'), password),
-    el('div', { class: 'email-actions' },
-      submit,
-      el('button', {
-        class: 'btn btn-ghost btn-sm', type: 'button',
-        onclick: async () => {
-          const v = creds();
-          if (!v) return;
-          const { error } = await supabase.auth.signUp(v);
-          if (error) return toast(friendlyError(error), 'error', 6000);
-          toast('Account created. Check your inbox to confirm your e-mail, then log in.', 'success', 7000);
-        },
-      }, 'Create account'),
-      el('button', {
-        class: 'btn btn-ghost btn-sm', type: 'button',
-        onclick: async () => {
-          const v = email.value.trim();
-          if (!v) { email.focus(); return toast('Enter your e-mail first.', 'error'); }
-          const { error } = await supabase.auth.resetPasswordForEmail(v, { redirectTo: window.location.href });
-          if (error) return toast(friendlyError(error), 'error');
-          toast('Recovery e-mail sent.', 'success');
-        },
-      }, 'Forgot password?')));
-
+if (params.has('email')) {
+  const email = el('input', { type: 'email', class: 'input', autocomplete: 'email', placeholder: 'E-mail' });
+  const password = el('input', { type: 'password', class: 'input', autocomplete: 'current-password', placeholder: 'Password' });
+  const form = el('form', { class: 'email-form' }, email, password,
+    el('button', { class: 'btn btn-primary', type: 'submit' }, 'Log in'));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const v = creds();
-    if (!v) return;
-    submit.disabled = true;
-    try {
-      const { error } = await supabase.auth.signInWithPassword(v);
-      if (error) throw error;
-      goToDashboard();
-    } catch (err) {
-      toast(friendlyError(err), 'error', 6000);
-    } finally {
-      submit.disabled = false;
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+    if (error) return toast(friendlyError(error), 'error', 6000);
+    goToDashboard();
   });
-
-  openModal({ title: 'Log in with e-mail', size: 'sm', body: form });
-});
+  openModal({ title: 'E-mail log in', size: 'sm', body: form });
+}
 
 let recoveryOpen = false;
 function askNewPassword() {
   if (recoveryOpen) return;
   recoveryOpen = true;
-  const input = el('input', { type: 'password', class: 'input', minlength: '8', autocomplete: 'new-password' });
+  const input = el('input', { type: 'password', class: 'input', minlength: '8', autocomplete: 'new-password', placeholder: 'New password (min 8)' });
   const close = openModal({
-    title: 'Choose a new password',
+    title: 'New password',
     size: 'sm',
-    body: el('div', { class: 'field' }, el('label', {}, 'New password (min 8 characters)'), input),
+    body: input,
     footer: el('div', { class: 'right' },
       el('button', {
         class: 'btn btn-primary', type: 'button',
@@ -198,7 +132,7 @@ function askNewPassword() {
           close();
           goToDashboard();
         },
-      }, 'Save password'),
+      }, 'Save'),
     ),
     onClose: () => { recoveryOpen = false; },
   });
