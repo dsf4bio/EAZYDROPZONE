@@ -39,7 +39,7 @@ end $$;
 
 -- complete project: description + link + wallet, then the first task completes it
 insert into public.projects (user_id, project_name, project_description, links, wallets)
-values (auth.uid(), 'Full', 'Perp DEX', '["https://a.xyz"]', '["0x4444444444444444444444444444444444444444"]');
+values (auth.uid(), 'Full', 'Perp DEX on Ethereum', '["https://a.xyz"]', '["0x4444444444444444444444444444444444444444"]');
 do $$ begin
   assert (select count(*) from public.edz_ledger where reason = 'project_complete') = 0, 'awarded before having a task';
 end $$;

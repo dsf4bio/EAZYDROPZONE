@@ -197,7 +197,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('.net-btn[data-network="evm"]');
   await page.click('.wallet-btn[data-wallet="evm:io.metamask"]');
   await page.waitForURL('**/dashboard');
-  await page.waitForSelector('#stats:not([hidden])');
+  await page.waitForSelector('#layout:not([hidden])');
   const calls = (await page.evaluate(() => sessionStorage.getItem('calls') || '')).split(',');
   const edzValue = () => page.evaluate(() => parseFloat(document.querySelector('.edz-amount')?.textContent.replace(/,/g, '') || 'NaN'));
   const waitEdz = (v) => page.waitForFunction((x) => parseFloat(document.querySelector('.edz-amount')?.textContent.replace(/,/g, '')) === x, v, { timeout: 8000 }).then(() => true).catch(() => false);
@@ -243,7 +243,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('new complete project earns +2 (created) +10 (complete) $EDZ', await waitEdz(42), String(await edzValue()));
   await page.waitForSelector('.edz-chip');
   check('earn animation (+12 $EDZ chip)', (await page.textContent('.edz-fx')).includes('+12 $EDZ'));
-  check('card shows the completion bonus as earned', (await page.textContent('.view .edz-bonus')).includes('+10 $EDZ earned'));
+  check('card shows the completion bonus', (await page.textContent('.view .edz-bonus')).includes('Complete card · +10 $EDZ'));
   const view = await page.textContent('.view');
   check('card shows name, description, tasks, link, wallet', view.includes('Lighter') && view.includes('Perp DEX on Ethereum') && view.includes('Daily trade / swap')
     && view.includes('Check leaderboard') && view.includes('app.lighter.xyz/trade') && view.includes('0xabcd…ef01'));
@@ -319,13 +319,15 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#cal-slot button')]);
   const icsText = fs.readFileSync(await dl.path(), 'utf8');
   check('Add to calendar: .ics with the snapshot deadline and a reminder', dl.suggestedFilename() === 'easydropzone-deadlines.ics' && icsText.includes('SUMMARY:Snapshot · Lighter') && icsText.includes('TRIGGER:-PT24H'));
-  check('guide progress after using the app', /[3-5] of 6 done/.test(await page.textContent('#guide')), (await page.textContent('#guide .muted')));
+  check('guide progress after using the app', /[3-5] of 6 done/.test(await page.textContent('#guide')), (await page.textContent('#guide .guide-sub')));
 
   // ---------- support / donation ----------
   await page.click('#btn-support');
   const supportText = await page.textContent('#support');
-  check('support card: BTC and ETH addresses with +100 $EDZ', supportText.includes('bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8')
-    && supportText.includes('0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b') && supportText.includes('+100 $EDZ'));
+  const addrs = await page.$$eval('#support [data-address]', (n) => n.map((x) => x.dataset.address));
+  check('support (side column): BTC and ETH addresses with +100 $EDZ', addrs.includes('bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8')
+    && addrs.includes('0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b') && supportText.includes('+100 $EDZ') && (await page.locator('aside #support').count()) === 1);
+  check('to-do and deadlines are in the side column', (await page.locator('aside #today-row').count()) === 1 && (await page.locator('aside #upcoming-list').count()) === 1);
   await page.locator('.tile-btc').getByRole('button', { name: 'QR code' }).click();
   check('QR code rendered', (await page.locator('.tile-btc .qr svg path').count()) === 1);
   await page.screenshot({ path: path.join(OUT, '06c-support.png'), fullPage: false });
@@ -390,7 +392,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('.net-btn[data-network="solana"]');
   await page.click('.wallet-btn[data-wallet="solana:phantom"]');
   await page.waitForURL('**/dashboard', { timeout: 8000 });
-  await page.waitForSelector('#stats:not([hidden])');
+  await page.waitForSelector('#layout:not([hidden])');
   check('Phantom sign-in: connect + signMessage (no signIn), separate account', (await page.locator('.p-card').count()) === 0 && (await page.textContent('#account')).includes('Solana'));
 
   check('no JavaScript errors', errors.length === 0, errors.join(' | '));

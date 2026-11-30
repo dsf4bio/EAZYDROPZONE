@@ -61,6 +61,8 @@ const ICONS = {
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
 };
@@ -230,5 +232,15 @@ export function friendlyError(err) {
     return 'This site URL is not allowed for wallet login yet (Supabase → Authentication → URL Configuration).';
   }
   if (/rate limit/i.test(msg)) return 'Too many attempts. Please wait a few minutes and try again.';
+  const LIMITS = {
+    limit_projects_hour: 'You created many projects in the last hour (max 20). Please wait a bit.',
+    limit_projects: 'You reached the maximum of 100 projects. Delete old ones to add new ones.',
+    limit_tasks: 'A project can have at most 50 tasks.',
+    limit_links: 'A project can have at most 10 links.',
+    limit_wallets: 'A project can have at most 10 wallets.',
+    limit_text: 'The description (max 1000 characters) or the notes (max 5000) are too long.',
+  };
+  const limit = Object.keys(LIMITS).find((k) => msg.startsWith(`${k}:`) || msg.includes(` ${k}:`) || msg.startsWith(k));
+  if (limit) return LIMITS[limit];
   return msg;
 }

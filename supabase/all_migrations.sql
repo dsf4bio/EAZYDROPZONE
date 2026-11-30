@@ -1,0 +1,1073 @@
+-- EasyDropZone: ALL migrations in order (safe to run more than once).
+-- Paste everything in Supabase > SQL Editor and press Run.
+-- Generated from supabase/migrations/*.sql: edit those files, not this one.
+
+-- =====================================================================
+-- FILE: 20261130_wallet_mvp.sql
+-- =====================================================================
+-- =====================================================================
+-- EasyDropZone — remake "wallet MVP"
+-- Safe to run more than once (idempotent) on the existing project.
+-- Run it in Supabase → SQL Editor, or with `supabase db push`.
+--
+-- What it does
+--   1. Keeps the existing `users` and `projects` tables and their data.
+--   2. Adds new columns to `projects` (status, chain, deadlines, points, ROI…).
+--   3. Creates `user_wallets` (wallets linked to an account) and `tasks`.
+--   4. Turns on Row Level Security everywhere: every user sees only their rows.
+--   5. Creates the `users` row server-side when someone signs up (no more
+--      client-side inserts), and auto-links the wallet used to sign in.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 1. users (profile)
+-- ---------------------------------------------------------------------
+create table if not exists public.users (
+  id uuid primary key references auth.users (id) on delete cascade,
+  email text,
+  created_at timestamptz not null default now()
+);
+
+-- Wallet accounts have no e-mail: the column must accept NULL.
+alter table public.users alter column email drop not null;
+
+alter table public.users add column if not exists display_name text;
+alter table public.users add column if not exists plan text not null default 'free';
+alter table public.users add column if not exists telegram_chat_id text;
+alter table public.users add column if not exists created_at timestamptz not null default now();
+
+-- ---------------------------------------------------------------------
+-- 2. projects (existing table, extended)
+-- ---------------------------------------------------------------------
+create table if not exists public.projects (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  project_name text not null,
+  project_description text,
+  links jsonb not null default '[]'::jsonb,
+  wallets jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table public.projects alter column created_at set default now();
+
+alter table public.projects add column if not exists status text not null default 'farming';
+alter table public.projects add column if not exists chain text;
+alter table public.projects add column if not exists category text;
+alter table public.projects add column if not exists tags text[] not null default '{}';
+alter table public.projects add column if not exists notes text;
+alter table public.projects add column if not exists points numeric;
+alter table public.projects add column if not exists season text;
+alter table public.projects add column if not exists next_deadline timestamptz;
+alter table public.projects add column if not exists deadline_label text;
+alter table public.projects add column if not exists cost_usd numeric not null default 0;
+alter table public.projects add column if not exists reward_usd numeric not null default 0;
+alter table public.projects add column if not exists updated_at timestamptz not null default now();
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'projects_status_check') then
+    alter table public.projects
+      add constraint projects_status_check
+      check (status in ('research', 'farming', 'waiting', 'claimable', 'claimed', 'ended'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'projects_name_length') then
+    alter table public.projects
+      add constraint projects_name_length check (char_length(project_name) between 1 and 60) not valid;
+  end if;
+end $$;
+
+create index if not exists projects_user_idx on public.projects (user_id, created_at desc);
+
+-- ---------------------------------------------------------------------
+-- 3. user_wallets
+--    kind = 'login'  → wallet used to sign in (verified by signature)
+--    kind = 'watch'  → address added manually, read-only tracking
+-- ---------------------------------------------------------------------
+create table if not exists public.user_wallets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  chain text not null check (chain in ('evm', 'solana')),
+  address text not null,
+  label text,
+  kind text not null default 'watch' check (kind in ('login', 'watch')),
+  verified boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (user_id, chain, address)
+);
+
+create index if not exists user_wallets_user_idx on public.user_wallets (user_id);
+
+-- EVM addresses are stored lower-case so the same wallet is never duplicated.
+-- `verified` is ALWAYS computed here, never trusted from the browser.
+create or replace function public.user_wallets_normalize()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.address := btrim(new.address);
+  if new.chain = 'evm' then
+    new.address := lower(new.address);
+  end if;
+
+  new.verified := exists (
+    select 1
+    from auth.identities i
+    where i.user_id = new.user_id
+      and i.provider = 'web3'
+      and (
+        (new.chain = 'evm' and lower(i.provider_id) = 'web3:ethereum:' || new.address)
+        or (new.chain = 'solana' and i.provider_id = 'web3:solana:' || new.address)
+      )
+  );
+
+  if new.verified then
+    new.kind := 'login';
+  elsif new.kind = 'login' then
+    new.kind := 'watch';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists user_wallets_normalize on public.user_wallets;
+create trigger user_wallets_normalize
+  before insert or update on public.user_wallets
+  for each row execute function public.user_wallets_normalize();
+
+-- ---------------------------------------------------------------------
+-- 4. tasks
+--    recurrence: once | daily | weekly
+--    last_done_at / prev_done_at let the UI tell "done today / this week"
+--    and undo a tick without losing the streak.
+-- ---------------------------------------------------------------------
+do $$
+declare
+  project_id_type text;
+begin
+  select format_type(a.atttypid, a.atttypmod)
+    into project_id_type
+  from pg_attribute a
+  where a.attrelid = 'public.projects'::regclass
+    and a.attname = 'id';
+
+  execute format($f$
+    create table if not exists public.tasks (
+      id uuid primary key default gen_random_uuid(),
+      project_id %s not null references public.projects (id) on delete cascade,
+      user_id uuid not null references auth.users (id) on delete cascade,
+      title text not null check (char_length(title) between 1 and 120),
+      recurrence text not null default 'once' check (recurrence in ('once', 'daily', 'weekly')),
+      due_at timestamptz,
+      last_done_at timestamptz,
+      prev_done_at timestamptz,
+      streak integer not null default 0,
+      position integer not null default 0,
+      created_at timestamptz not null default now()
+    )
+  $f$, project_id_type);
+end $$;
+
+create index if not exists tasks_user_idx on public.tasks (user_id);
+create index if not exists tasks_project_idx on public.tasks (project_id);
+
+-- ---------------------------------------------------------------------
+-- 5. updated_at helper
+-- ---------------------------------------------------------------------
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists projects_touch on public.projects;
+create trigger projects_touch
+  before update on public.projects
+  for each row execute function public.touch_updated_at();
+
+-- ---------------------------------------------------------------------
+-- 6. Row Level Security
+-- ---------------------------------------------------------------------
+alter table public.users enable row level security;
+alter table public.projects enable row level security;
+alter table public.user_wallets enable row level security;
+alter table public.tasks enable row level security;
+
+-- users
+drop policy if exists "users_select_own" on public.users;
+drop policy if exists "users_insert_own" on public.users;
+drop policy if exists "users_update_own" on public.users;
+create policy "users_select_own" on public.users
+  for select to authenticated using (id = (select auth.uid()));
+create policy "users_insert_own" on public.users
+  for insert to authenticated with check (id = (select auth.uid()));
+create policy "users_update_own" on public.users
+  for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
+
+-- `plan` must only be changed by the server (Stripe webhook), never by the user:
+-- users may only write the columns listed here.
+revoke insert, update on public.users from authenticated, anon;
+grant insert (id, email, display_name) on public.users to authenticated;
+grant update (display_name, telegram_chat_id) on public.users to authenticated;
+
+-- projects
+drop policy if exists "projects_select_own" on public.projects;
+drop policy if exists "projects_insert_own" on public.projects;
+drop policy if exists "projects_update_own" on public.projects;
+drop policy if exists "projects_delete_own" on public.projects;
+create policy "projects_select_own" on public.projects
+  for select to authenticated using (user_id = (select auth.uid()));
+create policy "projects_insert_own" on public.projects
+  for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "projects_update_own" on public.projects
+  for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "projects_delete_own" on public.projects
+  for delete to authenticated using (user_id = (select auth.uid()));
+
+-- user_wallets
+drop policy if exists "wallets_select_own" on public.user_wallets;
+drop policy if exists "wallets_insert_own" on public.user_wallets;
+drop policy if exists "wallets_update_own" on public.user_wallets;
+drop policy if exists "wallets_delete_own" on public.user_wallets;
+create policy "wallets_select_own" on public.user_wallets
+  for select to authenticated using (user_id = (select auth.uid()));
+create policy "wallets_insert_own" on public.user_wallets
+  for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "wallets_update_own" on public.user_wallets
+  for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "wallets_delete_own" on public.user_wallets
+  for delete to authenticated using (user_id = (select auth.uid()));
+
+-- tasks: the task AND its project must belong to the user
+drop policy if exists "tasks_select_own" on public.tasks;
+drop policy if exists "tasks_insert_own" on public.tasks;
+drop policy if exists "tasks_update_own" on public.tasks;
+drop policy if exists "tasks_delete_own" on public.tasks;
+create policy "tasks_select_own" on public.tasks
+  for select to authenticated using (user_id = (select auth.uid()));
+create policy "tasks_insert_own" on public.tasks
+  for insert to authenticated with check (
+    user_id = (select auth.uid())
+    and exists (select 1 from public.projects p where p.id = project_id and p.user_id = (select auth.uid()))
+  );
+create policy "tasks_update_own" on public.tasks
+  for update to authenticated using (user_id = (select auth.uid())) with check (
+    user_id = (select auth.uid())
+    and exists (select 1 from public.projects p where p.id = project_id and p.user_id = (select auth.uid()))
+  );
+create policy "tasks_delete_own" on public.tasks
+  for delete to authenticated using (user_id = (select auth.uid()));
+
+-- ---------------------------------------------------------------------
+-- 7. Server-side signup hooks
+-- ---------------------------------------------------------------------
+
+-- 7a. Every new auth user (e-mail OR wallet) gets a row in public.users.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  begin
+    insert into public.users (id, email)
+    values (new.id, new.email)
+    on conflict (id) do nothing;
+  exception when others then
+    -- Never block a signup because of the profile row.
+    raise warning 'handle_new_user failed for %: %', new.id, sqlerrm;
+  end;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- 7b. When a wallet identity is created (Sign in with Web3), link that wallet
+--     to the account as a verified "login" wallet.
+--     provider_id format (Supabase Auth): web3:<ethereum|solana>:<address>
+create or replace function public.handle_new_web3_identity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  parts text[];
+begin
+  if new.provider <> 'web3' then
+    return new;
+  end if;
+
+  begin
+    parts := string_to_array(new.provider_id, ':');
+    if array_length(parts, 1) = 3 then
+      insert into public.user_wallets (user_id, chain, address, kind, label)
+      values (
+        new.user_id,
+        case parts[2] when 'ethereum' then 'evm' else 'solana' end,
+        parts[3],
+        'login',
+        'Login wallet'
+      )
+      on conflict (user_id, chain, address) do update set kind = 'login';
+    end if;
+  exception when others then
+    raise warning 'handle_new_web3_identity failed for %: %', new.user_id, sqlerrm;
+  end;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_identity_created on auth.identities;
+create trigger on_auth_identity_created
+  after insert on auth.identities
+  for each row execute function public.handle_new_web3_identity();
+
+-- 7c. Backfill: profile rows for users that already exist.
+insert into public.users (id, email)
+select u.id, u.email from auth.users u
+on conflict (id) do nothing;
+
+-- =====================================================================
+-- FILE: 20261130b_auto_fill.sql
+-- =====================================================================
+-- EasyDropZone — columns used by the automatic project fill (catalog).
+-- Safe to run more than once. Run AFTER 20261130_wallet_mvp.sql.
+alter table public.projects add column if not exists logo_url text;
+alter table public.projects add column if not exists source text;
+alter table public.projects add column if not exists source_slug text;
+alter table public.projects add column if not exists token_symbol text;
+
+create index if not exists projects_user_source_idx on public.projects (user_id, source_slug);
+
+-- =====================================================================
+-- FILE: 20261130c_edz_points.sql
+-- =====================================================================
+-- =====================================================================
+-- EasyDropZone — $EDZ points
+-- Safe to run more than once. Run AFTER the previous migrations.
+--
+-- $EDZ are activity points. They are awarded ONLY by the database (triggers
+-- and security-definer functions), never written by the browser, so users
+-- cannot give themselves points. Every movement is a row in edz_ledger.
+--
+-- Rules
+--   welcome            +25   once per account
+--   daily_checkin      +2    once per UTC day (edz_checkin())
+--   project_complete   +10   once per project, when it has a description,
+--                            at least one link, one wallet and one task
+--   project_removed    -10   if a completed project is deleted (no farming
+--                            by create/delete)
+--   task_done          +1    per task per period (day / ISO week / once),
+--                            max 30 per UTC day; un-ticking removes it
+--   wallet_added       +3    once per address, max 10 addresses
+--
+-- $EDZ have no monetary value and do not guarantee any future token.
+-- =====================================================================
+
+create table if not exists public.edz_ledger (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  amount numeric(12, 2) not null,
+  reason text not null,
+  ref text not null default '',
+  period text not null default '',
+  created_at timestamptz not null default now(),
+  unique (user_id, reason, ref, period)
+);
+create index if not exists edz_ledger_user_idx on public.edz_ledger (user_id, created_at desc);
+
+alter table public.edz_ledger enable row level security;
+drop policy if exists "edz_select_own" on public.edz_ledger;
+create policy "edz_select_own" on public.edz_ledger
+  for select to authenticated using (user_id = (select auth.uid()));
+-- read only for users: no insert / update / delete policies, no grants
+revoke insert, update, delete on public.edz_ledger from anon, authenticated;
+grant select on public.edz_ledger to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Core helper (not callable by users)
+-- ---------------------------------------------------------------------
+create or replace function public.edz_award(p_user uuid, p_amount numeric, p_reason text, p_ref text default '', p_period text default '')
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- Old profile rows can point to accounts deleted from auth.users: skip them.
+  if p_user is null or not exists (select 1 from auth.users au where au.id = p_user) then
+    return false;
+  end if;
+  insert into public.edz_ledger (user_id, amount, reason, ref, period)
+  values (p_user, p_amount, p_reason, coalesce(p_ref, ''), coalesce(p_period, ''))
+  on conflict (user_id, reason, ref, period) do nothing;
+  return found;
+end;
+$$;
+
+create or replace function public.edz_len(j jsonb)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when jsonb_typeof(j) = 'array' then jsonb_array_length(j) else 0 end
+$$;
+
+create or replace function public.edz_eval_project(p_id text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  p record;
+begin
+  select pr.user_id, pr.project_description, to_jsonb(pr.links) as links, to_jsonb(pr.wallets) as wallets
+    into p
+  from public.projects pr
+  where pr.id::text = p_id;
+  if not found then
+    return;
+  end if;
+
+  if coalesce(btrim(p.project_description), '') <> ''
+     and public.edz_len(p.links) > 0
+     and public.edz_len(p.wallets) > 0
+     and exists (select 1 from public.tasks t where t.project_id::text = p_id) then
+    perform public.edz_award(p.user_id, 10, 'project_complete', p_id, '');
+  end if;
+end;
+$$;
+
+revoke execute on function public.edz_award(uuid, numeric, text, text, text) from public, anon, authenticated;
+revoke execute on function public.edz_eval_project(text) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- Triggers
+-- ---------------------------------------------------------------------
+
+-- projects: completeness on insert/update, claw-back on delete
+create or replace function public.edz_on_project()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'DELETE' then
+    if exists (select 1 from public.edz_ledger l
+               where l.user_id = old.user_id and l.reason = 'project_complete' and l.ref = old.id::text) then
+      perform public.edz_award(old.user_id, -10, 'project_removed', old.id::text, '');
+    end if;
+    return old;
+  end if;
+  perform public.edz_eval_project(new.id::text);
+  return new;
+end;
+$$;
+
+drop trigger if exists edz_project on public.projects;
+create trigger edz_project
+  after insert or update or delete on public.projects
+  for each row execute function public.edz_on_project();
+
+-- tasks: a new task can complete a project; ticking a task earns +1
+create or replace function public.edz_on_task()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_period text;
+  v_today numeric;
+begin
+  if tg_op = 'INSERT' then
+    perform public.edz_eval_project(new.project_id::text);
+    return new;
+  end if;
+
+  if new.last_done_at is not distinct from old.last_done_at then
+    return new;
+  end if;
+
+  -- The period is based on the SERVER clock, never on the timestamp sent by
+  -- the browser, so moving last_done_at around cannot mint extra points.
+  v_period := case new.recurrence
+    when 'daily' then to_char(now() at time zone 'utc', 'YYYY-MM-DD')
+    when 'weekly' then to_char(now() at time zone 'utc', 'IYYY-"W"IW')
+    else 'once'
+  end;
+
+  if new.last_done_at is not null
+     and (old.last_done_at is null or new.last_done_at > old.last_done_at)
+     and abs(extract(epoch from (new.last_done_at - now()))) < 86400 then
+    select coalesce(sum(amount), 0) into v_today
+    from public.edz_ledger
+    where user_id = new.user_id and reason = 'task_done'
+      and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc';
+    if v_today < 30 then
+      perform public.edz_award(new.user_id, 1, 'task_done', new.id::text, v_period);
+    end if;
+  elsif new.last_done_at is null or new.last_done_at < old.last_done_at then
+    -- un-ticked: remove the point of the current period
+    delete from public.edz_ledger
+    where user_id = new.user_id and reason = 'task_done' and ref = new.id::text and period = v_period;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists edz_task on public.tasks;
+create trigger edz_task
+  after insert or update on public.tasks
+  for each row execute function public.edz_on_task();
+
+-- wallets: +3 per address, max 10 rewarded addresses
+create or replace function public.edz_on_wallet()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select count(*) from public.edz_ledger where user_id = new.user_id and reason = 'wallet_added') < 10 then
+    perform public.edz_award(new.user_id, 3, 'wallet_added', new.chain || ':' || new.address, '');
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists edz_wallet on public.user_wallets;
+create trigger edz_wallet
+  after insert on public.user_wallets
+  for each row execute function public.edz_on_wallet();
+
+-- welcome bonus on profile creation
+create or replace function public.edz_on_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.edz_award(new.id, 25, 'welcome', '', '');
+  return new;
+end;
+$$;
+
+drop trigger if exists edz_user on public.users;
+create trigger edz_user
+  after insert on public.users
+  for each row execute function public.edz_on_user();
+
+-- ---------------------------------------------------------------------
+-- Functions the app calls (RPC)
+-- ---------------------------------------------------------------------
+
+-- Summary for the dashboard counter.
+create or replace function public.edz_summary()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_balance numeric;
+  v_today numeric;
+  v_higher bigint;
+  v_holders bigint;
+  v_series jsonb;
+  v_recent jsonb;
+begin
+  if v_uid is null then
+    raise exception 'not authenticated';
+  end if;
+
+  select coalesce(sum(amount), 0) into v_balance from public.edz_ledger where user_id = v_uid;
+  select coalesce(sum(amount), 0) into v_today from public.edz_ledger
+  where user_id = v_uid and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc';
+
+  with totals as (select user_id, sum(amount) as total from public.edz_ledger group by user_id)
+  select count(*) filter (where total > v_balance), count(*) into v_higher, v_holders from totals;
+
+  select coalesce(jsonb_agg(coalesce(s.total, 0) order by d.day), '[]'::jsonb) into v_series
+  from generate_series((now() at time zone 'utc')::date - 13, (now() at time zone 'utc')::date, interval '1 day') as d(day)
+  left join (
+    select (created_at at time zone 'utc')::date as day, sum(amount) as total
+    from public.edz_ledger where user_id = v_uid
+    group by 1
+  ) s on s.day = d.day::date;
+
+  select coalesce(jsonb_agg(r), '[]'::jsonb) into v_recent from (
+    select amount, reason, created_at from public.edz_ledger
+    where user_id = v_uid order by created_at desc, id desc limit 12
+  ) r;
+
+  return jsonb_build_object(
+    'balance', v_balance,
+    'today', v_today,
+    'rank', v_higher + 1,
+    'holders', v_holders,
+    'top_pct', case when v_holders > 0 then greatest(1, ceil(100.0 * (v_higher + 1) / v_holders)) else 100 end,
+    'series', v_series,
+    'recent', v_recent
+  );
+end;
+$$;
+
+-- Daily check-in (+2, once per UTC day). Returns the summary.
+create or replace function public.edz_checkin()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then
+    raise exception 'not authenticated';
+  end if;
+  perform public.edz_award(v_uid, 2, 'daily_checkin', '', to_char(now() at time zone 'utc', 'YYYY-MM-DD'));
+  return public.edz_summary();
+end;
+$$;
+
+revoke execute on function public.edz_summary() from public, anon;
+revoke execute on function public.edz_checkin() from public, anon;
+grant execute on function public.edz_summary() to authenticated;
+grant execute on function public.edz_checkin() to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Backfill: existing users, projects and wallets
+-- ---------------------------------------------------------------------
+do $$
+declare
+  w record;
+begin
+  perform public.edz_award(u.id, 25, 'welcome', '', '') from public.users u;
+  perform public.edz_eval_project(p.id::text) from public.projects p;
+  for w in select * from public.user_wallets order by created_at loop
+    if (select count(*) from public.edz_ledger where user_id = w.user_id and reason = 'wallet_added') < 10 then
+      perform public.edz_award(w.user_id, 3, 'wallet_added', w.chain || ':' || w.address, '');
+    end if;
+  end loop;
+end $$;
+
+-- =====================================================================
+-- FILE: 20261130d_edz_project_created.sql
+-- =====================================================================
+-- =====================================================================
+-- EasyDropZone — $EDZ: points also for CREATING a project
+-- Safe to run more than once. Run AFTER 20261130c_edz_points.sql.
+--
+--   project_created   +2   every new project (max 10 rewarded per UTC day)
+--   project_complete  +10  unchanged: description, link, wallet and a task
+--   deleting a project gives back what it earned (-2 and, if complete, -10)
+-- =====================================================================
+
+create or replace function public.edz_on_project()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_today integer;
+begin
+  if tg_op = 'DELETE' then
+    if exists (select 1 from public.edz_ledger l
+               where l.user_id = old.user_id and l.reason = 'project_complete' and l.ref = old.id::text) then
+      perform public.edz_award(old.user_id, -10, 'project_removed', old.id::text, '');
+    end if;
+    if exists (select 1 from public.edz_ledger l
+               where l.user_id = old.user_id and l.reason = 'project_created' and l.ref = old.id::text) then
+      perform public.edz_award(old.user_id, -2, 'project_created_removed', old.id::text, '');
+    end if;
+    return old;
+  end if;
+
+  if tg_op = 'INSERT' then
+    select count(*) into v_today from public.edz_ledger
+    where user_id = new.user_id and reason = 'project_created'
+      and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc';
+    if v_today < 10 then
+      perform public.edz_award(new.user_id, 2, 'project_created', new.id::text, '');
+    end if;
+  end if;
+
+  perform public.edz_eval_project(new.id::text);
+  return new;
+end;
+$$;
+
+-- the trigger already exists (20261130c); recreate it in case that file was not run completely
+drop trigger if exists edz_project on public.projects;
+create trigger edz_project
+  after insert or update or delete on public.projects
+  for each row execute function public.edz_on_project();
+
+-- Backfill: +2 for projects that already exist, and re-check completeness
+do $$
+begin
+  perform public.edz_award(p.user_id, 2, 'project_created', p.id::text, '') from public.projects p;
+  perform public.edz_eval_project(p.id::text) from public.projects p;
+end $$;
+
+-- =====================================================================
+-- FILE: 20261130e_donations_streak.sql
+-- =====================================================================
+-- =====================================================================
+-- EasyDropZone — donations (+100 $EDZ once per account) and check-in streak
+-- Safe to run more than once. Run AFTER 20261130d_edz_project_created.sql.
+--
+--   donation   +100  once per account, for a donation VERIFIED on-chain by the
+--                    Edge Function supabase/functions/verify-donation
+--                    (each transaction can be used only once)
+--   streak_7   +5    every 7 consecutive days of daily check-in
+-- =====================================================================
+
+create table if not exists public.donations (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  chain text not null,
+  tx_hash text not null unique,
+  amount text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists donations_user_idx on public.donations (user_id);
+
+alter table public.donations enable row level security;
+drop policy if exists "donations_select_own" on public.donations;
+create policy "donations_select_own" on public.donations
+  for select to authenticated using (user_id = (select auth.uid()));
+revoke insert, update, delete on public.donations from anon, authenticated;
+grant select on public.donations to authenticated;
+
+-- Called ONLY by the Edge Function (service role) after verifying the transaction.
+create or replace function public.edz_record_donation(p_user uuid, p_chain text, p_tx text, p_amount text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_tx text := lower(btrim(p_tx));
+  v_owner uuid;
+  v_awarded boolean;
+begin
+  select user_id into v_owner from public.donations where tx_hash = v_tx;
+  if found then
+    if v_owner = p_user then
+      return jsonb_build_object('ok', true, 'awarded', false, 'reason', 'already_recorded');
+    end if;
+    return jsonb_build_object('ok', false, 'reason', 'tx_already_used');
+  end if;
+
+  insert into public.donations (user_id, chain, tx_hash, amount) values (p_user, p_chain, v_tx, p_amount);
+  v_awarded := public.edz_award(p_user, 100, 'donation', '', '');
+  return jsonb_build_object('ok', true, 'awarded', v_awarded);
+end;
+$$;
+
+revoke execute on function public.edz_record_donation(uuid, text, text, text) from public, anon, authenticated;
+grant execute on function public.edz_record_donation(uuid, text, text, text) to service_role;
+
+-- ---------------------------------------------------------------------
+-- Check-in streak
+-- ---------------------------------------------------------------------
+create or replace function public.edz_streak(p_user uuid)
+returns integer
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  d date := (now() at time zone 'utc')::date;
+  n integer := 0;
+begin
+  -- today may not be checked in yet: start from yesterday in that case
+  if not exists (select 1 from public.edz_ledger where user_id = p_user and reason = 'daily_checkin' and period = to_char(d, 'YYYY-MM-DD')) then
+    d := d - 1;
+  end if;
+  while exists (select 1 from public.edz_ledger where user_id = p_user and reason = 'daily_checkin' and period = to_char(d, 'YYYY-MM-DD')) loop
+    n := n + 1;
+    d := d - 1;
+  end loop;
+  return n;
+end;
+$$;
+revoke execute on function public.edz_streak(uuid) from public, anon, authenticated;
+
+-- Summary: same as before + streak and donated flag
+create or replace function public.edz_summary()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_balance numeric;
+  v_today numeric;
+  v_higher bigint;
+  v_holders bigint;
+  v_series jsonb;
+  v_recent jsonb;
+begin
+  if v_uid is null then
+    raise exception 'not authenticated';
+  end if;
+
+  select coalesce(sum(amount), 0) into v_balance from public.edz_ledger where user_id = v_uid;
+  select coalesce(sum(amount), 0) into v_today from public.edz_ledger
+  where user_id = v_uid and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc';
+
+  with totals as (select user_id, sum(amount) as total from public.edz_ledger group by user_id)
+  select count(*) filter (where total > v_balance), count(*) into v_higher, v_holders from totals;
+
+  select coalesce(jsonb_agg(coalesce(s.total, 0) order by d.day), '[]'::jsonb) into v_series
+  from generate_series((now() at time zone 'utc')::date - 13, (now() at time zone 'utc')::date, interval '1 day') as d(day)
+  left join (
+    select (created_at at time zone 'utc')::date as day, sum(amount) as total
+    from public.edz_ledger where user_id = v_uid
+    group by 1
+  ) s on s.day = d.day::date;
+
+  select coalesce(jsonb_agg(r), '[]'::jsonb) into v_recent from (
+    select amount, reason, created_at from public.edz_ledger
+    where user_id = v_uid order by created_at desc, id desc limit 12
+  ) r;
+
+  return jsonb_build_object(
+    'balance', v_balance,
+    'today', v_today,
+    'rank', v_higher + 1,
+    'holders', v_holders,
+    'top_pct', case when v_holders > 0 then greatest(1, ceil(100.0 * (v_higher + 1) / v_holders)) else 100 end,
+    'series', v_series,
+    'recent', v_recent,
+    'streak', public.edz_streak(v_uid),
+    'donated', exists (select 1 from public.edz_ledger where user_id = v_uid and reason = 'donation')
+  );
+end;
+$$;
+
+-- Check-in: +2 a day, +5 every 7 consecutive days
+create or replace function public.edz_checkin()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_streak integer;
+begin
+  if v_uid is null then
+    raise exception 'not authenticated';
+  end if;
+  if public.edz_award(v_uid, 2, 'daily_checkin', '', to_char(now() at time zone 'utc', 'YYYY-MM-DD')) then
+    v_streak := public.edz_streak(v_uid);
+    if v_streak > 0 and v_streak % 7 = 0 then
+      perform public.edz_award(v_uid, 5, 'streak_7', '', to_char(now() at time zone 'utc', 'YYYY-MM-DD'));
+    end if;
+  end if;
+  return public.edz_summary();
+end;
+$$;
+
+revoke execute on function public.edz_summary() from public, anon;
+revoke execute on function public.edz_checkin() from public, anon;
+grant execute on function public.edz_summary() to authenticated;
+grant execute on function public.edz_checkin() to authenticated;
+
+-- =====================================================================
+-- FILE: 20261130f_anti_abuse.sql
+-- =====================================================================
+-- =====================================================================
+-- EasyDropZone — anti-abuse limits
+-- Safe to run more than once. Run AFTER 20261130e_donations_streak.sql.
+--
+-- Hard limits (enforced by the database, also against scripts):
+--   100 projects per user, 20 new projects per hour
+--   50 tasks per project, 10 links and 10 wallets per project
+--   description up to 1000 characters, notes up to 5000
+--
+-- $EDZ completion bonus (+10) now requires REAL content:
+--   description of at least 10 characters, at least one http(s) link,
+--   at least one valid EVM or Solana address, at least one task
+-- and is limited to 5 per UTC day and to the first 50 projects of an account.
+-- Projects completed after the daily cap get the bonus on a later day
+-- (re-checked at the daily check-in).
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- Limits on projects
+-- ---------------------------------------------------------------------
+create or replace function public.edz_limits_project()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    -- the creation time is decided by the server, never by the client
+    new.created_at := now();
+    if (select count(*) from public.projects where user_id = new.user_id) >= 100 then
+      raise exception 'limit_projects: you can have at most 100 projects' using errcode = 'P0001';
+    end if;
+    if (select count(*) from public.projects where user_id = new.user_id and created_at > now() - interval '1 hour') >= 20 then
+      raise exception 'limit_projects_hour: at most 20 new projects per hour' using errcode = 'P0001';
+    end if;
+  end if;
+  if public.edz_len(to_jsonb(new.links)) > 10 then
+    raise exception 'limit_links: at most 10 links per project' using errcode = 'P0001';
+  end if;
+  if public.edz_len(to_jsonb(new.wallets)) > 10 then
+    raise exception 'limit_wallets: at most 10 wallets per project' using errcode = 'P0001';
+  end if;
+  if char_length(coalesce(new.project_description, '')) > 1000 then
+    raise exception 'limit_text: description too long (max 1000 characters)' using errcode = 'P0001';
+  end if;
+  if char_length(coalesce(new.notes, '')) > 5000 then
+    raise exception 'limit_text: notes too long (max 5000 characters)' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists edz_limits_project on public.projects;
+create trigger edz_limits_project
+  before insert or update on public.projects
+  for each row execute function public.edz_limits_project();
+
+-- ---------------------------------------------------------------------
+-- Limits on tasks
+-- ---------------------------------------------------------------------
+create or replace function public.edz_limits_task()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select count(*) from public.tasks where project_id = new.project_id) >= 50 then
+    raise exception 'limit_tasks: at most 50 tasks per project' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists edz_limits_task on public.tasks;
+create trigger edz_limits_task
+  before insert on public.tasks
+  for each row execute function public.edz_limits_task();
+
+-- ---------------------------------------------------------------------
+-- Completion bonus: real content + caps
+-- ---------------------------------------------------------------------
+create or replace function public.edz_eval_project(p_id text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  p record;
+begin
+  select pr.user_id, pr.project_description, to_jsonb(pr.links) as links, to_jsonb(pr.wallets) as wallets
+    into p
+  from public.projects pr
+  where pr.id::text = p_id;
+  if not found then
+    return;
+  end if;
+
+  -- already paid for this project
+  if exists (select 1 from public.edz_ledger where user_id = p.user_id and reason = 'project_complete' and ref = p_id) then
+    return;
+  end if;
+
+  -- real content
+  if char_length(btrim(coalesce(p.project_description, ''))) < 10 then return; end if;
+  if jsonb_typeof(p.links) <> 'array' or not exists (
+    select 1 from jsonb_array_elements_text(p.links) l(v) where l.v ~* '^https?://[^\s/]+\.[^\s/]+'
+  ) then return; end if;
+  if jsonb_typeof(p.wallets) <> 'array' or not exists (
+    select 1 from jsonb_array_elements_text(p.wallets) w(v)
+    where w.v ~ '^0x[0-9a-fA-F]{40}$' or w.v ~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$'
+  ) then return; end if;
+  if not exists (select 1 from public.tasks t where t.project_id::text = p_id) then return; end if;
+
+  -- caps: 5 per UTC day, first 50 completed projects of the account
+  if (select count(*) from public.edz_ledger
+      where user_id = p.user_id and reason = 'project_complete'
+        and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc') >= 5 then
+    return;
+  end if;
+  if (select count(*) from public.edz_ledger where user_id = p.user_id and reason = 'project_complete') >= 50 then
+    return;
+  end if;
+
+  perform public.edz_award(p.user_id, 10, 'project_complete', p_id, '');
+end;
+$$;
+revoke execute on function public.edz_eval_project(text) from public, anon, authenticated;
+
+-- Daily check-in also pays completion bonuses held back by the daily cap.
+create or replace function public.edz_checkin()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_streak integer;
+  pr record;
+begin
+  if v_uid is null then
+    raise exception 'not authenticated';
+  end if;
+  if public.edz_award(v_uid, 2, 'daily_checkin', '', to_char(now() at time zone 'utc', 'YYYY-MM-DD')) then
+    v_streak := public.edz_streak(v_uid);
+    if v_streak > 0 and v_streak % 7 = 0 then
+      perform public.edz_award(v_uid, 5, 'streak_7', '', to_char(now() at time zone 'utc', 'YYYY-MM-DD'));
+    end if;
+    for pr in
+      select p.id::text as id from public.projects p
+      where p.user_id = v_uid
+        and not exists (select 1 from public.edz_ledger l where l.user_id = v_uid and l.reason = 'project_complete' and l.ref = p.id::text)
+      order by p.created_at
+      limit 20
+    loop
+      perform public.edz_eval_project(pr.id);
+    end loop;
+  end if;
+  return public.edz_summary();
+end;
+$$;
+revoke execute on function public.edz_checkin() from public, anon;
+grant execute on function public.edz_checkin() to authenticated;

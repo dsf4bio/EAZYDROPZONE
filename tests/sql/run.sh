@@ -22,6 +22,9 @@ PSQL=(psql -h "$TMP" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130d_edz_project_created.sql"   # idempotent
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130e_donations_streak.sql"
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130e_donations_streak.sql"   # idempotent
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130f_anti_abuse.sql"
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261130f_anti_abuse.sql"   # idempotent
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/edz_checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/donation_checks.sql"
+"${PSQL[@]}" -d t -f "$ROOT/tests/sql/abuse_checks.sql"
