@@ -16,6 +16,8 @@ export const RULES = [
   ['project_complete', 10, 'Complete project card: description, link, wallet and at least one task', 'per project'],
   ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
   ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
+  ['streak_7', 5, '7-day check-in streak', 'every 7 days in a row'],
+  ['donation', 100, 'Support the project (BTC or ETH, verified on-chain)', 'once per account'],
   ['project_removed', -10, 'Delete a completed project', 'claw-back'],
   ['project_created_removed', -2, 'Delete a project', 'claw-back'],
 ];
@@ -26,6 +28,8 @@ REASON.wallet_added = 'Wallet linked';
 REASON.daily_checkin = 'Daily check-in';
 REASON.project_removed = 'Completed project deleted';
 REASON.project_created = 'Project created';
+REASON.streak_7 = '7-day streak bonus';
+REASON.donation = 'Donation, thank you!';
 REASON.project_created_removed = 'Project deleted';
 
 const fmt = (n, d = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -90,6 +94,7 @@ function build() {
   nodes.counter = el('span', { class: 'edz-amount', 'aria-live': 'polite' }, '0.00');
   nodes.today = el('span', { class: 'edz-today' });
   nodes.level = el('span', { class: 'edz-level' });
+  nodes.streak = el('span', { class: 'edz-streak', title: 'Days in a row you opened the dashboard' });
   nodes.bar = el('span', { class: 'edz-bar-fill' });
   nodes.next = el('span', { class: 'edz-next' });
   nodes.rank = el('b', {});
@@ -116,7 +121,7 @@ function build() {
       el('div', { class: 'edz-text' },
         el('span', { class: 'edz-label' }, '$EDZ points'),
         el('div', { class: 'edz-row' }, nodes.counter, el('span', { class: 'edz-sym' }, '$EDZ')),
-        el('div', { class: 'edz-row small' }, nodes.today, nodes.level))),
+        el('div', { class: 'edz-row small' }, nodes.today, nodes.streak, nodes.level))),
     el('div', { class: 'edz-side' },
       el('div', { class: 'edz-progress' },
         el('div', { class: 'edz-bar' }, nodes.bar),
@@ -139,6 +144,10 @@ function render(first) {
   nodes.today.textContent = `${today >= 0 ? '+' : ''}${fmt(today, 0)} today`;
   nodes.today.classList.toggle('zero', today === 0);
 
+  const streak = Number(s.streak || 0);
+  nodes.streak.textContent = streak ? `🔥 ${streak}-day streak` : '';
+  nodes.streak.hidden = !streak;
+
   const lvl = levelOf(balance);
   nodes.level.textContent = `Level ${lvl.index} · ${lvl.name}`;
   nodes.bar.style.width = `${Math.round(lvl.progress * 100)}%`;
@@ -150,7 +159,10 @@ function render(first) {
   nodes.spark.innerHTML = `<defs><linearGradient id="edzg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd76a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient></defs>
     <path d="${area}" fill="url(#edzg)"/><path class="edz-line" d="${line}" fill="none" stroke="#ffd76a" stroke-width="2.2" stroke-linejoin="round"/>
     <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="#ffd76a" class="edz-dot"/>`;
+  document.dispatchEvent(new CustomEvent('edz:update', { detail: s }));
 }
+
+export const getEdzSummary = () => state.summary;
 
 let raf = 0;
 function animateCounter(from, to, ms) {

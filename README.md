@@ -25,6 +25,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261130b_auto_fill.sql` (colonne opzionali per il logo)
    - `supabase/migrations/20261130c_edz_points.sql` (punti $EDZ)
    - `supabase/migrations/20261130d_edz_project_created.sql` (+2 per ogni nuovo progetto)
+   - `supabase/migrations/20261130e_donations_streak.sql` (donazioni e serie giornaliera)
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
 2. **Login con wallet** — *Authentication → Sign In / Providers → Web3 Wallet*: attiva **Ethereum** e **Solana** (sono due interruttori separati).
 3. **URL consentiti** — *Authentication → URL Configuration*:
@@ -45,9 +46,29 @@ Ogni azione nella dashboard fa guadagnare punti **$EDZ**, mostrati nel contatore
 | Scheda progetto completa (descrizione, link, wallet, almeno un task) | +10 per progetto |
 | Task spuntato | +1 (max 30 al giorno) |
 | Wallet collegato | +3 (max 10 wallet) |
+| 7 giorni consecutivi di accesso | +5 ogni 7 giorni |
+| Donazione BTC o ETH verificata on-chain | +100 (una volta per account) |
 | Progetto cancellato | restituisce i punti che aveva dato (−2, e −10 se era completo) |
 
 I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz_points.sql`): il browser non può scriverli. Ogni movimento è registrato in `edz_ledger`. I $EDZ non hanno valore economico e non garantiscono un token futuro.
+
+## Donazioni (+100 $EDZ)
+
+Nella dashboard la sezione **Support EasyDropZone** mostra gli indirizzi BTC ed ETH con copia e QR code.
+- **ETH** (Ethereum, Base, Arbitrum, Optimism): dona con un clic dal wallet; la transazione viene verificata in automatico.
+- **BTC**: si invia all'indirizzo (QR) e si incolla l'ID della transazione.
+
+La verifica la fa la Edge Function `supabase/functions/verify-donation`: controlla on-chain destinatario, importo minimo (0.001 ETH / 0.00005 BTC), esito e, per ETH, che il mittente sia un wallet dell'utente. Ogni transazione vale una sola volta; il bonus +100 è **una volta per account**.
+
+Attivazione (una volta):
+1. SQL Editor: esegui `supabase/migrations/20261130e_donations_streak.sql`.
+2. Supabase → **Edge Functions** → *Deploy a new function* → *Via Editor*, nome `verify-donation`, incolla il contenuto di `supabase/functions/verify-donation/single-file.ts` e premi *Deploy*. Lascia attiva l'opzione *Verify JWT*.
+   In alternativa con la CLI: `supabase functions deploy verify-donation`.
+3. Facoltativo (*Edge Functions → Secrets*): `DONATION_BTC`, `DONATION_EVM`, `MIN_DONATION_WEI`, `MIN_DONATION_SATS`, `RPC_ETHEREUM`, `RPC_BASE`, `RPC_ARBITRUM`, `RPC_OPTIMISM`.
+
+Test della logica di verifica: `node --experimental-strip-types tests/functions/verify.test.mjs`.
+
+> Dare punti in cambio di una donazione, se i punti diventassero un token, può essere considerato una vendita di token (in UE: MiCA). Il bonus è fisso e una volta per account, e i $EDZ sono dichiarati senza valore; prima di un eventuale token serve un parere legale.
 
 ## SEO
 
@@ -65,6 +86,8 @@ assets/js/data.js       accesso al database
 assets/js/tasks.js      logica dei task ricorrenti, streak e task comuni
 assets/js/dashboard.js  interfaccia della dashboard
 assets/js/edz.js        contatore dei punti $EDZ
+assets/js/support.js    sezione donazioni BTC/ETH
+assets/js/guide.js      primi passi, aiuto to-do, export calendario
 supabase/migrations/    schema del database e regole di sicurezza
 tests/                  test della migrazione (Postgres) e test nel browser (Playwright)
 ```
