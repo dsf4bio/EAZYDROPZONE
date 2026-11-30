@@ -1,17 +1,17 @@
-import { supabase } from './supabase.js?v=202611302040';
-import { LOGIN_PAGE } from './config.js?v=202611302040';
+import { supabase } from './supabase.js?v=202611302110';
+import { LOGIN_PAGE } from './config.js?v=202611302110';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202611302040';
-import * as db from './data.js?v=202611302040';
-import { initEdz, refreshEdz, getEdzSummary } from './edz.js?v=202611302040';
-import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202611302040';
-import { initSupport } from './support.js?v=202611302040';
+} from './ui.js?v=202611302110';
+import * as db from './data.js?v=202611302110';
+import { initEdz, refreshEdz, getEdzSummary } from './edz.js?v=202611302110';
+import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202611302110';
+import { initSupport } from './support.js?v=202611302110';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202611302040';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js?v=202611302040';
+} from './tasks.js?v=202611302110';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js?v=202611302110';
 
 // ---------------------------------------------------------------------
 // Config
@@ -67,7 +67,7 @@ async function boot() {
   }
 
   $('loading').remove();
-  ['stats', 'today-row', 'projects-section'].forEach((id) => { $(id).hidden = false; });
+  $('layout').hidden = false;
   $('app').setAttribute('aria-busy', 'false');
   renderAll();
   setupSupport();
@@ -93,6 +93,7 @@ function setupChrome() {
   $('today-help').addEventListener('click', openTodayHelp);
   $('cal-slot').appendChild(calendarButton(state, () => toast('No deadlines yet. Add a date in a project (Edit, More details).', 'info', 5000)));
   $('btn-new').append(icon('plus', 16), 'New project');
+  document.querySelectorAll('[data-icon]').forEach((n) => n.appendChild(icon(n.dataset.icon, 16)));
   $('btn-logout').appendChild(icon('logout'));
 
   const who = state.loginWallet?.address || state.user.email || 'Account';
@@ -146,7 +147,6 @@ function scrollToSupport() {
 }
 
 function setupSupport() {
-  $('support').hidden = false;
   support = initSupport($('support'), {
     onDonated: () => refreshEdz(),
     getState: () => state,
@@ -483,19 +483,22 @@ function section(title, aside, ...content) {
 // ---------------------------------------------------------------------
 function completeness({ description, tasks, links, wallets }) {
   const items = [
-    ['Description', !!(description || '').trim()],
+    ['Description (10+ characters)', (description || '').trim().length >= 10],
     ['At least one task', tasks > 0],
-    ['At least one link', links > 0],
-    ['At least one wallet', wallets > 0],
+    ['A web link (https://…)', links > 0],
+    ['A valid EVM or Solana wallet', wallets > 0],
   ];
   return { items, done: items.every(([, ok]) => ok) };
 }
+const validWallets = (list) => (list || []).filter((w) => detectChain(w)).length;
+const validLinks = (list) => (list || []).filter((l) => /^https?:\/\/[^\s/]+\.[^\s/]+/i.test(l)).length;
 
 function bonusBox(c, { compact = false } = {}) {
   return el('div', { class: `edz-bonus ${c.done ? 'done' : ''} ${compact ? 'compact' : ''}` },
     el('span', { class: 'edz-bonus-coin', 'aria-hidden': 'true' }, 'E'),
     el('div', { class: 'edz-bonus-body' },
-      el('strong', {}, c.done ? (compact ? 'Complete card · +10 $EDZ earned' : 'Complete card · +10 $EDZ on save') : 'Complete the card for +10 $EDZ'),
+      el('strong', {}, c.done ? (compact ? 'Complete card · +10 $EDZ' : 'Complete card · +10 $EDZ on save') : 'Complete the card for +10 $EDZ'),
+      c.done && !compact ? el('span', { class: 'edz-bonus-note' }, 'Up to 5 bonuses a day: extra ones are paid the next day.') : null,
       el('ul', {}, c.items.map(([label, ok]) => el('li', { class: ok ? 'ok' : '' }, ok ? '✓ ' : '○ ', label)))));
 }
 
@@ -534,7 +537,7 @@ function openProject(project) {
             el('span', { class: `badge status-${p.status}` }, st.label),
             p.chain ? el('span', { class: 'badge' }, p.chain) : null))),
       p.project_description ? el('p', { class: 'view-desc' }, p.project_description) : null,
-      bonusBox(completeness({ description: p.project_description, tasks: tasks.length, links: links.length, wallets: (p.wallets || []).length }), { compact: true }),
+      bonusBox(completeness({ description: p.project_description, tasks: tasks.length, links: validLinks(p.links), wallets: validWallets(p.wallets) }), { compact: true }),
       section('Tasks', tasks.length ? `${done}/${tasks.length} done` : null,
         tasks.length
           ? el('div', { class: 'task-list' }, tasks.map((t) => taskRow(t, { onChange: draw })))
@@ -700,8 +703,8 @@ function openProjectForm(project = null) {
   const updateBonus = () => setChildren(bonusSlot, bonusBox(completeness({
     description: description.value,
     tasks: tasks.rows().length,
-    links: links.values().filter((l) => safeUrl(l)).length,
-    wallets: wallets.values().length,
+    links: validLinks(links.values().map((l) => safeUrl(l)).filter(Boolean)),
+    wallets: validWallets(wallets.values()),
   })));
   form.insertBefore(bonusSlot, form.querySelector('details.more'));
   updateBonus();

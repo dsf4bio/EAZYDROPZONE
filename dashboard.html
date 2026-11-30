@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=202611302040" />
-  <link rel="stylesheet" href="/assets/css/dashboard.css?v=202611302040" />
+  <link rel="stylesheet" href="/assets/css/app.css?v=202611302110" />
+  <link rel="stylesheet" href="/assets/css/dashboard.css?v=202611302110" />
 </head>
 <body>
   <div class="scene" aria-hidden="true">
@@ -46,40 +46,50 @@
 
     <section class="edz" id="edz" aria-label="$EDZ points" hidden></section>
 
-    <section class="panel guide" id="guide" hidden></section>
+    <div class="layout" id="layout" hidden>
+      <div class="main-col">
+        <section class="panel sec sec-guide guide" id="guide" hidden></section>
 
-    <section class="stats" id="stats" hidden></section>
+        <section class="stats" id="stats"></section>
 
-    <section class="row-2" id="today-row" hidden>
-      <div class="panel">
-        <div class="panel-head">
-          <h2>To do today <button class="help-btn" id="today-help" type="button" aria-label="How the to-do list works" title="How the to-do list works">?</button></h2>
-          <span class="muted small" id="today-sub"></span>
-        </div>
-        <div id="today-list" class="today-list"></div>
+        <section class="panel sec sec-projects projects" id="projects-section" aria-labelledby="projects-title">
+          <header class="sec-head">
+            <span class="sec-icon" data-icon="grid"></span>
+            <h2 id="projects-title">Projects <span class="count" id="project-count"></span></h2>
+            <button class="btn btn-primary btn-sm sec-action" id="btn-new" type="button"></button>
+          </header>
+          <div class="filters">
+            <div class="chips" id="status-chips" role="tablist" aria-label="Filter by status"></div>
+            <select id="chain-filter" class="input select-sm" aria-label="Filter by chain"></select>
+          </div>
+          <div class="project-grid" id="project-grid"></div>
+        </section>
       </div>
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Upcoming</h2>
-          <span class="panel-tools"><span class="muted small">next 30 days</span><span id="cal-slot"></span></span>
-        </div>
-        <div id="upcoming-list" class="upcoming-list"></div>
-      </div>
-    </section>
 
-    <section class="projects" id="projects-section" hidden>
-      <div class="section-head">
-        <h2>Projects <span class="count" id="project-count"></span></h2>
-        <div class="filters">
-          <div class="chips" id="status-chips" role="tablist" aria-label="Filter by status"></div>
-          <select id="chain-filter" class="input select-sm" aria-label="Filter by chain"></select>
-          <button class="btn btn-primary" id="btn-new" type="button"></button>
-        </div>
-      </div>
-      <div class="project-grid" id="project-grid"></div>
-    </section>
+      <aside class="side-col" aria-label="Today, deadlines and support">
+        <section class="panel sec sec-todo" id="today-row" aria-labelledby="todo-title">
+          <header class="sec-head">
+            <span class="sec-icon" data-icon="check"></span>
+            <h2 id="todo-title">To do today</h2>
+            <button class="help-btn" id="today-help" type="button" aria-label="How the to-do list works" title="How the to-do list works">?</button>
+            <span class="sec-sub" id="today-sub"></span>
+          </header>
+          <div id="today-list" class="today-list"></div>
+        </section>
 
-    <section class="panel support" id="support" aria-label="Support the project" hidden></section>
+        <section class="panel sec sec-upcoming" aria-labelledby="upcoming-title">
+          <header class="sec-head">
+            <span class="sec-icon" data-icon="clock"></span>
+            <h2 id="upcoming-title">Upcoming</h2>
+            <span class="sec-sub">30 days</span>
+          </header>
+          <div id="upcoming-list" class="upcoming-list"></div>
+          <div class="sec-foot" id="cal-slot"></div>
+        </section>
+
+        <section class="panel sec sec-support support" id="support" aria-label="Support the project"></section>
+      </aside>
+    </div>
   </main>
 
   <footer class="dash-foot">
@@ -105,7 +115,7 @@
   <datalist id="task-suggestions"></datalist>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
-  <script src="/assets/vendor/qrcode.js?v=202611302040" defer></script>
-  <script type="module" src="/assets/js/dashboard.js?v=202611302040"></script>
+  <script src="/assets/vendor/qrcode.js?v=202611302110" defer></script>
+  <script type="module" src="/assets/js/dashboard.js?v=202611302110"></script>
 </body>
 </html>

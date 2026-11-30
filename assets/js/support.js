@@ -1,8 +1,8 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +100 $EDZ once.
-import { supabase } from './supabase.js?v=202611302040';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202611302040';
-import { getEvmWallets } from './wallets.js?v=202611302040';
+import { supabase } from './supabase.js?v=202611302110';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202611302110';
+import { getEvmWallets } from './wallets.js?v=202611302110';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -61,40 +61,41 @@ function qr(text, size = 148) {
   return box;
 }
 
-function addressTile(kind) {
+function addressRow(kind) {
   const address = kind === 'btc' ? DONATION.btc : DONATION.evm;
-  const label = kind === 'btc' ? 'Bitcoin' : 'Ethereum · Base · Arbitrum · Optimism';
-  const qrBox = el('div', { class: 'tile-qr', hidden: true }, qr(kind === 'btc' ? `bitcoin:${address}` : address));
+  const label = kind === 'btc' ? 'Bitcoin' : 'Ethereum & L2s';
+  const qrBox = el('div', { class: 'tile-qr', hidden: true }, qr(kind === 'btc' ? `bitcoin:${address}` : address, 132));
+  const qrBtn = el('button', {
+    class: 'icon-btn', type: 'button', 'aria-label': 'QR code', title: 'QR code',
+    onclick: () => { qrBox.hidden = !qrBox.hidden; qrBtn.classList.toggle('on', !qrBox.hidden); },
+  }, icon('eye', 15));
   return el('div', { class: `tile tile-${kind}` },
-    coin(kind),
-    el('div', { class: 'tile-body' },
-      el('span', { class: 'tile-label' }, label),
-      el('span', { class: 'tile-addr mono', title: address }, address),
-      el('div', { class: 'tile-actions' },
-        el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(address) }, icon('copy', 14), 'Copy'),
-        el('button', {
-          class: 'btn btn-sm btn-ghost', type: 'button',
-          onclick: (e) => { qrBox.hidden = !qrBox.hidden; e.currentTarget.lastChild.textContent = qrBox.hidden ? 'QR code' : 'Hide QR'; },
-        }, icon('eye', 14), 'QR code'),
-        kind === 'btc'
-          ? el('button', { class: 'btn btn-sm btn-primary', type: 'button', onclick: openBtc }, 'I sent BTC')
-          : el('button', { class: 'btn btn-sm btn-primary', type: 'button', onclick: openEth }, 'Donate ETH')),
-      qrBox));
+    el('div', { class: 'tile-row' },
+      coin(kind),
+      el('div', { class: 'tile-body' },
+        el('span', { class: 'tile-label' }, label),
+        el('span', { class: 'tile-addr mono', title: address, 'data-address': address }, shortAddress(address))),
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': `Copy ${kind.toUpperCase()} address`, title: 'Copy address', onclick: () => copyText(address) }, icon('copy', 15)),
+      qrBtn,
+      kind === 'btc'
+        ? el('button', { class: 'btn btn-sm', type: 'button', onclick: openBtc }, 'I sent BTC')
+        : el('button', { class: 'btn btn-sm', type: 'button', 'aria-label': 'Donate ETH', onclick: openEth }, 'Donate')),
+    qrBox);
 }
 
 function renderCard(container, donated) {
   container.replaceChildren(
-    el('div', { class: 'support-head' },
-      el('div', {},
-        el('h2', {}, 'Support EasyDropZone'),
-        el('p', { class: 'muted' }, 'EasyDropZone is free. A donation keeps it online and growing.')),
+    el('header', { class: 'sec-head' },
+      el('span', { class: 'sec-icon' }, icon('heart', 16)),
+      el('h2', {}, 'Support'),
       donated
-        ? el('span', { class: 'support-badge done' }, '✓ Thank you! +100 $EDZ earned')
-        : el('span', { class: 'support-badge' }, el('span', { class: 'mini-coin' }, 'E'), '+100 $EDZ for your first donation')),
-    el('div', { class: 'tiles' }, addressTile('eth'), addressTile('btc')),
+        ? el('span', { class: 'support-badge done' }, '✓ +100 earned')
+        : el('span', { class: 'support-badge', title: 'Once per account, after on-chain verification' }, el('span', { class: 'mini-coin' }, 'E'), '+100 $EDZ')),
+    el('p', { class: 'support-intro' }, donated ? 'Thank you for keeping EasyDropZone free!' : 'EasyDropZone is free. A small donation keeps it online.'),
+    el('div', { class: 'tiles' }, addressRow('eth'), addressRow('btc')),
     el('p', { class: 'support-note' },
-      `The bonus is given once per account, after the donation is verified on-chain (min ${DONATION.minEth} ETH or ${DONATION.minBtc} BTC). `
-      + 'Donations are voluntary and non-refundable; $EDZ points have no monetary value.'),
+      `Bonus once per account after on-chain verification (min ${DONATION.minEth} ETH / ${DONATION.minBtc} BTC). `
+      + 'Donations are voluntary; $EDZ have no monetary value.'),
   );
 }
 

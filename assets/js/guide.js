@@ -1,6 +1,6 @@
 // Getting started checklist, "how the to-do list works" help and calendar export.
-import { el, icon, openModal } from './ui.js?v=202611302040';
-import { isDone } from './tasks.js?v=202611302040';
+import { el, icon, openModal } from './ui.js?v=202611302110';
+import { isDone } from './tasks.js?v=202611302110';
 
 const DISMISS_KEY = 'edz:guide-dismissed';
 
@@ -29,10 +29,10 @@ export function renderGuide(container, { state, summary, actions }) {
   }
   container.hidden = false;
   container.replaceChildren(
-    el('div', { class: 'guide-head' },
-      el('div', {},
-        el('h2', {}, 'Getting started'),
-        el('span', { class: 'muted small' }, `${doneCount} of ${steps.length} done · each step earns $EDZ`)),
+    el('header', { class: 'sec-head' },
+      el('span', { class: 'sec-icon' }, icon('flame', 16)),
+      el('h2', {}, 'Getting started'),
+      el('span', { class: 'sec-sub guide-sub' }, `${doneCount} of ${steps.length} done · each step earns $EDZ`),
       el('button', {
         class: 'btn btn-sm btn-ghost', type: 'button',
         onclick: () => { try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignore */ } container.hidden = true; },

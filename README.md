@@ -26,6 +26,9 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261130c_edz_points.sql` (punti $EDZ)
    - `supabase/migrations/20261130d_edz_project_created.sql` (+2 per ogni nuovo progetto)
    - `supabase/migrations/20261130e_donations_streak.sql` (donazioni e serie giornaliera)
+   - `supabase/migrations/20261130f_anti_abuse.sql` (limiti anti-abuso)
+
+   Oppure, in un colpo solo: `supabase/all_migrations.sql` (tutte, in ordine).
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
 2. **Login con wallet** — *Authentication → Sign In / Providers → Web3 Wallet*: attiva **Ethereum** e **Solana** (sono due interruttori separati).
 3. **URL consentiti** — *Authentication → URL Configuration*:
@@ -43,7 +46,7 @@ Ogni azione nella dashboard fa guadagnare punti **$EDZ**, mostrati nel contatore
 | Benvenuto (primo accesso) | +25 |
 | Apertura della dashboard | +2 al giorno |
 | Nuovo progetto | +2 (max 10 al giorno) |
-| Scheda progetto completa (descrizione, link, wallet, almeno un task) | +10 per progetto |
+| Scheda progetto completa (descrizione di almeno 10 caratteri, link web, wallet valido, almeno un task) | +10 (max 5 al giorno, prime 50 schede) |
 | Task spuntato | +1 (max 30 al giorno) |
 | Wallet collegato | +3 (max 10 wallet) |
 | 7 giorni consecutivi di accesso | +5 ogni 7 giorni |
@@ -51,6 +54,9 @@ Ogni azione nella dashboard fa guadagnare punti **$EDZ**, mostrati nel contatore
 | Progetto cancellato | restituisce i punti che aveva dato (−2, e −10 se era completo) |
 
 I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz_points.sql`): il browser non può scriverli. Ogni movimento è registrato in `edz_ledger`. I $EDZ non hanno valore economico e non garantiscono un token futuro.
+
+### Limiti anti-abuso (nel database)
+100 schede per utente, 20 nuove schede all'ora, 50 task per scheda, 10 link e 10 wallet per scheda. La data di creazione la decide il server. I bonus +10 oltre il limite giornaliero vengono pagati all'apertura della dashboard nei giorni successivi.
 
 ## Donazioni (+100 $EDZ)
 

@@ -1,8 +1,8 @@
 // $EDZ points: the counter at the top of the dashboard.
 // Points are computed by the database (see supabase/migrations/*edz_points.sql);
 // this module only reads the summary and animates it.
-import { supabase } from './supabase.js?v=202611302040';
-import { el, icon, openModal, formatDate } from './ui.js?v=202611302040';
+import { supabase } from './supabase.js?v=202611302110';
+import { el, icon, openModal, formatDate } from './ui.js?v=202611302110';
 
 const LEVELS = [
   [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
@@ -13,7 +13,7 @@ export const RULES = [
   ['welcome', 25, 'Welcome bonus', 'once'],
   ['daily_checkin', 2, 'Open the dashboard', 'once a day'],
   ['project_created', 2, 'Create a project', 'max 10 a day'],
-  ['project_complete', 10, 'Complete project card: description, link, wallet and at least one task', 'per project'],
+  ['project_complete', 10, 'Complete project card: real description, web link, valid wallet and a task', 'max 5 a day, first 50 projects'],
   ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
   ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
   ['streak_7', 5, '7-day check-in streak', 'every 7 days in a row'],
