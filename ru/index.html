@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EasyDropZone · Бесплатный трекер аирдропов для EVM и Solana</title>
+  <meta name="description" content="Отслеживайте криптовалютные аирдропы, программы поинтов, ежедневные задания, снапшоты и клеймы в одной бесплатной панели. Вход через MetaMask или Phantom без регистрации." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://eazydropzone.vercel.app/ru" />
+  <link rel="alternate" hreflang="en" href="https://eazydropzone.vercel.app/" />
+  <link rel="alternate" hreflang="it" href="https://eazydropzone.vercel.app/it" />
+  <link rel="alternate" hreflang="es" href="https://eazydropzone.vercel.app/es" />
+  <link rel="alternate" hreflang="pt" href="https://eazydropzone.vercel.app/pt" />
+  <link rel="alternate" hreflang="fr" href="https://eazydropzone.vercel.app/fr" />
+  <link rel="alternate" hreflang="de" href="https://eazydropzone.vercel.app/de" />
+  <link rel="alternate" hreflang="tr" href="https://eazydropzone.vercel.app/tr" />
+  <link rel="alternate" hreflang="ru" href="https://eazydropzone.vercel.app/ru" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://eazydropzone.vercel.app/zh" />
+  <link rel="alternate" hreflang="ko" href="https://eazydropzone.vercel.app/ko" />
+  <link rel="alternate" hreflang="ja" href="https://eazydropzone.vercel.app/ja" />
+  <link rel="alternate" hreflang="vi" href="https://eazydropzone.vercel.app/vi" />
+  <link rel="alternate" hreflang="id" href="https://eazydropzone.vercel.app/id" />
+  <link rel="alternate" hreflang="x-default" href="https://eazydropzone.vercel.app/" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="EasyDropZone" />
+  <meta name="apple-mobile-web-app-title" content="EasyDropZone" />
+
+  <!-- Open Graph / social previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EasyDropZone" />
+  <meta property="og:title" content="EasyDropZone · Бесплатный трекер аирдропов для EVM и Solana" />
+  <meta property="og:description" content="Отслеживайте криптовалютные аирдропы, программы поинтов, ежедневные задания, снапшоты и клеймы в одной бесплатной панели. Вход через MetaMask или Phantom без регистрации." />
+  <meta property="og:url" content="https://eazydropzone.vercel.app/ru" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="pt_BR" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta property="og:locale:alternate" content="de_DE" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:locale:alternate" content="ja_JP" />
+  <meta property="og:locale:alternate" content="vi_VN" />
+  <meta property="og:locale:alternate" content="id_ID" />
+  <meta property="og:image" content="https://eazydropzone.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="EasyDropZone: Не пропустите ни один аирдроп." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EasyDropZone · Бесплатный трекер аирдропов для EVM и Solana" />
+  <meta name="twitter:description" content="Отслеживайте криптовалютные аирдропы, программы поинтов, ежедневные задания, снапшоты и клеймы в одной бесплатной панели. Вход через MetaMask или Phantom без регистрации." />
+  <meta name="twitter:image" content="https://eazydropzone.vercel.app/og-image.png" />
+
+  <!-- icons / app -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/landing.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://eazydropzone.vercel.app/#organization",
+      "name": "EasyDropZone",
+      "alternateName": [
+        "EazyDropZone",
+        "Easy Drop Zone",
+        "Eazy Drop Zone",
+        "EasyDropZone airdrop tracker"
+      ],
+      "url": "https://eazydropzone.vercel.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://eazydropzone.vercel.app/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://eazydropzone.vercel.app/#website",
+      "name": "EasyDropZone",
+      "alternateName": [
+        "EazyDropZone",
+        "Easy Drop Zone",
+        "Eazy Drop Zone",
+        "EasyDropZone airdrop tracker"
+      ],
+      "url": "https://eazydropzone.vercel.app/",
+      "publisher": {
+        "@id": "https://eazydropzone.vercel.app/#organization"
+      },
+      "inLanguage": [
+        "en",
+        "it",
+        "es",
+        "pt",
+        "fr",
+        "de",
+        "tr",
+        "ru",
+        "zh-Hans",
+        "ko",
+        "ja",
+        "vi",
+        "id"
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://eazydropzone.vercel.app/ru#app",
+      "name": "EasyDropZone",
+      "url": "https://eazydropzone.vercel.app/ru",
+      "description": "Отслеживайте криптовалютные аирдропы, программы поинтов, ежедневные задания, снапшоты и клеймы в одной бесплатной панели. Вход через MetaMask или Phantom без регистрации.",
+      "inLanguage": "ru",
+      "applicationCategory": "FinanceApplication",
+      "applicationSubCategory": "Crypto airdrop tracker",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires a browser wallet such as MetaMask or Phantom",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Ежедневные и еженедельные задания",
+        "Все сроки на одном экране",
+        "Кошельки EVM и Solana",
+        "Реальный результат",
+        "Статус каждого проекта",
+        "Экспорт данных"
+      ],
+      "image": "https://eazydropzone.vercel.app/og-image.png",
+      "publisher": {
+        "@id": "https://eazydropzone.vercel.app/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://eazydropzone.vercel.app/ru#webpage",
+      "url": "https://eazydropzone.vercel.app/ru",
+      "name": "EasyDropZone · Бесплатный трекер аирдропов для EVM и Solana",
+      "description": "Отслеживайте криптовалютные аирдропы, программы поинтов, ежедневные задания, снапшоты и клеймы в одной бесплатной панели. Вход через MetaMask или Phantom без регистрации.",
+      "inLanguage": "ru",
+      "isPartOf": {
+        "@id": "https://eazydropzone.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://eazydropzone.vercel.app/ru#app"
+      },
+      "primaryImageOfPage": "https://eazydropzone.vercel.app/og-image.png",
+      "dateModified": "2026-11-30"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://eazydropzone.vercel.app/ru#faq",
+      "inLanguage": "ru",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Что такое EasyDropZone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "EasyDropZone это бесплатная панель для отслеживания криптовалютных аирдропов и программ поинтов. Все проекты, задания, сроки и кошельки в одном месте, в сетях EVM и Solana."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Это бесплатно?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Да. EasyDropZone бесплатен, регистрация не нужна: ваш кошелёк и есть ваш аккаунт."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Безопасно ли подключать кошелёк?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Для входа нужно только подписать текстовое сообщение. Транзакции не отправляются, газ не списывается, доступа к средствам нет. Мы никогда не просим сид-фразу."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Какие кошельки и блокчейны поддерживаются?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack и другие браузерные кошельки в Ethereum, Base, Arbitrum, BNB Chain, других сетях EVM и в Solana."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Гарантирует ли EasyDropZone аирдропы?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. Сервис помогает организовать активность, но никто не может гарантировать аирдроп. Это не финансовый совет: перед клеймом всегда проверяйте официальные каналы."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Можно ли экспортировать данные?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Да. Проекты можно в любой момент скачать в файле CSV или как полную резервную копию JSON."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://eazydropzone.vercel.app/ru#howto",
+      "name": "Как это работает",
+      "inLanguage": "ru",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Подключите кошелёк",
+          "text": "Войдите через MetaMask, Rabby, Phantom или любой кошелёк EVM или Solana. Одна бесплатная подпись, никаких транзакций."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Добавьте проекты",
+          "text": "Создайте карточку для каждого аирдропа, который вы фармите: описание, задания, ссылки и кошельки."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Фармите каждый день",
+          "text": "Отмечайте ежедневные и еженедельные задания, держите серию и не пропускайте снапшоты и окна клейма."
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <!-- background: soft aurora + 3D coins and parachutes (decorative) -->
+  <div class="scene" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <canvas id="gl" class="gl"></canvas>
+  </div>
+
+  <main>
+    <div class="landing">
+      <section class="hero">
+        <div class="brand"><span class="brand-chute" id="brand-chute"></span>EasyDropZone</div>
+        <h1>
+          <span class="line">Не пропустите</span>
+          <span class="line glow">ни один аирдроп.</span>
+        </h1>
+        <p class="lead">Поинты, задания, снапшоты и клеймы всех ваших проектов в EVM и Solana в одной панели.</p>
+
+        <button class="btn btn-primary btn-connect" id="btn-connect" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">Подключить кошелёк</span>
+        </button>
+
+        <div class="chips">
+          <span class="pill"><span class="coin-dot eth" aria-hidden="true">Ξ</span>EVM</span>
+          <span class="pill"><span class="coin-dot sol" aria-hidden="true">◎</span>Solana</span>
+          <span class="pill"><span class="coin-dot gift" aria-hidden="true">🎁</span>Бесплатно</span>
+          <span class="pill"><span class="coin-dot ok" aria-hidden="true">✓</span>Без регистрации</span>
+        </div>
+      </section>
+
+      <!-- decorative live "claim" card -->
+      <section class="showcase" aria-hidden="true">
+        <div class="claim-card" id="claim-card">
+          <div class="cc-head">
+            <span class="cc-proj"><span class="cc-logo" id="cc-logo"></span>DROP Season 2</span>
+            <span class="cc-live"><span class="live-dot"></span>Claim live</span>
+          </div>
+
+          <div class="cc-label">Your allocation</div>
+          <div class="cc-amount"><span id="cc-counter">0.00</span><span class="cc-sym">$DROP</span></div>
+          <div class="cc-usd">≈ $<span id="cc-usd">0</span></div>
+
+          <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#00ffe0" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#00ffe0" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path class="spark-area" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6 L300 80 L0 80 Z" fill="url(#sg)" />
+            <path class="spark-line" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6" fill="none" stroke="#00ffe0" stroke-width="2.5" />
+            <circle class="spark-dot" cx="300" cy="6" r="4" fill="#00ffe0" />
+          </svg>
+
+          <div class="cc-stats">
+            <div><small>Points</small><b id="cc-points">125,400</b></div>
+            <div><small>Rank</small><b>Top 3%</b></div>
+            <div><small>Window closes</small><b id="cc-countdown">2d 14h</b></div>
+          </div>
+
+          <div class="cc-claim">
+            <span class="claim-btn" id="claim-btn"><span class="btn-shine"></span>Claim</span>
+            <span class="claim-ring"></span>
+          </div>
+
+          <div class="feed" id="feed"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="info">
+      <section class="block reveal" aria-labelledby="how-title">
+        <h2 id="how-title">Как это работает</h2>
+        <ol class="steps">
+          <li class="step"><span class="step-n">1</span><h3>Подключите кошелёк</h3><p>Войдите через MetaMask, Rabby, Phantom или любой кошелёк EVM или Solana. Одна бесплатная подпись, никаких транзакций.</p></li>
+          <li class="step"><span class="step-n">2</span><h3>Добавьте проекты</h3><p>Создайте карточку для каждого аирдропа, который вы фармите: описание, задания, ссылки и кошельки.</p></li>
+          <li class="step"><span class="step-n">3</span><h3>Фармите каждый день</h3><p>Отмечайте ежедневные и еженедельные задания, держите серию и не пропускайте снапшоты и окна клейма.</p></li>
+        </ol>
+      </section>
+
+      <section class="block reveal" aria-labelledby="features-title">
+        <h2 id="features-title">Всё для фарма аирдропов</h2>
+        <div class="features">
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><h3>Ежедневные и еженедельные задания</h3><p>Чек-листы, которые обновляются каждый день или неделю, и серии для регулярности.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><h3>Все сроки на одном экране</h3><p>Снапшоты, TGE и окна клейма на ближайшие 30 дней, по датам.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.2"/></svg></span><h3>Кошельки EVM и Solana</h3><p>Добавьте все адреса. Кошелёк для входа подтверждён, остальные только для просмотра.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><h3>Реальный результат</h3><p>Сравнивайте газ и комиссии с наградами и смотрите, сколько на самом деле принёс каждый аирдроп.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4 1-6.5 1-8.5Z"/></svg></span><h3>Статус каждого проекта</h3><p>Исследование, фарм, ожидание TGE, доступен клейм, получено: вы всегда знаете, где находитесь.</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><h3>Экспорт данных</h3><p>Скачивайте проекты в CSV или полную резервную копию JSON в любой момент.</p></article>
+        </div>
+      </section>
+
+      <section class="block reveal" aria-labelledby="faq-title">
+        <h2 id="faq-title">Частые вопросы</h2>
+        <div class="faq">
+          <details class="qa"><summary><h3>Что такое EasyDropZone?</h3></summary><p>EasyDropZone это бесплатная панель для отслеживания криптовалютных аирдропов и программ поинтов. Все проекты, задания, сроки и кошельки в одном месте, в сетях EVM и Solana.</p></details>
+          <details class="qa"><summary><h3>Это бесплатно?</h3></summary><p>Да. EasyDropZone бесплатен, регистрация не нужна: ваш кошелёк и есть ваш аккаунт.</p></details>
+          <details class="qa"><summary><h3>Безопасно ли подключать кошелёк?</h3></summary><p>Для входа нужно только подписать текстовое сообщение. Транзакции не отправляются, газ не списывается, доступа к средствам нет. Мы никогда не просим сид-фразу.</p></details>
+          <details class="qa"><summary><h3>Какие кошельки и блокчейны поддерживаются?</h3></summary><p>MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack и другие браузерные кошельки в Ethereum, Base, Arbitrum, BNB Chain, других сетях EVM и в Solana.</p></details>
+          <details class="qa"><summary><h3>Гарантирует ли EasyDropZone аирдропы?</h3></summary><p>Нет. Сервис помогает организовать активность, но никто не может гарантировать аирдроп. Это не финансовый совет: перед клеймом всегда проверяйте официальные каналы.</p></details>
+          <details class="qa"><summary><h3>Можно ли экспортировать данные?</h3></summary><p>Да. Проекты можно в любой момент скачать в файле CSV или как полную резервную копию JSON.</p></details>
+        </div>
+      </section>
+
+      <section class="cta-band reveal">
+        <h2>Готовы к следующему дропу?</h2>
+        <p>Подключите кошелёк и соберите список аирдропов за минуту.</p>
+        <button class="btn btn-primary btn-connect btn-connect-2" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">Подключить кошелёк</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="landing-foot">
+    <nav class="langs" aria-label="Язык">
+      <a class="lang" href="/" hreflang="en" lang="en">English</a>
+      <a class="lang" href="/it" hreflang="it" lang="it">Italiano</a>
+      <a class="lang" href="/es" hreflang="es" lang="es">Español</a>
+      <a class="lang" href="/pt" hreflang="pt" lang="pt">Português</a>
+      <a class="lang" href="/fr" hreflang="fr" lang="fr">Français</a>
+      <a class="lang" href="/de" hreflang="de" lang="de">Deutsch</a>
+      <a class="lang" href="/tr" hreflang="tr" lang="tr">Türkçe</a>
+      <span class="lang current" lang="ru" aria-current="page">Русский</span>
+      <a class="lang" href="/zh" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <a class="lang" href="/ko" hreflang="ko" lang="ko">한국어</a>
+      <a class="lang" href="/ja" hreflang="ja" lang="ja">日本語</a>
+      <a class="lang" href="/vi" hreflang="vi" lang="vi">Tiếng Việt</a>
+      <a class="lang" href="/id" hreflang="id" lang="id">Bahasa Indonesia</a>
+    </nav>
+    <div class="foot-row">
+      <span>© <span id="year"></span> EasyDropZone</span>
+      <span>Не является финансовым советом. Всегда проверяйте ссылки на клейм в официальных каналах.</span>
+    </div>
+  </footer>
+
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/assets/js/login.js"></script>
+  <script src="/assets/js/landing-fx.js" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js"></script>
+</body>
+</html>

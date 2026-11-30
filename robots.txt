@@ -1,0 +1,27 @@
+# EasyDropZone
+User-agent: *
+Allow: /
+Disallow: /dashboard
+
+# AI search and answer engines are welcome on the public pages
+User-agent: GPTBot
+Allow: /
+Disallow: /dashboard
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /dashboard
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dashboard
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /dashboard
+
+Sitemap: https://eazydropzone.vercel.app/sitemap.xml

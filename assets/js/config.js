@@ -10,5 +10,5 @@ export const APP_NAME = 'EasyDropZone';
 export const SIGN_IN_STATEMENT =
   'Sign in to EasyDropZone. This signature is free: it sends no transaction and gives no access to your funds.';
 
-export const LOGIN_PAGE = 'index.html';
-export const DASHBOARD_PAGE = 'dashboard.html';
+export const LOGIN_PAGE = '/';
+export const DASHBOARD_PAGE = '/dashboard';

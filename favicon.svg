@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1730"/>
+      <stop offset="1" stop-color="#05060d"/>
+    </linearGradient>
+    <linearGradient id="canopy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6dfcff"/>
+      <stop offset="1" stop-color="#00c9b2"/>
+    </linearGradient>
+    <radialGradient id="coin" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#fff6c9"/>
+      <stop offset=".35" stop-color="#ffd76a"/>
+      <stop offset="1" stop-color="#c98a00"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <path d="M8 27 C8 8 56 8 56 27 Q50 23 44 27 Q38 23 32 27 Q26 23 20 27 Q14 23 8 27 Z" fill="url(#canopy)"/>
+  <path d="M20 27 Q26 23 32 27 C32 16 29 11 32 11 C25 11 20 18 20 27 Z M44 27 Q38 23 32 27 C32 16 35 11 32 11 C39 11 44 18 44 27 Z" fill="#009e8c" opacity=".55"/>
+  <g stroke="#bff9f2" stroke-width="1.6" stroke-linecap="round" opacity=".85">
+    <line x1="9" y1="27" x2="28.5" y2="44"/><line x1="55" y1="27" x2="35.5" y2="44"/><line x1="32" y1="27" x2="32" y2="42"/>
+  </g>
+  <circle cx="32" cy="50" r="9" fill="url(#coin)" stroke="#8a5a00" stroke-width="1.2"/>
+  <circle cx="32" cy="50" r="6" fill="none" stroke="#fff3c4" stroke-width="1" opacity=".7"/>
+  <path d="M29.6 46.2h2.6c2.4 0 3.9 1.5 3.9 3.8s-1.5 3.8-3.9 3.8h-2.6z" fill="none" stroke="#6b4300" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>

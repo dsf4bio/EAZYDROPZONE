@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EasyDropZone · EVMとSolana対応の無料エアドロップ管理ツール</title>
+  <meta name="description" content="暗号資産のエアドロップ、ポイントプログラム、デイリータスク、スナップショット、クレームを無料ダッシュボードでまとめて管理。MetaMaskやPhantomでログイン、登録不要。" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://eazydropzone.vercel.app/ja" />
+  <link rel="alternate" hreflang="en" href="https://eazydropzone.vercel.app/" />
+  <link rel="alternate" hreflang="it" href="https://eazydropzone.vercel.app/it" />
+  <link rel="alternate" hreflang="es" href="https://eazydropzone.vercel.app/es" />
+  <link rel="alternate" hreflang="pt" href="https://eazydropzone.vercel.app/pt" />
+  <link rel="alternate" hreflang="fr" href="https://eazydropzone.vercel.app/fr" />
+  <link rel="alternate" hreflang="de" href="https://eazydropzone.vercel.app/de" />
+  <link rel="alternate" hreflang="tr" href="https://eazydropzone.vercel.app/tr" />
+  <link rel="alternate" hreflang="ru" href="https://eazydropzone.vercel.app/ru" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://eazydropzone.vercel.app/zh" />
+  <link rel="alternate" hreflang="ko" href="https://eazydropzone.vercel.app/ko" />
+  <link rel="alternate" hreflang="ja" href="https://eazydropzone.vercel.app/ja" />
+  <link rel="alternate" hreflang="vi" href="https://eazydropzone.vercel.app/vi" />
+  <link rel="alternate" hreflang="id" href="https://eazydropzone.vercel.app/id" />
+  <link rel="alternate" hreflang="x-default" href="https://eazydropzone.vercel.app/" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="EasyDropZone" />
+  <meta name="apple-mobile-web-app-title" content="EasyDropZone" />
+
+  <!-- Open Graph / social previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EasyDropZone" />
+  <meta property="og:title" content="EasyDropZone · EVMとSolana対応の無料エアドロップ管理ツール" />
+  <meta property="og:description" content="暗号資産のエアドロップ、ポイントプログラム、デイリータスク、スナップショット、クレームを無料ダッシュボードでまとめて管理。MetaMaskやPhantomでログイン、登録不要。" />
+  <meta property="og:url" content="https://eazydropzone.vercel.app/ja" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="pt_BR" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta property="og:locale:alternate" content="de_DE" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:locale:alternate" content="ru_RU" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:locale:alternate" content="vi_VN" />
+  <meta property="og:locale:alternate" content="id_ID" />
+  <meta property="og:image" content="https://eazydropzone.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="EasyDropZone: すべてのエアドロップを 逃さない。" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EasyDropZone · EVMとSolana対応の無料エアドロップ管理ツール" />
+  <meta name="twitter:description" content="暗号資産のエアドロップ、ポイントプログラム、デイリータスク、スナップショット、クレームを無料ダッシュボードでまとめて管理。MetaMaskやPhantomでログイン、登録不要。" />
+  <meta name="twitter:image" content="https://eazydropzone.vercel.app/og-image.png" />
+
+  <!-- icons / app -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/landing.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://eazydropzone.vercel.app/#organization",
+      "name": "EasyDropZone",
+      "alternateName": [
+        "EazyDropZone",
+        "Easy Drop Zone",
+        "Eazy Drop Zone",
+        "EasyDropZone airdrop tracker"
+      ],
+      "url": "https://eazydropzone.vercel.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://eazydropzone.vercel.app/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://eazydropzone.vercel.app/#website",
+      "name": "EasyDropZone",
+      "alternateName": [
+        "EazyDropZone",
+        "Easy Drop Zone",
+        "Eazy Drop Zone",
+        "EasyDropZone airdrop tracker"
+      ],
+      "url": "https://eazydropzone.vercel.app/",
+      "publisher": {
+        "@id": "https://eazydropzone.vercel.app/#organization"
+      },
+      "inLanguage": [
+        "en",
+        "it",
+        "es",
+        "pt",
+        "fr",
+        "de",
+        "tr",
+        "ru",
+        "zh-Hans",
+        "ko",
+        "ja",
+        "vi",
+        "id"
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://eazydropzone.vercel.app/ja#app",
+      "name": "EasyDropZone",
+      "url": "https://eazydropzone.vercel.app/ja",
+      "description": "暗号資産のエアドロップ、ポイントプログラム、デイリータスク、スナップショット、クレームを無料ダッシュボードでまとめて管理。MetaMaskやPhantomでログイン、登録不要。",
+      "inLanguage": "ja",
+      "applicationCategory": "FinanceApplication",
+      "applicationSubCategory": "Crypto airdrop tracker",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires a browser wallet such as MetaMask or Phantom",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "デイリー・ウィークリータスク",
+        "期限をひと目で",
+        "EVMとSolanaのウォレット",
+        "本当の収支",
+        "プロジェクトごとのステータス",
+        "データをエクスポート"
+      ],
+      "image": "https://eazydropzone.vercel.app/og-image.png",
+      "publisher": {
+        "@id": "https://eazydropzone.vercel.app/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://eazydropzone.vercel.app/ja#webpage",
+      "url": "https://eazydropzone.vercel.app/ja",
+      "name": "EasyDropZone · EVMとSolana対応の無料エアドロップ管理ツール",
+      "description": "暗号資産のエアドロップ、ポイントプログラム、デイリータスク、スナップショット、クレームを無料ダッシュボードでまとめて管理。MetaMaskやPhantomでログイン、登録不要。",
+      "inLanguage": "ja",
+      "isPartOf": {
+        "@id": "https://eazydropzone.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://eazydropzone.vercel.app/ja#app"
+      },
+      "primaryImageOfPage": "https://eazydropzone.vercel.app/og-image.png",
+      "dateModified": "2026-11-30"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://eazydropzone.vercel.app/ja#faq",
+      "inLanguage": "ja",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "EasyDropZoneとは？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、期限、ウォレットを一か所で管理できます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "無料ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。EasyDropZoneは無料で、登録も不要です。ウォレットがそのままアカウントになります。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ウォレットを接続しても安全ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ログイン時はテキストメッセージへの署名だけを求めます。トランザクションは送信されず、ガス代もかからず、資金にアクセスすることもありません。シードフレーズを求めることは決してありません。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "対応しているウォレットとブロックチェーンは？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MetaMask、Rabby、Phantom、Coinbase Wallet、OKX Wallet、Solflare、Backpackなどのブラウザウォレットに対応し、Ethereum、Base、Arbitrum、BNB ChainなどのEVMネットワークとSolanaで使えます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "EasyDropZoneはエアドロップを保証しますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "いいえ。活動の整理をお手伝いしますが、エアドロップを保証できる人はいません。投資助言ではありません。クレーム前に必ず公式チャンネルを確認してください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "データをエクスポートできますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。プロジェクトはいつでもCSVファイルまたは完全なJSONバックアップとしてダウンロードできます。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://eazydropzone.vercel.app/ja#howto",
+      "name": "使い方",
+      "inLanguage": "ja",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "ウォレットを接続",
+          "text": "MetaMask、Rabby、Phantomなど、EVMまたはSolanaのウォレットでログイン。無料の署名1回だけで、トランザクションは発生しません。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "プロジェクトを追加",
+          "text": "取り組んでいるエアドロップごとにカードを作成：説明、タスク、リンク、使用ウォレット。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "毎日コツコツ",
+          "text": "デイリー・ウィークリータスクにチェックを入れ、連続記録を伸ばし、スナップショットやクレーム期間を逃しません。"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <!-- background: soft aurora + 3D coins and parachutes (decorative) -->
+  <div class="scene" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <canvas id="gl" class="gl"></canvas>
+  </div>
+
+  <main>
+    <div class="landing">
+      <section class="hero">
+        <div class="brand"><span class="brand-chute" id="brand-chute"></span>EasyDropZone</div>
+        <h1>
+          <span class="line">すべてのエアドロップを</span>
+          <span class="line glow">逃さない。</span>
+        </h1>
+        <p class="lead">EVMとSolanaの全プロジェクトのポイント、タスク、スナップショット、クレームをひとつのダッシュボードに。</p>
+
+        <button class="btn btn-primary btn-connect" id="btn-connect" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">ウォレットを接続</span>
+        </button>
+
+        <div class="chips">
+          <span class="pill"><span class="coin-dot eth" aria-hidden="true">Ξ</span>EVM</span>
+          <span class="pill"><span class="coin-dot sol" aria-hidden="true">◎</span>Solana</span>
+          <span class="pill"><span class="coin-dot gift" aria-hidden="true">🎁</span>無料</span>
+          <span class="pill"><span class="coin-dot ok" aria-hidden="true">✓</span>登録不要</span>
+        </div>
+      </section>
+
+      <!-- decorative live "claim" card -->
+      <section class="showcase" aria-hidden="true">
+        <div class="claim-card" id="claim-card">
+          <div class="cc-head">
+            <span class="cc-proj"><span class="cc-logo" id="cc-logo"></span>DROP Season 2</span>
+            <span class="cc-live"><span class="live-dot"></span>Claim live</span>
+          </div>
+
+          <div class="cc-label">Your allocation</div>
+          <div class="cc-amount"><span id="cc-counter">0.00</span><span class="cc-sym">$DROP</span></div>
+          <div class="cc-usd">≈ $<span id="cc-usd">0</span></div>
+
+          <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#00ffe0" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#00ffe0" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path class="spark-area" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6 L300 80 L0 80 Z" fill="url(#sg)" />
+            <path class="spark-line" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6" fill="none" stroke="#00ffe0" stroke-width="2.5" />
+            <circle class="spark-dot" cx="300" cy="6" r="4" fill="#00ffe0" />
+          </svg>
+
+          <div class="cc-stats">
+            <div><small>Points</small><b id="cc-points">125,400</b></div>
+            <div><small>Rank</small><b>Top 3%</b></div>
+            <div><small>Window closes</small><b id="cc-countdown">2d 14h</b></div>
+          </div>
+
+          <div class="cc-claim">
+            <span class="claim-btn" id="claim-btn"><span class="btn-shine"></span>Claim</span>
+            <span class="claim-ring"></span>
+          </div>
+
+          <div class="feed" id="feed"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="info">
+      <section class="block reveal" aria-labelledby="how-title">
+        <h2 id="how-title">使い方</h2>
+        <ol class="steps">
+          <li class="step"><span class="step-n">1</span><h3>ウォレットを接続</h3><p>MetaMask、Rabby、Phantomなど、EVMまたはSolanaのウォレットでログイン。無料の署名1回だけで、トランザクションは発生しません。</p></li>
+          <li class="step"><span class="step-n">2</span><h3>プロジェクトを追加</h3><p>取り組んでいるエアドロップごとにカードを作成：説明、タスク、リンク、使用ウォレット。</p></li>
+          <li class="step"><span class="step-n">3</span><h3>毎日コツコツ</h3><p>デイリー・ウィークリータスクにチェックを入れ、連続記録を伸ばし、スナップショットやクレーム期間を逃しません。</p></li>
+        </ol>
+      </section>
+
+      <section class="block reveal" aria-labelledby="features-title">
+        <h2 id="features-title">エアドロップ活動に必要なすべて</h2>
+        <div class="features">
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><h3>デイリー・ウィークリータスク</h3><p>毎日または毎週リセットされるチェックリストと、継続を後押しする連続記録。</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><h3>期限をひと目で</h3><p>今後30日間のスナップショット、TGE、クレーム期間を日付順に表示。</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.2"/></svg></span><h3>EVMとSolanaのウォレット</h3><p>すべてのアドレスを登録。ログインウォレットは認証済み、その他は閲覧専用です。</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><h3>本当の収支</h3><p>ガス代や手数料と報酬を比較して、各エアドロップの実際の成果を確認。</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4 1-6.5 1-8.5Z"/></svg></span><h3>プロジェクトごとのステータス</h3><p>調査中、活動中、TGE待ち、クレーム可能、受取済み：今どこにいるかが常にわかります。</p></article>
+          <article class="feature"><span class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><h3>データをエクスポート</h3><p>プロジェクトをいつでもCSVまたは完全なJSONバックアップでダウンロード。</p></article>
+        </div>
+      </section>
+
+      <section class="block reveal" aria-labelledby="faq-title">
+        <h2 id="faq-title">よくある質問</h2>
+        <div class="faq">
+          <details class="qa"><summary><h3>EasyDropZoneとは？</h3></summary><p>EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、期限、ウォレットを一か所で管理できます。</p></details>
+          <details class="qa"><summary><h3>無料ですか？</h3></summary><p>はい。EasyDropZoneは無料で、登録も不要です。ウォレットがそのままアカウントになります。</p></details>
+          <details class="qa"><summary><h3>ウォレットを接続しても安全ですか？</h3></summary><p>ログイン時はテキストメッセージへの署名だけを求めます。トランザクションは送信されず、ガス代もかからず、資金にアクセスすることもありません。シードフレーズを求めることは決してありません。</p></details>
+          <details class="qa"><summary><h3>対応しているウォレットとブロックチェーンは？</h3></summary><p>MetaMask、Rabby、Phantom、Coinbase Wallet、OKX Wallet、Solflare、Backpackなどのブラウザウォレットに対応し、Ethereum、Base、Arbitrum、BNB ChainなどのEVMネットワークとSolanaで使えます。</p></details>
+          <details class="qa"><summary><h3>EasyDropZoneはエアドロップを保証しますか？</h3></summary><p>いいえ。活動の整理をお手伝いしますが、エアドロップを保証できる人はいません。投資助言ではありません。クレーム前に必ず公式チャンネルを確認してください。</p></details>
+          <details class="qa"><summary><h3>データをエクスポートできますか？</h3></summary><p>はい。プロジェクトはいつでもCSVファイルまたは完全なJSONバックアップとしてダウンロードできます。</p></details>
+        </div>
+      </section>
+
+      <section class="cta-band reveal">
+        <h2>次のドロップの準備はできましたか？</h2>
+        <p>ウォレットを接続して、1分でエアドロップリストを作りましょう。</p>
+        <button class="btn btn-primary btn-connect btn-connect-2" type="button" data-connect>
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span class="btn-label">ウォレットを接続</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="landing-foot">
+    <nav class="langs" aria-label="言語">
+      <a class="lang" href="/" hreflang="en" lang="en">English</a>
+      <a class="lang" href="/it" hreflang="it" lang="it">Italiano</a>
+      <a class="lang" href="/es" hreflang="es" lang="es">Español</a>
+      <a class="lang" href="/pt" hreflang="pt" lang="pt">Português</a>
+      <a class="lang" href="/fr" hreflang="fr" lang="fr">Français</a>
+      <a class="lang" href="/de" hreflang="de" lang="de">Deutsch</a>
+      <a class="lang" href="/tr" hreflang="tr" lang="tr">Türkçe</a>
+      <a class="lang" href="/ru" hreflang="ru" lang="ru">Русский</a>
+      <a class="lang" href="/zh" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <a class="lang" href="/ko" hreflang="ko" lang="ko">한국어</a>
+      <span class="lang current" lang="ja" aria-current="page">日本語</span>
+      <a class="lang" href="/vi" hreflang="vi" lang="vi">Tiếng Việt</a>
+      <a class="lang" href="/id" hreflang="id" lang="id">Bahasa Indonesia</a>
+    </nav>
+    <div class="foot-row">
+      <span>© <span id="year"></span> EasyDropZone</span>
+      <span>投資助言ではありません。クレームのリンクは必ず公式チャンネルで確認してください。</span>
+    </div>
+  </footer>
+
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/assets/js/login.js"></script>
+  <script src="/assets/js/landing-fx.js" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js"></script>
+</body>
+</html>
