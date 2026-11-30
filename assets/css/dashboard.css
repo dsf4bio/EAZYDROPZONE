@@ -305,3 +305,13 @@ body { background: transparent; }
   .edz-coin { --r: 28px; }
   .edz-coin .face { font-size: 1.5rem; }
 }
+
+/* $EDZ completion bonus (form + card) */
+.edz-bonus { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.8rem 0.9rem; border-radius: 14px; border: 1px dashed rgba(255, 215, 106, 0.45); background: rgba(255, 215, 106, 0.06); }
+.edz-bonus.done { border-style: solid; border-color: rgba(55, 214, 122, 0.55); background: rgba(55, 214, 122, 0.08); }
+.edz-bonus-coin { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 0.9rem var(--display); color: #6b4300; background: radial-gradient(circle at 32% 28%, #fff8d6 0 12%, #ffd76a 40%, #c98a00 100%); box-shadow: 0 0 14px rgba(255, 200, 60, 0.45); }
+.edz-bonus-body strong { display: block; font-size: 0.9rem; color: #ffd76a; }
+.edz-bonus.done .edz-bonus-body strong { color: var(--ok); }
+.edz-bonus ul { list-style: none; margin: 0.35rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.8rem; color: var(--muted); }
+.edz-bonus li.ok { color: var(--ok); }
+.edz-bonus.compact.done ul { display: none; }

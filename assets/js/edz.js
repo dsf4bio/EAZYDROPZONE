@@ -12,10 +12,12 @@ const LEVELS = [
 export const RULES = [
   ['welcome', 25, 'Welcome bonus', 'once'],
   ['daily_checkin', 2, 'Open the dashboard', 'once a day'],
+  ['project_created', 2, 'Create a project', 'max 10 a day'],
   ['project_complete', 10, 'Complete project card: description, link, wallet and at least one task', 'per project'],
   ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
   ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
   ['project_removed', -10, 'Delete a completed project', 'claw-back'],
+  ['project_created_removed', -2, 'Delete a project', 'claw-back'],
 ];
 const REASON = Object.fromEntries(RULES.map(([id, , label]) => [id, label]));
 REASON.project_complete = 'Project completed';
@@ -23,6 +25,8 @@ REASON.task_done = 'Task done';
 REASON.wallet_added = 'Wallet linked';
 REASON.daily_checkin = 'Daily check-in';
 REASON.project_removed = 'Completed project deleted';
+REASON.project_created = 'Project created';
+REASON.project_created_removed = 'Project deleted';
 
 const fmt = (n, d = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 

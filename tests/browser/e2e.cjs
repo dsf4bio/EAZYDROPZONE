@@ -225,14 +225,18 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('javascript: links are rejected', (await page.textContent('.toast.error')).includes('Not a valid web link'));
   await page.locator('.project-form input[type="url"]').fill('app.lighter.xyz/trade');
   await page.locator('.preset-chips .chip', { hasText: 'Login wallet' }).click();
+  await page.waitForTimeout(100);
+  const bonusText = await page.textContent('.project-form .edz-bonus');
+  check('form checklist: complete card ready for +10 $EDZ', bonusText.includes('+10 $EDZ on save'), bonusText);
   await page.screenshot({ path: path.join(OUT, '04-new-project-form.png'), fullPage: false });
   await page.getByRole('button', { name: 'Save project' }).click();
 
   // ---------- expanded card is read-only ----------
   await page.waitForSelector('.view');
-  check('complete project card earns +10 $EDZ', await waitEdz(40), String(await edzValue()));
+  check('new complete project earns +2 (created) +10 (complete) $EDZ', await waitEdz(42), String(await edzValue()));
   await page.waitForSelector('.edz-chip');
-  check('earn animation (+10 $EDZ chip)', (await page.textContent('.edz-fx')).includes('+10 $EDZ'));
+  check('earn animation (+12 $EDZ chip)', (await page.textContent('.edz-fx')).includes('+12 $EDZ'));
+  check('card shows the completion bonus as earned', (await page.textContent('.view .edz-bonus')).includes('+10 $EDZ earned'));
   const view = await page.textContent('.view');
   check('card shows name, description, tasks, link, wallet', view.includes('Lighter') && view.includes('Perp DEX on Ethereum') && view.includes('Daily trade / swap')
     && view.includes('Check leaderboard') && view.includes('app.lighter.xyz/trade') && view.includes('0xabcd…ef01'));
@@ -244,7 +248,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('empty fields are not printed as "null"', !/\bnull\b/.test(view));
   await page.locator('.view .task-row', { hasText: 'Daily trade / swap' }).locator('input.check').check();
   await page.waitForSelector('.view .task-row.done');
-  check('ticking a task earns +1 $EDZ', await waitEdz(41), String(await edzValue()));
+  check('ticking a task earns +1 $EDZ', await waitEdz(43), String(await edzValue()));
   await page.screenshot({ path: path.join(OUT, '05-project-card.png') });
 
   // ---------- edit: change, remove a task, set deadline & costs ----------
@@ -281,8 +285,12 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 
   await page.click('#btn-new');
   await page.fill('.project-form input[maxlength="60"]', 'To delete');
+  check('form checklist shows what is missing', /Complete the card for \+10 \$EDZ/.test(await page.textContent('.project-form .edz-bonus')));
+  await page.waitForTimeout(1500); // let the counter finish its animation
+  const beforeBare = await edzValue();
   await page.getByRole('button', { name: 'Save project' }).click();
   await page.waitForSelector('.view');
+  check('project with just a name still earns +2 $EDZ', await waitEdz(beforeBare + 2), `${beforeBare} -> ${await edzValue()}`);
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByRole('button', { name: 'Delete project' }).click();
   await page.click('.overlay:last-of-type .btn-danger');

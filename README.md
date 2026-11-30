@@ -24,6 +24,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261130_wallet_mvp.sql`
    - `supabase/migrations/20261130b_auto_fill.sql` (colonne opzionali per il logo)
    - `supabase/migrations/20261130c_edz_points.sql` (punti $EDZ)
+   - `supabase/migrations/20261130d_edz_project_created.sql` (+2 per ogni nuovo progetto)
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
 2. **Login con wallet** — *Authentication → Sign In / Providers → Web3 Wallet*: attiva **Ethereum** e **Solana** (sono due interruttori separati).
 3. **URL consentiti** — *Authentication → URL Configuration*:
@@ -40,10 +41,11 @@ Ogni azione nella dashboard fa guadagnare punti **$EDZ**, mostrati nel contatore
 |---|---|
 | Benvenuto (primo accesso) | +25 |
 | Apertura della dashboard | +2 al giorno |
+| Nuovo progetto | +2 (max 10 al giorno) |
 | Scheda progetto completa (descrizione, link, wallet, almeno un task) | +10 per progetto |
 | Task spuntato | +1 (max 30 al giorno) |
 | Wallet collegato | +3 (max 10 wallet) |
-| Progetto completo cancellato | −10 |
+| Progetto cancellato | restituisce i punti che aveva dato (−2, e −10 se era completo) |
 
 I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz_points.sql`): il browser non può scriverli. Ogni movimento è registrato in `edz_ledger`. I $EDZ non hanno valore economico e non garantiscono un token futuro.
 

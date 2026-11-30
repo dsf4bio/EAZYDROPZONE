@@ -30,10 +30,11 @@ do $$ begin
   end;
 end $$;
 
--- incomplete project: no points
+-- incomplete project: +2 for creating it, no completion bonus
 insert into public.projects (user_id, project_name) values (auth.uid(), 'Bare');
 do $$ begin
-  assert (select count(*) from public.edz_ledger where reason = 'project_complete') = 0, 'incomplete project got points';
+  assert (select count(*) from public.edz_ledger where reason = 'project_complete') = 0, 'incomplete project got the +10';
+  assert (select count(*) from public.edz_ledger where reason = 'project_created') = 1, 'creating a project should give +2';
 end $$;
 
 -- complete project: description + link + wallet, then the first task completes it
@@ -75,16 +76,16 @@ select public.edz_checkin();
 do $$
 declare s jsonb := public.edz_summary();
 begin
-  -- 25 welcome + 3 login wallet + 10 project + 1 task + 3 wallet + 2 check-in = 44
-  assert (s->>'balance')::numeric = 44, 'balance should be 44, got ' || (s->>'balance');
+  -- 25 welcome + 3 login wallet + 2+2 created + 10 complete + 1 task + 3 wallet + 2 check-in = 48
+  assert (s->>'balance')::numeric = 48, 'balance should be 48, got ' || (s->>'balance');
   assert jsonb_array_length(s->'series') = 14, 'series should have 14 days';
   assert (s->>'rank')::int = 1, 'should be rank 1, got ' || (s->>'rank');
 end $$;
 
--- delete the completed project: -10 claw-back
+-- delete the completed project: -10 and -2 claw-back
 delete from public.projects where project_name = 'Full';
 do $$ begin
-  assert (select (public.edz_summary()->>'balance')::numeric) = 34, 'claw-back missing';
+  assert (select (public.edz_summary()->>'balance')::numeric) = 36, 'claw-back missing, got ' || (public.edz_summary()->>'balance');
 end $$;
 
 -- cannot see others' points

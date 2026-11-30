@@ -431,6 +431,27 @@ function section(title, aside, ...content) {
 }
 
 // ---------------------------------------------------------------------
+// $EDZ completion bonus: same rule as the database (edz_eval_project)
+// ---------------------------------------------------------------------
+function completeness({ description, tasks, links, wallets }) {
+  const items = [
+    ['Description', !!(description || '').trim()],
+    ['At least one task', tasks > 0],
+    ['At least one link', links > 0],
+    ['At least one wallet', wallets > 0],
+  ];
+  return { items, done: items.every(([, ok]) => ok) };
+}
+
+function bonusBox(c, { compact = false } = {}) {
+  return el('div', { class: `edz-bonus ${c.done ? 'done' : ''} ${compact ? 'compact' : ''}` },
+    el('span', { class: 'edz-bonus-coin', 'aria-hidden': 'true' }, 'E'),
+    el('div', { class: 'edz-bonus-body' },
+      el('strong', {}, c.done ? (compact ? 'Complete card · +10 $EDZ earned' : 'Complete card · +10 $EDZ on save') : 'Complete the card for +10 $EDZ'),
+      el('ul', {}, c.items.map(([label, ok]) => el('li', { class: ok ? 'ok' : '' }, ok ? '✓ ' : '○ ', label)))));
+}
+
+// ---------------------------------------------------------------------
 // Project card expanded: read-only. Changes only through "Edit".
 // (Ticking a task as done is allowed: it's daily use, not editing.)
 // ---------------------------------------------------------------------
@@ -465,6 +486,7 @@ function openProject(project) {
             el('span', { class: `badge status-${p.status}` }, st.label),
             p.chain ? el('span', { class: 'badge' }, p.chain) : null))),
       p.project_description ? el('p', { class: 'view-desc' }, p.project_description) : null,
+      bonusBox(completeness({ description: p.project_description, tasks: tasks.length, links: links.length, wallets: (p.wallets || []).length }), { compact: true }),
       section('Tasks', tasks.length ? `${done}/${tasks.length} done` : null,
         tasks.length
           ? el('div', { class: 'task-list' }, tasks.map((t) => taskRow(t, { onChange: draw })))
@@ -626,6 +648,17 @@ function openProjectForm(project = null) {
         field('Tags', more.tags),
         field('Notes', more.notes))),
   );
+  const bonusSlot = el('div', { class: 'bonus-slot' });
+  const updateBonus = () => setChildren(bonusSlot, bonusBox(completeness({
+    description: description.value,
+    tasks: tasks.rows().length,
+    links: links.values().filter((l) => safeUrl(l)).length,
+    wallets: wallets.values().length,
+  })));
+  form.insertBefore(bonusSlot, form.querySelector('details.more'));
+  updateBonus();
+  form.addEventListener('input', updateBonus);
+  form.addEventListener('click', () => setTimeout(updateBonus, 0));
 
   const save = el('button', { class: 'btn btn-primary', type: 'button' }, icon('check', 16), project ? 'Save changes' : 'Save project');
   const del = project ? el('button', { class: 'btn btn-danger', type: 'button' }, icon('trash', 16), 'Delete project') : null;
