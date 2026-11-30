@@ -88,7 +88,11 @@ class Query {
         }
         rows.push(row);
         data.push(row);
-        if (this.table === 'projects') evalProject(s, row.id);
+        if (this.table === 'projects') {
+          const today = s.tables.edz_ledger.filter((x) => x.user_id === uid && x.reason === 'project_created' && x.created_at.slice(0, 10) === day()).length;
+          if (today < 10) award(s, uid, 2, 'project_created', row.id);
+          evalProject(s, row.id);
+        }
         if (this.table === 'tasks') evalProject(s, row.project_id);
         if (this.table === 'user_wallets' && s.tables.edz_ledger.filter((x) => x.user_id === uid && x.reason === 'wallet_added').length < 10) {
           award(s, uid, 3, 'wallet_added', `${row.chain}:${row.address}`);
@@ -110,7 +114,10 @@ class Query {
       const del = rows.filter(match);
       s.tables[this.table] = rows.filter((r) => !del.includes(r));
       if (this.table === 'projects') {
-        del.forEach((p) => { if (s.tables.edz_ledger.some((x) => x.reason === 'project_complete' && x.ref === p.id)) award(s, uid, -10, 'project_removed', p.id); });
+        del.forEach((p) => {
+          if (s.tables.edz_ledger.some((x) => x.reason === 'project_complete' && x.ref === p.id)) award(s, uid, -10, 'project_removed', p.id);
+          if (s.tables.edz_ledger.some((x) => x.reason === 'project_created' && x.ref === p.id)) award(s, uid, -2, 'project_created_removed', p.id);
+        });
         const ids = new Set(del.map((p) => p.id));
         s.tables.tasks = s.tables.tasks.filter((t) => !ids.has(t.project_id));
       }
