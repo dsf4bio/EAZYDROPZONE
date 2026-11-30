@@ -1,5 +1,5 @@
 // Landing page 2D details: small parachute icons and the live claim card
-// (counter, countdown, claim bursts). The 3D scene is in landing-3d.js.
+// (counter, earn bursts). The 3D scene is in landing-3d.js.
 // Purely decorative. All markup here is static (no user data).
 (function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,7 +21,7 @@
     ['◎', '#9cf5d6', '#8b4dff', '#1c0b3d'],
     ['₿', '#ffc061', '#f08a00', '#3d1f00'],
     ['$', '#9ff2c1', '#1fae5e', '#04301a'],
-    ['D', '#8ffff0', '#00b8a3', '#002b26'],
+    ['E', '#fff3c4', '#f5c542', '#7a4f00'],
   ];
 
   let uid = 0;
@@ -90,18 +90,16 @@
   const counter = document.getElementById('cc-counter');
   const usd = document.getElementById('cc-usd');
   const points = document.getElementById('cc-points');
-  const countdown = document.getElementById('cc-countdown');
   const claimBtn = document.getElementById('claim-btn');
   const feed = document.getElementById('feed');
   const TARGET = 73687.78;
-  const PRICE = 0.42;
   const fmt = (n, d = 2) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   let amount = 0;
   let pts = 125400;
 
   function show() {
     if (counter) counter.textContent = fmt(amount);
-    if (usd) usd.textContent = fmt(amount * PRICE, 0);
+    if (usd) usd.textContent = fmt(Math.min(amount, 248), 0);
   }
 
   function countUp() {
@@ -145,7 +143,7 @@
       b.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
       b.style.setProperty('--rot', `${rand(-360, 360)}deg`);
       b.style.animationDelay = `${rand(0, 0.12)}s`;
-      const [sym, c] = pick([['D', 'drop'], ['D', 'drop'], ['$', 'usd'], ['Ξ', 'eth'], ['◎', 'sol']]);
+      const [sym, c] = pick([['E', 'drop'], ['E', 'drop'], ['E', 'drop'], ['Ξ', 'eth'], ['◎', 'sol']]);
       b.innerHTML = `<i class="coin ${c}">${sym}</i>`;
       b.addEventListener('animationend', () => b.remove());
       box.appendChild(b);
@@ -153,25 +151,11 @@
     if (feed) {
       const item = document.createElement('span');
       item.className = 'feed-item';
-      item.textContent = `+${fmt(rand(120, 2400), 0)} $DROP claimed`;
+      item.textContent = `+${pick([1, 2, 3, 10, 25])} $EDZ earned`;
       item.addEventListener('animationend', () => item.remove());
       feed.appendChild(item);
     }
   }
-
-  // countdown: 2d 14h 32m from now, ticking every second
-  const end = Date.now() + ((2 * 24 + 14) * 3600 + 32 * 60) * 1000;
-  function tick() {
-    if (!countdown) return;
-    const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
-    const d = Math.floor(s / 86400);
-    const h = Math.floor((s % 86400) / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const sec = s % 60;
-    countdown.textContent = `${d}d ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
-  }
-  tick();
-  if (!reduced) setInterval(tick, 1000);
 
   if (reduced) { amount = TARGET; show(); } else setTimeout(countUp, 500);
 

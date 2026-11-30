@@ -22,5 +22,5 @@
   </g>
   <circle cx="32" cy="50" r="9" fill="url(#coin)" stroke="#8a5a00" stroke-width="1.2"/>
   <circle cx="32" cy="50" r="6" fill="none" stroke="#fff3c4" stroke-width="1" opacity=".7"/>
-  <path d="M29.6 46.2h2.6c2.4 0 3.9 1.5 3.9 3.8s-1.5 3.8-3.9 3.8h-2.6z" fill="none" stroke="#6b4300" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M35.2 46.2h-5.4v7.6h5.4M29.8 50h4.4" fill="none" stroke="#6b4300" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

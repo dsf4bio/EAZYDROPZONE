@@ -1,0 +1,207 @@
+// $EDZ points: the counter at the top of the dashboard.
+// Points are computed by the database (see supabase/migrations/*edz_points.sql);
+// this module only reads the summary and animates it.
+import { supabase } from './supabase.js';
+import { el, icon, openModal, formatDate } from './ui.js';
+
+const LEVELS = [
+  [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
+  [1000, 'Pro'], [2500, 'Whale'], [5000, 'Legend'], [10000, 'Mythic'],
+];
+
+export const RULES = [
+  ['welcome', 25, 'Welcome bonus', 'once'],
+  ['daily_checkin', 2, 'Open the dashboard', 'once a day'],
+  ['project_complete', 10, 'Complete project card: description, link, wallet and at least one task', 'per project'],
+  ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
+  ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
+  ['project_removed', -10, 'Delete a completed project', 'claw-back'],
+];
+const REASON = Object.fromEntries(RULES.map(([id, , label]) => [id, label]));
+REASON.project_complete = 'Project completed';
+REASON.task_done = 'Task done';
+REASON.wallet_added = 'Wallet linked';
+REASON.daily_checkin = 'Daily check-in';
+REASON.project_removed = 'Completed project deleted';
+
+const fmt = (n, d = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function levelOf(balance) {
+  let i = 0;
+  while (i + 1 < LEVELS.length && balance >= LEVELS[i + 1][0]) i++;
+  const [from, name] = LEVELS[i];
+  const next = LEVELS[i + 1];
+  const progress = next ? (balance - from) / (next[0] - from) : 1;
+  return { index: i + 1, name, next: next ? next[0] : null, progress: Math.max(0, Math.min(1, progress)) };
+}
+
+function sparkPath(series, w = 220, h = 54) {
+  const values = series.map(Number);
+  const max = Math.max(1, ...values);
+  const step = w / Math.max(1, values.length - 1);
+  const pts = values.map((v, i) => [i * step, h - 4 - (v / max) * (h - 10)]);
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  return { line, area: `${line} L${w} ${h} L0 ${h} Z`, last: pts[pts.length - 1] };
+}
+
+let state = { summary: null, shown: 0, available: true };
+let root;
+let nodes = {};
+
+/** Builds the widget into #edz and loads the first summary (with daily check-in). */
+export async function initEdz(container) {
+  root = container;
+  build();
+  try {
+    const { data, error } = await supabase.rpc('edz_checkin');
+    if (error) throw error;
+    state.summary = data;
+    root.hidden = false;
+    render(true);
+  } catch (err) {
+    // Points migration not installed yet: keep the dashboard working without it.
+    console.warn('$EDZ unavailable:', err?.message || err);
+    state.available = false;
+    root.hidden = true;
+  }
+}
+
+/** Re-reads the summary after an action and celebrates what was earned. */
+export async function refreshEdz() {
+  if (!state.available || !root) return;
+  try {
+    const { data, error } = await supabase.rpc('edz_summary');
+    if (error) throw error;
+    const before = Number(state.summary?.balance || 0);
+    state.summary = data;
+    render(false);
+    const diff = Number(data.balance) - before;
+    if (diff) celebrate(diff);
+  } catch (err) {
+    console.warn('$EDZ refresh failed:', err?.message || err);
+  }
+}
+
+function build() {
+  nodes.counter = el('span', { class: 'edz-amount', 'aria-live': 'polite' }, '0.00');
+  nodes.today = el('span', { class: 'edz-today' });
+  nodes.level = el('span', { class: 'edz-level' });
+  nodes.bar = el('span', { class: 'edz-bar-fill' });
+  nodes.next = el('span', { class: 'edz-next' });
+  nodes.rank = el('b', {});
+  nodes.spark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  nodes.spark.setAttribute('viewBox', '0 0 220 54');
+  nodes.spark.setAttribute('class', 'edz-spark');
+  nodes.spark.setAttribute('aria-hidden', 'true');
+  nodes.fx = el('div', { class: 'edz-fx', 'aria-hidden': 'true' });
+
+  const coin = el('div', { class: 'edz-coin', 'aria-hidden': 'true' },
+    el('div', { class: 'edz-coin-inner' },
+      el('span', { class: 'face front' }, 'E'),
+      el('span', { class: 'face back' }, 'E'),
+      ...Array.from({ length: 24 }, (_, i) => {
+        const e = el('span', { class: 'edge' });
+        e.style.setProperty('--a', `${(i * 360) / 24}deg`);
+        return e;
+      })));
+
+  root.replaceChildren(
+    el('div', { class: 'edz-glow', 'aria-hidden': 'true' }),
+    el('div', { class: 'edz-main' },
+      coin,
+      el('div', { class: 'edz-text' },
+        el('span', { class: 'edz-label' }, '$EDZ points'),
+        el('div', { class: 'edz-row' }, nodes.counter, el('span', { class: 'edz-sym' }, '$EDZ')),
+        el('div', { class: 'edz-row small' }, nodes.today, nodes.level))),
+    el('div', { class: 'edz-side' },
+      el('div', { class: 'edz-progress' },
+        el('div', { class: 'edz-bar' }, nodes.bar),
+        nodes.next),
+      el('div', { class: 'edz-chart' },
+        nodes.spark,
+        el('div', { class: 'edz-meta' },
+          el('span', { class: 'edz-rank' }, 'Rank ', nodes.rank),
+          el('button', { class: 'btn btn-sm edz-how', type: 'button', onclick: openRules }, icon('flame', 14), 'How to earn')))),
+    nodes.fx,
+  );
+}
+
+function render(first) {
+  const s = state.summary;
+  const balance = Number(s.balance || 0);
+  animateCounter(first ? 0 : state.shown, balance, first ? 1400 : 900);
+
+  const today = Number(s.today || 0);
+  nodes.today.textContent = `${today >= 0 ? '+' : ''}${fmt(today, 0)} today`;
+  nodes.today.classList.toggle('zero', today === 0);
+
+  const lvl = levelOf(balance);
+  nodes.level.textContent = `Level ${lvl.index} · ${lvl.name}`;
+  nodes.bar.style.width = `${Math.round(lvl.progress * 100)}%`;
+  nodes.next.textContent = lvl.next ? `${fmt(lvl.next - balance, 0)} to level ${lvl.index + 1}` : 'Max level';
+
+  nodes.rank.textContent = s.holders > 1 ? `#${Number(s.rank).toLocaleString('en-US')} · top ${s.top_pct}%` : `#${s.rank || 1}`;
+
+  const { line, area, last } = sparkPath(s.series || []);
+  nodes.spark.innerHTML = `<defs><linearGradient id="edzg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd76a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#edzg)"/><path class="edz-line" d="${line}" fill="none" stroke="#ffd76a" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="#ffd76a" class="edz-dot"/>`;
+}
+
+let raf = 0;
+function animateCounter(from, to, ms) {
+  cancelAnimationFrame(raf);
+  const start = performance.now();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = (t) => {
+    const k = reduced ? 1 : Math.min(1, (t - start) / ms);
+    const v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+    nodes.counter.textContent = fmt(v);
+    state.shown = v;
+    if (k < 1) raf = requestAnimationFrame(step);
+    else { state.shown = to; nodes.counter.textContent = fmt(to); }
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function celebrate(diff) {
+  const chip = el('span', { class: `edz-chip ${diff < 0 ? 'neg' : ''}` }, `${diff > 0 ? '+' : ''}${fmt(diff, 0)} $EDZ`);
+  nodes.fx.appendChild(chip);
+  chip.addEventListener('animationend', () => chip.remove());
+  root.classList.remove('pulse');
+  void root.offsetWidth;
+  root.classList.add('pulse');
+  if (diff <= 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const n = Math.min(14, 4 + Math.round(diff));
+  for (let i = 0; i < n; i++) {
+    const c = el('span', { class: 'edz-burst' }, 'E');
+    const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.2;
+    const dist = 60 + Math.random() * 90;
+    c.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+    c.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+    c.style.setProperty('--r', `${(Math.random() - 0.5) * 540}deg`);
+    c.style.animationDelay = `${Math.random() * 0.15}s`;
+    c.addEventListener('animationend', () => c.remove());
+    nodes.fx.appendChild(c);
+  }
+}
+
+function openRules() {
+  const recent = (state.summary?.recent || []).map((r) => el('li', {},
+    el('span', { class: `amt ${Number(r.amount) < 0 ? 'neg' : ''}` }, `${Number(r.amount) > 0 ? '+' : ''}${fmt(r.amount, 0)}`),
+    el('span', { class: 'what' }, REASON[r.reason] || r.reason),
+    el('span', { class: 'when muted' }, formatDate(r.created_at, true))));
+  openModal({
+    title: 'How to earn $EDZ',
+    body: [
+      el('ul', { class: 'edz-rules' }, RULES.map(([, pts, label, note]) => el('li', {},
+        el('span', { class: `amt ${pts < 0 ? 'neg' : ''}` }, `${pts > 0 ? '+' : ''}${pts}`),
+        el('span', { class: 'what' }, label),
+        el('span', { class: 'when muted' }, note)))),
+      recent.length ? el('div', { class: 'sub-title' }, 'Latest activity') : null,
+      recent.length ? el('ul', { class: 'edz-rules recent' }, recent) : null,
+      el('p', { class: 'edz-disclaimer' },
+        '$EDZ are activity points inside EasyDropZone. They have no monetary value, cannot be transferred or sold, and do not guarantee any future token or airdrop. Rules may change; abuse (for example many accounts) can lead to points being removed.'),
+    ],
+  });
+}

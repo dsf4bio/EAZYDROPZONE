@@ -66,7 +66,7 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   const COIN_STYLES = {
-    drop: { sym: 'D', base: ['#fff3c4', '#f5c542', '#b07a10'], ink: '#7a4f00' },
+    drop: { sym: 'E', base: ['#fff3c4', '#f5c542', '#b07a10'], ink: '#7a4f00' },
     eth: { sym: 'Ξ', base: ['#f1f4ff', '#a9b4d6', '#5b6488'], ink: '#2b3366' },
     sol: { sym: '◎', base: ['#e6fff6', '#7de8c8', '#7b4be0'], ink: '#2a0f63' },
     btc: { sym: '₿', base: ['#fff0d6', '#f7a52b', '#b5610a'], ink: '#5a2c00' },

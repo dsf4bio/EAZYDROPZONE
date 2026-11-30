@@ -23,6 +23,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
 1. **Database** — Supabase → *SQL Editor* → esegui, in ordine:
    - `supabase/migrations/20261130_wallet_mvp.sql`
    - `supabase/migrations/20261130b_auto_fill.sql` (colonne opzionali per il logo)
+   - `supabase/migrations/20261130c_edz_points.sql` (punti $EDZ)
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
 2. **Login con wallet** — *Authentication → Sign In / Providers → Web3 Wallet*: attiva **Ethereum** e **Solana** (sono due interruttori separati).
 3. **URL consentiti** — *Authentication → URL Configuration*:
@@ -30,6 +31,21 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - *Redirect URLs*: aggiungi `https://easydropzone.xyz/**` (e `http://localhost:8080/**` per i test locali).
    Supabase rifiuta le firme che arrivano da domini non elencati qui.
 4. **Anti-abuso** (consigliato) — *Authentication → Rate Limits*: limite per i login Web3 (es. 30 ogni 5 minuti per IP) e, se serve, CAPTCHA.
+
+## Punti $EDZ
+
+Ogni azione nella dashboard fa guadagnare punti **$EDZ**, mostrati nel contatore animato in cima alla dashboard:
+
+| Azione | $EDZ |
+|---|---|
+| Benvenuto (primo accesso) | +25 |
+| Apertura della dashboard | +2 al giorno |
+| Scheda progetto completa (descrizione, link, wallet, almeno un task) | +10 per progetto |
+| Task spuntato | +1 (max 30 al giorno) |
+| Wallet collegato | +3 (max 10 wallet) |
+| Progetto completo cancellato | −10 |
+
+I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz_points.sql`): il browser non può scriverli. Ogni movimento è registrato in `edz_ledger`. I $EDZ non hanno valore economico e non garantiscono un token futuro.
 
 ## SEO
 
@@ -46,6 +62,7 @@ assets/js/wallets.js    scoperta wallet e login Web3
 assets/js/data.js       accesso al database
 assets/js/tasks.js      logica dei task ricorrenti, streak e task comuni
 assets/js/dashboard.js  interfaccia della dashboard
+assets/js/edz.js        contatore dei punti $EDZ
 supabase/migrations/    schema del database e regole di sicurezza
 tests/                  test della migrazione (Postgres) e test nel browser (Playwright)
 ```
