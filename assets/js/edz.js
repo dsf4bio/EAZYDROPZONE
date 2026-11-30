@@ -1,8 +1,8 @@
 // $EDZ points: the counter at the top of the dashboard.
 // Points are computed by the database (see supabase/migrations/*edz_points.sql);
 // this module only reads the summary and animates it.
-import { supabase } from './supabase.js';
-import { el, icon, openModal, formatDate } from './ui.js';
+import { supabase } from './supabase.js?v=202611302040';
+import { el, icon, openModal, formatDate } from './ui.js?v=202611302040';
 
 const LEVELS = [
   [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
