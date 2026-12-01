@@ -488,26 +488,16 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 
   // ---------- invite & earn: link, post on X ----------
   await page.waitForSelector('#invite:not([hidden]) .invite-link');
+  await page.click('#edz .edz-how');
+  check('"How to earn" lists posts on X but not Connect X', /Post on X/.test(await page.textContent('.modal')) && !/Connect your X account/.test(await page.textContent('.modal')));
+  await page.keyboard.press('Escape');
   const inviteLinkText = await page.textContent('#invite .invite-link .mono');
   const refCode = inviteLinkText.split('/r/')[1];
   check('invite section with personal link easydropzone.com/r/CODE', /^easydropzone\.com\/r\/[A-Z2-9]{7}$/.test(inviteLinkText), inviteLinkText);
   check('invite section has no stray "null" text', !/null/.test(await page.textContent('#invite')));
   check('invite section shows +50 / friend and 0/2 posts', /\+50 \/ friend/.test(await page.textContent('#invite')) && (await page.textContent('#invite .share-count')) === '0/2');
-  check('Post on X is disabled until the X account is connected', await page.locator('#invite .share-row .share-x').isDisabled()
-    && (await page.locator('#invite .connect-x').count()) === 1);
-  // Supabase not configured yet: clear message
-  await page.evaluate(() => { window.__xLinkDisabled = true; });
-  await page.click('#invite .connect-x');
-  await page.waitForSelector('.toast.error >> text=manual linking');
-  check('X linking disabled in Supabase: clear message', true);
-  await page.evaluate(() => { window.__xLinkDisabled = false; });
-  const beforeX = await edzValue();
-  await page.click('#invite .connect-x');
-  await page.waitForSelector('#invite .x-account.linked', { timeout: 8000 });
-  check('Connect X (linkIdentity provider "x"): @username connected', /@hunter_x/.test(await page.textContent('#invite .x-account'))
-    && (await page.evaluate(() => sessionStorage.getItem('edz:x-linking'))) === null);
-  check('connecting X gives +10 $EDZ with a toast', await waitEdz(beforeX + 10) && (await page.locator('.toast', { hasText: 'X connected' }).count()) > 0, `${beforeX} -> ${await edzValue()}`);
-  check('Connect X button gone once connected', (await page.locator('#invite .connect-x').count()) === 0);
+  check('no "Connect X" (no X Developer app needed), Post on X enabled', (await page.locator('#invite .connect-x, #invite .x-account').count()) === 0
+    && !(await page.locator('#invite .share-row .share-x').isDisabled()));
   await page.evaluate(() => { window.open = (u) => { window.__opened = u; return null; }; });
   await page.click('#invite .share-row .share-x');
   const intent = await page.evaluate(() => window.__opened);
@@ -518,10 +508,6 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('#invite .share-verify .btn');
   await page.waitForSelector('#invite .share-status:has-text("invite")');
   check('post without the invite code is refused', /does not contain your invite/.test(await page.textContent('#invite .share-status')));
-  await page.fill('#invite .share-verify input', 'https://x.com/someoneelse/status/1863000000000000009');
-  await page.click('#invite .share-verify .btn');
-  await page.waitForSelector('#invite .share-status:has-text("another X account")');
-  check('post written by another X account is refused', true);
   await page.fill('#invite .share-verify input', 'https://x.com/hunter/status/1863000000000000001');
   await page.click('#invite .share-verify .btn');
   await page.waitForSelector('#invite .share-count:has-text("1/2")');
@@ -580,12 +566,6 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('friend completes a card: +2 +10 +50 invite bonus', await waitEdz(friendBefore + 62), `${friendBefore} -> ${await edzValue()}`);
   await page.waitForSelector('#invite:not(:has(.invite-note))', { timeout: 4000 }).catch(() => {});
   check('invite note gone after the bonus', (await page.locator('#invite .invite-note').count()) === 0);
-  // an X account already connected to another dashboard is refused by Supabase
-  await page.evaluate(() => { window.__xTaken = true; });
-  await page.click('#invite .connect-x');
-  await page.waitForSelector('.toast.error >> text=already connected to another dashboard', { timeout: 8000 }).catch(() => {});
-  check('X account already used by another dashboard: clear message, URL cleaned', (await page.locator('.toast.error', { hasText: 'already connected to another dashboard' }).count()) === 1
-    && !page.url().includes('error'), page.url());
 
   // ---------- home with an open session: no silent re-entry, switch account ----------
   await page.goto(`${base}/`);
@@ -601,8 +581,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('switching to the EVM account shows that account\'s own data', (await page.locator('.p-card').count()) === 2 && (await page.textContent('#account')).includes('EVM'),
     `${await page.locator('.p-card').count()} cards · ${await page.textContent('#account')}`);
   await page.waitForSelector('#invite .invite-stats');
-  check('inviter: 1 invited, 1 verified, +50 referral (+10 X, +20 posts) earned', /1\s*invited/.test(await page.textContent('#invite .invite-stats'))
-    && /1\s*verified/.test(await page.textContent('#invite .invite-stats')) && /\+80/.test(await page.textContent('#invite .invite-stats')),
+  check('inviter: 1 invited, 1 verified, +50 referral (+20 posts) earned', /1\s*invited/.test(await page.textContent('#invite .invite-stats'))
+    && /1\s*verified/.test(await page.textContent('#invite .invite-stats')) && /\+70/.test(await page.textContent('#invite .invite-stats')),
     await page.textContent('#invite .invite-stats'));
 
   check('no JavaScript errors', errors.length === 0, errors.join(' | '));

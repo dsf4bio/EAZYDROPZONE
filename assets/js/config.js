@@ -12,3 +12,8 @@ export const SIGN_IN_STATEMENT =
 
 export const LOGIN_PAGE = '/';
 export const DASHBOARD_PAGE = '/dashboard';
+
+// "Connect X" (link an X account, +10 $EDZ). Needs an app in the X Developer
+// Portal + the X / Twitter (OAuth 2.0) provider and "Allow manual linking" in
+// Supabase. Off: posts on X are still verified through the invite code.
+export const X_CONNECT_ENABLED = false;
