@@ -252,8 +252,13 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('form checklist: complete card ready for +10 $EDZ', bonusText.includes('+10 $EDZ on save'), bonusText);
   await page.screenshot({ path: path.join(OUT, '04-new-project-form.png'), fullPage: false });
   await page.getByRole('button', { name: 'Save project' }).click();
+  await page.waitForSelector('.project-form', { state: 'detached' });
+  await page.waitForSelector('.p-card.just-saved', { timeout: 3000 }).catch(() => {});
+  check('after saving, the form closes and nothing stays open (card highlighted)', (await page.locator('.overlay').count()) === 0
+    && (await page.locator('.p-card.just-saved').count()) === 1);
 
   // ---------- expanded card is read-only ----------
+  await page.click('.p-card', { hasText: 'Lighter' });
   await page.waitForSelector('.view');
   check('new complete project earns +2 (created) +10 (complete) $EDZ', await waitEdz(42), String(await edzValue()));
   await page.waitForSelector('.edz-chip');
@@ -286,6 +291,9 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.fill('.project-form input[list="deadline-labels"]', 'Snapshot');
   await page.locator('.project-form .field', { hasText: 'Costs' }).locator('input').fill('84.5');
   await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.waitForSelector('.project-form', { state: 'detached' });
+  check('edit: form closes after saving', (await page.locator('.overlay').count()) === 0);
+  await page.locator('.p-card', { hasText: 'Lighter' }).click();
   await page.waitForSelector('.view');
   const view2 = await page.textContent('.view');
   check('edit saved: task removed, deadline and result shown', !view2.includes('Engage on X') && view2.includes('Snapshot') && view2.includes('-$84.50'));
@@ -301,9 +309,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.locator('.project-form .field', { hasText: 'Rewards' }).locator('input').fill('640');
   await page.locator('.project-form .field', { hasText: 'Costs' }).locator('input').fill('35');
   await page.getByRole('button', { name: 'Save project' }).click();
-  await page.waitForSelector('.view');
+  await page.waitForSelector('.project-form', { state: 'detached' });
   check('no script injection from project name', !(await page.evaluate(() => window.__xss)));
-  await page.keyboard.press('Escape');
 
   await page.click('#btn-new');
   await page.fill('.project-form input[maxlength="60"]', 'To delete');
@@ -311,8 +318,9 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForTimeout(1500); // let the counter finish its animation
   const beforeBare = await edzValue();
   await page.getByRole('button', { name: 'Save project' }).click();
-  await page.waitForSelector('.view');
+  await page.waitForSelector('.project-form', { state: 'detached' });
   check('project with just a name still earns +2 $EDZ', await waitEdz(beforeBare + 2), `${beforeBare} -> ${await edzValue()}`);
+  await page.locator('.p-card', { hasText: 'To delete' }).click();
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByRole('button', { name: 'Delete project' }).click();
   await page.click('.overlay:last-of-type .btn-danger');
