@@ -385,6 +385,9 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
   check('ETH form: default $25 converted at the live price', /0\.008334 ETH/.test(await page.textContent('.modal .amount-info')) && /\$25/.test(await page.textContent('.donate-send')) === false
     && (await page.textContent('.donate-send')).includes('0.008334 ETH'), await page.textContent('.modal .amount-info'));
+  check('donation uses the connected wallet: no wallet menu, "From MetaMask 0xAbCd…Ef01"', (await page.locator('.modal select[aria-label="Wallet"]').count()) === 0
+    && /MetaMask/.test(await page.textContent('.modal .donate-from')) && /0xAbCd…Ef01/i.test(await page.textContent('.modal .donate-from')),
+    await page.textContent('.modal .donate-from').catch(() => 'no From row'));
   await page.fill('.modal .amount-input', '5');
   check('below $7 is refused', (await page.locator('.donate-send').isDisabled()) && /Minimum \$7/.test(await page.textContent('.modal .amount-info')));
   await page.fill('.modal .amount-input', '250000');
@@ -398,7 +401,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('.donate-send');
   await page.waitForFunction(() => sessionStorage.getItem('lastTx'));
   const sentTx = JSON.parse(await page.evaluate(() => sessionStorage.getItem('lastTx')));
-  check('$7 sends 0.002334 ETH (rounded up) to the donation address', BigInt(sentTx.value) === 2334000000000000n && sentTx.to === '0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b', JSON.stringify(sentTx));
+  check('$7 sends 0.002334 ETH (rounded up) from the login wallet to the donation address', BigInt(sentTx.value) === 2334000000000000n && sentTx.to === '0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b'
+    && sentTx.from.toLowerCase() === '0xabcdef0123456789abcdef0123456789abcdef01', JSON.stringify(sentTx));
   await page.waitForSelector('.modal .claim-box', { timeout: 8000 }).catch(() => {});
   check('donation verified: support claim dialog opens, points not yet added', (await page.locator('.modal .claim-box').count()) === 1 && (await edzValue()) === beforeDonation);
   await page.keyboard.press('Escape');

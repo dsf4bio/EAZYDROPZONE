@@ -1,9 +1,9 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +1000 $EDZ once.
-import { supabase } from './supabase.js?v=202612011734';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011734';
-import { getEvmWallets } from './wallets.js?v=202612011734';
-import { claimableOf, openClaim } from './edz.js?v=202612011734';
+import { supabase } from './supabase.js?v=202612011844';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011844';
+import { findConnectedEvmWallet } from './wallets.js?v=202612011844';
+import { claimableOf, openClaim } from './edz.js?v=202612011844';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -302,14 +302,25 @@ function amountField(asset, onChange) {
 // ETH: one click from the wallet (or paste a hash)
 // ---------------------------------------------------------------------
 function openEth() {
-  const wallets = getEvmWallets();
+  // the donation is sent from the wallet the dashboard is connected with
+  const login = ctx.getState().loginWallet;
+  const evmLogin = login?.chain === 'evm' ? login.address : null;
   let network = 'base';
   let busy = false;
 
   const status = el('p', { class: 'donate-status', role: 'status' });
   const netRow = el('div', { class: 'chips' });
-  const walletSel = el('select', { class: 'input', 'aria-label': 'Wallet' },
-    wallets.map((w, i) => el('option', { value: String(i) }, w.name)));
+  const fromName = el('span', { class: 'from-name' }, evmLogin ? 'Connected wallet' : '');
+  const fromRow = evmLogin
+    ? el('div', { class: 'donate-from' },
+      el('span', { class: 'tile-label' }, 'From'),
+      icon('wallet', 14),
+      fromName,
+      el('span', { class: 'mono' }, shortAddress(evmLogin)))
+    : el('p', { class: 'muted' }, 'Your dashboard is connected with a Solana wallet: send ETH manually and verify the hash below, or donate BTC.');
+  if (evmLogin) {
+    findConnectedEvmWallet(evmLogin).then((f) => { if (f) fromName.textContent = f.wallet.name; }).catch(() => {});
+  }
   const sendBtn = el('button', { class: 'btn btn-primary donate-send', type: 'button' });
   let amount = null;
   const drawSend = () => {
@@ -338,8 +349,8 @@ function openEth() {
         el('span', { class: 'tile-label' }, 'To'), el('span', { class: 'mono' }, shortAddress(DONATION.evm)))),
       el('div', { class: 'field' }, el('label', {}, 'Network'), netRow, el('span', { class: 'hint' }, 'Mainnet only (no testnets). Base, Arbitrum and Optimism have the lowest fees.')),
       amount.node,
-      wallets.length ? el('div', { class: 'field' }, el('label', {}, 'Wallet'), walletSel) : el('p', { class: 'muted' }, 'No EVM wallet found in this browser: send manually and paste the hash below.'),
-      wallets.length ? sendBtn : null,
+      fromRow,
+      evmLogin ? sendBtn : null,
       status,
       el('details', { class: 'more' },
         el('summary', {}, 'Already sent it? Verify a transaction'),
@@ -365,10 +376,13 @@ function openEth() {
     busy = true;
     sendBtn.disabled = true;
     try {
-      const provider = wallets[Number(walletSel.value)].provider;
       status.textContent = 'Confirm in your wallet…';
-      const [from] = await provider.request({ method: 'eth_requestAccounts' });
-      // the sender must be linked to the account for the bonus
+      const found = await findConnectedEvmWallet(evmLogin, { interactive: true });
+      if (!found) throw new Error(`Open the wallet you logged in with (${shortAddress(evmLogin)}) and try again.`);
+      const { provider } = found.wallet;
+      const from = found.address;
+      fromName.textContent = found.wallet.name;
+      // the sender must be linked to the account for the bonus (the login wallet always is)
       const st = ctx.getState();
       if (!st.wallets.some((w) => w.chain === 'evm' && w.address.toLowerCase() === from.toLowerCase())) {
         await ctx.addWallet({ chain: 'evm', address: from, label: 'Donation wallet' });
