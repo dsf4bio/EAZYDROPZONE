@@ -42,7 +42,12 @@ function summary(s, uid) {
   return { balance, today, rank: higher + 1, holders, top_pct: holders ? Math.max(1, Math.ceil(100 * (higher + 1) / holders)) : 100, series,
     recent: [...mine].reverse().slice(0, 12).map(({ amount, reason, created_at }) => ({ amount, reason, created_at })),
     streak: mine.some((x) => x.reason === 'daily_checkin') ? 1 : 0,
-    donated: mine.some((x) => x.reason === 'donation') };
+    donated: (s.tables.donations || []).some((d) => d.user_id === uid),
+    support_claimed: mine.some((x) => x.reason === 'donation'),
+    claimable: [
+      ...(mine.some((x) => x.reason === 'welcome') ? [] : [{ kind: 'welcome', amount: 25 }]),
+      ...((s.tables.donations || []).some((d) => d.user_id === uid) && !mine.some((x) => x.reason === 'donation') ? [{ kind: 'support', amount: 100 }] : []),
+    ] };
 }
 
 class Query {
@@ -146,7 +151,6 @@ function signInUser(s, { email = null, chain = null, address = null }) {
     }
     s.users.push(user);
     s.tables.users.push({ id: user.id, email, plan: 'free', created_at: now() });
-    award(s, user.id, 25, 'welcome');
   }
   s.session = { access_token: 'mock', user };
   save(s);
@@ -194,15 +198,25 @@ export function createClient() {
         if (!/^0x[0-9a-fA-F]{64}$/.test(body.tx || '')) {
           return { data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { json: async () => ({ status: 'invalid', reason: 'bad_tx_hash' }) } } };
         }
-        const awarded = award(s, uid, 100, 'donation');
+        s.tables.donations = s.tables.donations || [];
+        if (!s.tables.donations.some((d) => d.tx_hash === body.tx.toLowerCase())) s.tables.donations.push({ user_id: uid, tx_hash: body.tx.toLowerCase() });
         save(s);
-        return { data: { status: 'ok', amount: '0.005 ETH', awarded }, error: null };
+        return { data: { status: 'ok', amount: '0.005 ETH', awarded: false }, error: null };
       },
     },
-    async rpc(name) {
+    async rpc(name, args = {}) {
       const s = load();
       const uid = s.session?.user?.id;
       if (!uid) return { data: null, error: { message: 'not authenticated' } };
+      if (name === 'edz_claim') {
+        let ok = false;
+        let amount = 0;
+        if (args.p_kind === 'welcome') { amount = 25; ok = award(s, uid, 25, 'welcome'); }
+        else if (args.p_kind === 'support' && (s.tables.donations || []).some((d) => d.user_id === uid)) { amount = 100; ok = award(s, uid, 100, 'donation'); }
+        else return { data: null, error: { message: 'claim_not_available' } };
+        save(s);
+        return { data: { ok: true, claimed: ok, amount: ok ? amount : 0, summary: summary(s, uid) }, error: null };
+      }
       if (name === 'edz_checkin') award(s, uid, 2, 'daily_checkin', '', day());
       else if (name !== 'edz_summary') return { data: null, error: { message: `unknown rpc ${name}` } };
       save(s);

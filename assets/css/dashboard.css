@@ -498,3 +498,161 @@ body { background: transparent; }
   .main-col { order: 0; }
   .sec-support { order: 10; }
 }
+
+/* =====================================================================
+   Project cards as collectible 3D "NFT" cards
+   ===================================================================== */
+.project-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.2rem; }
+.p-card.nft {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 30%;
+  --r1: #8d9ab8; --r2: #4b5570; --rglow: rgba(141, 154, 184, 0.18);
+  padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none;
+  border-radius: 18px; perspective: 900px; display: block; transform: none;
+}
+.p-card.nft::before { content: none; }
+.p-card.nft:hover { transform: none; box-shadow: none; }
+.p-card.nft:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.p-card.r-rare { --r1: #5fb4ff; --r2: #2a5bd7; --rglow: rgba(95, 180, 255, 0.28); }
+.p-card.r-epic { --r1: #c08bff; --r2: #6a3df0; --rglow: rgba(192, 139, 255, 0.32); }
+.p-card.r-legendary { --r1: #ffd76a; --r2: #ff8a3d; --rglow: rgba(255, 200, 90, 0.38); }
+
+.nft-inner {
+  position: relative; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(.2,.8,.2,1), box-shadow 0.3s;
+  background: linear-gradient(165deg, #1b2236, #0d111e 70%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset, 0 16px 34px -16px rgba(0,0,0,.9), 0 0 24px -8px var(--rglow);
+}
+/* rarity frame */
+.nft-inner::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 3;
+  background: linear-gradient(140deg, var(--r1), transparent 35%, transparent 65%, var(--r2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.p-card.tilting .nft-inner { transition: transform 0.08s linear, box-shadow 0.3s; }
+.p-card.nft:hover .nft-inner, .p-card.nft:focus-visible .nft-inner {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 26px 48px -18px rgba(0,0,0,.95), 0 0 38px -6px var(--rglow);
+}
+.p-card.nft:not(.tilting):hover .nft-inner { transform: translateY(-4px); }
+
+/* art window */
+.nft-art {
+  position: relative; display: grid; place-items: center; height: 150px; margin: 8px 8px 0; border-radius: 12px; overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 30% 10%, hsl(var(--hue) 85% 55% / .55), transparent 55%),
+    radial-gradient(90% 80% at 90% 100%, hsl(calc(var(--hue) + 120) 85% 50% / .45), transparent 60%),
+    linear-gradient(160deg, hsl(var(--hue) 45% 16%), #070912);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), inset 0 -30px 40px -20px rgba(0,0,0,.6);
+  transform: translateZ(20px);
+}
+.nft-grid {
+  position: absolute; inset: -40% -10% 0; opacity: .35;
+  background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+  background-size: 22px 22px; transform: perspective(200px) rotateX(55deg); transform-origin: bottom;
+  mask-image: linear-gradient(to top, #000, transparent 75%); -webkit-mask-image: linear-gradient(to top, #000, transparent 75%);
+}
+.nft-orb {
+  position: absolute; width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, hsl(var(--hue) 90% 70% / .9), hsl(var(--hue) 80% 40% / .2) 60%, transparent 70%);
+  filter: blur(6px); animation: nft-float 6s ease-in-out infinite;
+}
+.nft-logo { position: relative; z-index: 1; animation: nft-float 6s ease-in-out infinite; filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); }
+.nft-logo .logo { border-radius: 18px; font-family: var(--display); color: #fff; border-color: rgba(255,255,255,.25);
+  background: linear-gradient(140deg, hsl(var(--hue) 70% 50%), hsl(calc(var(--hue) + 60) 70% 30%)); }
+@keyframes nft-float { 50% { transform: translateY(-6px); } }
+.nft-serial, .nft-rarity, .nft-chain {
+  position: absolute; z-index: 2; font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: .2rem .5rem; border-radius: 999px; background: rgba(5,6,13,.55); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.12);
+}
+.nft-serial { top: 8px; left: 8px; font-family: var(--mono); color: #fff; }
+.nft-rarity { top: 8px; right: 8px; color: var(--r1); border-color: color-mix(in srgb, var(--r1) 50%, transparent); }
+.nft-chain { bottom: 8px; left: 8px; color: #dfe7fb; text-transform: none; letter-spacing: .02em; }
+
+.nft-body { position: relative; display: flex; flex-direction: column; gap: .55rem; padding: .8rem .95rem .95rem; transform: translateZ(10px); }
+.nft-body .p-top { align-items: center; }
+.nft-body .p-name { font-family: var(--display); font-size: .95rem; letter-spacing: .02em; }
+
+/* holographic foil + glare follow the pointer */
+.nft-foil, .nft-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; }
+.nft-foil {
+  opacity: 0; mix-blend-mode: color-dodge; transition: opacity .3s;
+  background:
+    repeating-linear-gradient(115deg, rgba(255,0,140,.0) 0%, rgba(255,0,140,.22) 8%, rgba(0,255,224,.22) 16%, rgba(255,215,106,.22) 24%, rgba(150,90,255,.0) 32%);
+  background-size: 300% 300%; background-position: var(--mx) var(--my);
+}
+.nft-glare {
+  opacity: 0; transition: opacity .3s; mix-blend-mode: overlay;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.55), transparent 45%);
+}
+.p-card.nft:hover .nft-foil { opacity: .55; }
+.p-card.r-epic:hover .nft-foil, .p-card.r-legendary:hover .nft-foil { opacity: .85; }
+.p-card.nft:hover .nft-glare { opacity: 1; }
+/* legendary cards shimmer even at rest */
+.p-card.r-legendary .nft-foil { opacity: .25; animation: nft-shimmer 7s linear infinite; }
+@keyframes nft-shimmer { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+.p-card.r-legendary .nft-inner::after {
+  content: ''; position: absolute; inset: -2px; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: conic-gradient(from 0deg, #ffd76a, #ff8a3d, #c08bff, #00ffe0, #ffd76a); filter: blur(14px); opacity: .25;
+}
+/* touch screens: gentle idle shine instead of tilt */
+@media (hover: none) {
+  .nft-foil { opacity: .2; animation: nft-shimmer 9s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nft-inner, .p-card.tilting .nft-inner { transform: none; transition: none; }
+  .nft-orb, .nft-logo, .nft-foil, .p-card.r-legendary .nft-foil { animation: none; }
+}
+
+/* =====================================================================
+   Manual claims: banner buttons + reward dialog
+   ===================================================================== */
+.edz-claims { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .6rem; position: relative; z-index: 1; }
+.edz-claims[hidden] { display: none; }
+.edz-claim {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .6rem; cursor: pointer;
+  padding: .55rem .9rem .55rem .6rem; border-radius: 14px; color: #2b1c00; font: inherit; font-size: .86rem;
+  border: 1px solid rgba(255, 240, 190, .8);
+  background: linear-gradient(100deg, #ffb800, #ffd76a 45%, #fff1b8 55%, #ffd76a 70%, #ffb800);
+  background-size: 250% 100%; animation: claim-shine 3s linear infinite, claim-pop 2.4s ease-in-out infinite;
+  box-shadow: 0 8px 26px -6px rgba(255, 190, 40, .7), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.edz-claim b { font-family: var(--display); font-weight: 800; letter-spacing: .02em; }
+.edz-claim-txt { font-weight: 600; opacity: .85; }
+.edz-claim-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: rgba(43, 28, 0, .14); }
+.edz-claim:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.edz-claim:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes claim-shine { to { background-position: -250% 0; } }
+@keyframes claim-pop { 0%, 100% { box-shadow: 0 8px 26px -6px rgba(255,190,40,.7), inset 0 1px 0 rgba(255,255,255,.6); }
+  50% { box-shadow: 0 8px 34px -2px rgba(255,190,40,.95), 0 0 0 4px rgba(255,215,106,.18), inset 0 1px 0 rgba(255,255,255,.6); } }
+
+.support-badge.claim { cursor: pointer; font: inherit; color: #2b1c00; border-color: #ffe7a0; background: linear-gradient(90deg, #ffb800, #ffd76a); animation: claim-pop 2.4s ease-in-out infinite; }
+.sec-support .support-badge.claim { font-size: .74rem; font-weight: 800; }
+
+.claim-box { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .55rem; padding-top: .3rem; }
+.claim-stage { position: relative; width: 190px; height: 170px; display: grid; place-items: center; }
+.claim-rays {
+  position: absolute; inset: -20px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 106, .22) 0 8deg, transparent 8deg 22deg);
+  mask-image: radial-gradient(circle, #000 25%, transparent 68%); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 68%);
+  animation: rays 14s linear infinite;
+}
+@keyframes rays { to { transform: rotate(360deg); } }
+.edz-coin.big { --r: 58px; filter: drop-shadow(0 18px 30px rgba(255, 190, 40, .5)); animation: coin-hover 2.6s ease-in-out infinite; }
+.edz-coin.big .face { font-size: 3.2rem; }
+.edz-coin.big .edge { height: 12px; margin-top: -6px; }
+.edz-coin.big .front { transform: translateZ(6px); }
+.edz-coin.big .back { transform: rotateY(180deg) translateZ(6px); }
+@keyframes coin-hover { 50% { transform: translateY(-8px); } }
+.claim-stage.claimed .edz-coin.big { animation: coin-collect .9s cubic-bezier(.3,.0,.2,1) forwards; }
+.claim-stage.claimed .edz-coin-inner { animation-duration: .5s; }
+@keyframes coin-collect { 40% { transform: translateY(-24px) scale(1.15); } 100% { transform: translateY(-80px) scale(.2); opacity: 0; } }
+.claim-fx { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.claim-amount { font-family: var(--display); font-weight: 800; font-size: 2.4rem; color: #fff; text-shadow: 0 0 28px rgba(255, 215, 106, .55); line-height: 1; }
+.claim-amount span { font-size: 1.1rem; color: #ffd76a; }
+.claim-text { margin: 0; color: var(--muted); font-size: .9rem; max-width: 30ch; }
+.claim-btn { margin-top: .4rem; min-width: 220px; justify-content: center; font-family: var(--display); letter-spacing: .03em; }
+.claim-status { margin: 0; min-height: 1.2em; font-size: .82rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .edz-claim, .support-badge.claim, .claim-rays, .edz-coin.big { animation: none; }
+}

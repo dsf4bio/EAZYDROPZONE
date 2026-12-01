@@ -1,5 +1,5 @@
 // Data access. Every query is also scoped by RLS on the server.
-import { supabase } from './supabase.js?v=202611302110';
+import { supabase } from './supabase.js?v=202612011518';
 
 function check({ data, error }) {
   if (error) throw error;

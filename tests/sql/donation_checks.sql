@@ -24,16 +24,39 @@ do $$
 declare r jsonb;
 begin
   r := public.edz_record_donation('44444444-4444-4444-4444-444444444444', 'ethereum', '0xAAAA', '0.01');
-  assert (r->>'awarded')::boolean, 'first donation should award: ' || r::text;
+  assert (r->>'ok')::boolean and not (r->>'awarded')::boolean and (r->>'claimable')::boolean, 'first donation should be claimable: ' || r::text;
   -- same tx again by the same user: no double award
   r := public.edz_record_donation('44444444-4444-4444-4444-444444444444', 'ethereum', '0xaaaa', '0.01');
   assert not (r->>'awarded')::boolean and (r->>'ok')::boolean, 'same tx should not award twice: ' || r::text;
   -- same tx claimed by another user: refused
   r := public.edz_record_donation('22222222-2222-2222-2222-222222222222', 'ethereum', '0xAAAA', '0.01');
   assert not (r->>'ok')::boolean, 'tx reused by another user: ' || r::text;
-  -- second donation by the same user: recorded, but +100 only once per account
+end $$;
+reset role;
+
+-- the user claims the support bonus manually, once
+set role authenticated;
+select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false);
+do $$
+declare r jsonb;
+begin
+  assert (public.edz_summary()->>'donated')::boolean and not (public.edz_summary()->>'support_claimed')::boolean, 'donated, not claimed yet';
+  assert (public.edz_summary()->'claimable') @> '[{"kind":"support","amount":100}]', 'support should be claimable';
+  r := public.edz_claim('support');
+  assert (r->>'claimed')::boolean and (r->>'amount')::int = 100, 'support claim: ' || r::text;
+  r := public.edz_claim('support');
+  assert not (r->>'claimed')::boolean, 'support claimed twice';
+  assert (public.edz_summary()->>'support_claimed')::boolean, 'support_claimed flag';
+end $$;
+reset role;
+
+-- second donation by the same user: recorded, not claimable again
+set role service_role;
+do $$
+declare r jsonb;
+begin
   r := public.edz_record_donation('44444444-4444-4444-4444-444444444444', 'bitcoin', 'BBBB', '0.0001');
-  assert (r->>'ok')::boolean and not (r->>'awarded')::boolean, '+100 should be once per account: ' || r::text;
+  assert (r->>'ok')::boolean and not (r->>'claimable')::boolean, '+100 should be once per account: ' || r::text;
 end $$;
 reset role;
 

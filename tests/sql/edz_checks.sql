@@ -7,14 +7,38 @@ insert into auth.identities (user_id, provider, provider_id)
 values ('44444444-4444-4444-4444-444444444444', 'web3', 'web3:ethereum:0x4444444444444444444444444444444444444444');
 
 do $$ begin
-  -- welcome 25 + login wallet 3
-  assert (select sum(amount) from public.edz_ledger where user_id = '44444444-4444-4444-4444-444444444444') = 28, 'welcome + login wallet should be 28';
+  -- login wallet 3 (the welcome bonus is claimed manually)
+  assert (select sum(amount) from public.edz_ledger where user_id = '44444444-4444-4444-4444-444444444444') = 3, 'login wallet should be 3';
   -- backfill gave the legacy user the welcome bonus
   assert (select count(*) from public.edz_ledger where user_id = '11111111-1111-1111-1111-111111111111' and reason = 'welcome') = 1, 'backfill welcome missing';
 end $$;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false);
+
+-- manual welcome claim: listed, +25 once, then gone
+do $$
+declare r jsonb;
+begin
+  assert (public.edz_summary()->'claimable') @> '[{"kind":"welcome","amount":25}]', 'welcome should be claimable';
+  r := public.edz_claim('welcome');
+  assert (r->>'claimed')::boolean and (r->>'amount')::int = 25, 'welcome claim: ' || r::text;
+  assert (r->'summary'->>'balance')::numeric = 28, 'balance after claim: ' || (r->'summary'->>'balance');
+  assert jsonb_array_length(r->'summary'->'claimable') = 0, 'nothing left to claim';
+  r := public.edz_claim('welcome');
+  assert not (r->>'claimed')::boolean, 'welcome claimed twice';
+  begin
+    perform public.edz_claim('support');
+    raise exception 'support claimed without a donation';
+  exception when raise_exception then
+    if sqlerrm not like 'claim_not_available%' then raise; end if;
+  end;
+  begin
+    perform public.edz_claimable(auth.uid());
+    raise exception 'edz_claimable callable by users';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
 
 -- users cannot write points
 do $$ begin
