@@ -16,10 +16,15 @@ function priceFeed(url) {
   if (url.includes('coinbase')) return { ok: true, status: 200, json: async () => ({ data: { amount: String(PRICES[asset]) } }) };
   return { ok: true, status: 200, json: async () => ({ [asset === 'ETH' ? 'ethereum' : 'bitcoin']: { usd: PRICES[asset] } }) };
 }
-function evmChain({ tx, receipt }) {
+const IDS = { 'ethereum-rpc': 1, 'base-rpc': 8453, 'arbitrum-one-rpc': 42161, 'optimism-rpc': 10 };
+function evmChain({ tx, receipt, rpcChainId }) {
   return async (url, init) => {
     if (/coinbase|coingecko/.test(url)) return priceFeed(url);
     const { method } = JSON.parse(init.body);
+    if (method === 'eth_chainId') {
+      const id = rpcChainId ?? Object.entries(IDS).find(([k]) => url.includes(k))[1];
+      return ok('0x' + id.toString(16));
+    }
     return ok(method === 'eth_getTransactionByHash' ? tx : receipt);
   };
 }
@@ -84,6 +89,26 @@ await t('minimum is ~$7 in USD at the live price', async () => {
   assert.equal((await verifyBtc(TXID, cfg, btc(vout(5000)))).reason, 'below_minimum');
   assert.equal((await verifyBtc(TXID, cfg, btc(vout(7000)))).status, 'ok');
   PRICES = { ETH: 3000, BTC: 100000 };
+});
+await t('testnets are refused (Sepolia tx, testnet RPC, BTC testnet)', async () => {
+  // a Sepolia transaction (chainId 11155111) submitted as Ethereum
+  let r = await verifyEvm('ethereum', H, [ME], cfg, evmChain({ tx: { ...goodTx, chainId: '0xaa36a7' }, receipt: { status: '0x1' } }));
+  assert.equal(r.reason, 'wrong_network');
+  // Base Sepolia (84532) submitted as Base
+  r = await verifyEvm('base', H, [ME], cfg, evmChain({ tx: { ...goodTx, chainId: '0x14a34' }, receipt: { status: '0x1' } }));
+  assert.equal(r.reason, 'wrong_network');
+  // RPC secret pointing to a testnet
+  r = await verifyEvm('ethereum', H, [ME], cfg, evmChain({ tx: goodTx, receipt: { status: '0x1' }, rpcChainId: 11155111 }));
+  assert.equal(r.reason, 'wrong_network');
+  // matching mainnet chain id is fine
+  r = await verifyEvm('optimism', H, [ME], cfg, evmChain({ tx: { ...goodTx, chainId: '0xa' }, receipt: { status: '0x1' } }));
+  assert.equal(r.status, 'ok');
+  assert.equal((await verifyEvm('sepolia', H, [ME], cfg)).reason, 'unsupported_chain');
+  // Bitcoin testnet / signet API or a tb1 address
+  const conf = { status: { confirmed: true }, vout: [{ scriptpubkey_address: cfg.btcAddress, value: 10000 }] };
+  assert.equal((await verifyBtc(TXID, { ...cfg, mempool: 'https://mempool.space/testnet/api' }, btc(conf))).reason, 'wrong_network');
+  assert.equal((await verifyBtc(TXID, { ...cfg, mempool: 'https://mempool.space/signet/api' }, btc(conf))).reason, 'wrong_network');
+  assert.equal((await verifyBtc(TXID, { ...cfg, btcAddress: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx' }, btc(conf))).reason, 'wrong_network');
 });
 await t('price feed down: fixed fallback minimum', async () => {
   PRICES = null;

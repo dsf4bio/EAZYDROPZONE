@@ -28,6 +28,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261130e_donations_streak.sql` (donazioni e serie giornaliera)
    - `supabase/migrations/20261130f_anti_abuse.sql` (limiti anti-abuso)
    - `supabase/migrations/20261201g_manual_claims.sql` (claim manuale: bonus benvenuto +25 e bonus supporto +100)
+   - `supabase/migrations/20261201h_donation_1000.sql` (bonus supporto portato a +1000; chi aveva già +100 può riscattare +900)
 
    Oppure, in un colpo solo: `supabase/all_migrations.sql` (tutte, in ordine).
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
@@ -51,7 +52,7 @@ Ogni azione nella dashboard fa guadagnare punti **$EDZ**, mostrati nel contatore
 | Task spuntato | +1 (max 30 al giorno) |
 | Wallet collegato | +3 (max 10 wallet) |
 | 7 giorni consecutivi di accesso | +5 ogni 7 giorni |
-| Donazione BTC o ETH verificata on-chain | +100 (una volta per account) |
+| Donazione BTC o ETH verificata on-chain (da ~$7), poi Claim | +1000 (una volta per account) |
 | Progetto cancellato | restituisce i punti che aveva dato (−2, e −10 se era completo) |
 
 I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz_points.sql`): il browser non può scriverli. Ogni movimento è registrato in `edz_ledger`. I $EDZ non hanno valore economico e non garantiscono un token futuro.
@@ -59,13 +60,13 @@ I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz
 ### Limiti anti-abuso (nel database)
 100 schede per utente, 20 nuove schede all'ora, 50 task per scheda, 10 link e 10 wallet per scheda. La data di creazione la decide il server. I bonus +10 oltre il limite giornaliero vengono pagati all'apertura della dashboard nei giorni successivi.
 
-## Donazioni (+100 $EDZ)
+## Donazioni (+1000 $EDZ)
 
 Nella dashboard la sezione **Support EasyDropZone** mostra gli indirizzi BTC ed ETH con copia e QR code.
 - **ETH** (Ethereum, Base, Arbitrum, Optimism): dona con un clic dal wallet; la transazione viene verificata in automatico.
 - **BTC**: si invia all'indirizzo (QR) e si incolla l'ID della transazione.
 
-La verifica la fa la Edge Function `supabase/functions/verify-donation`: controlla on-chain destinatario, importo minimo (0.001 ETH / 0.00005 BTC), esito e, per ETH, che il mittente sia un wallet dell'utente. Ogni transazione vale una sola volta; il bonus +100 è **una volta per account**.
+La verifica la fa la Edge Function `supabase/functions/verify-donation`: controlla on-chain destinatario, importo minimo (~7 USD al prezzo live; solo mainnet), esito e, per ETH, che il mittente sia un wallet dell'utente. Ogni transazione vale una sola volta; il bonus +1000 è **una volta per account**.
 
 Attivazione (una volta):
 1. SQL Editor: esegui `supabase/migrations/20261130e_donations_streak.sql`.

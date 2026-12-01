@@ -46,7 +46,7 @@ function summary(s, uid) {
     support_claimed: mine.some((x) => x.reason === 'donation'),
     claimable: [
       ...(mine.some((x) => x.reason === 'welcome') ? [] : [{ kind: 'welcome', amount: 25 }]),
-      ...((s.tables.donations || []).some((d) => d.user_id === uid) && !mine.some((x) => x.reason === 'donation') ? [{ kind: 'support', amount: 100 }] : []),
+      ...((s.tables.donations || []).some((d) => d.user_id === uid) && !mine.some((x) => x.reason === 'donation') ? [{ kind: 'support', amount: 1000 }] : []),
     ] };
 }
 
@@ -212,7 +212,7 @@ export function createClient() {
         let ok = false;
         let amount = 0;
         if (args.p_kind === 'welcome') { amount = 25; ok = award(s, uid, 25, 'welcome'); }
-        else if (args.p_kind === 'support' && (s.tables.donations || []).some((d) => d.user_id === uid)) { amount = 100; ok = award(s, uid, 100, 'donation'); }
+        else if (args.p_kind === 'support' && (s.tables.donations || []).some((d) => d.user_id === uid)) { amount = 1000; ok = award(s, uid, 1000, 'donation'); }
         else return { data: null, error: { message: 'claim_not_available' } };
         save(s);
         return { data: { ok: true, claimed: ok, amount: ok ? amount : 0, summary: summary(s, uid) }, error: null };

@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612011716';
-import { DASHBOARD_PAGE } from './config.js?v=202612011716';
-import { el, icon, toast, friendlyError, openModal } from './ui.js?v=202612011716';
+import { supabase } from './supabase.js?v=202612011734';
+import { DASHBOARD_PAGE } from './config.js?v=202612011734';
+import { el, icon, toast, friendlyError, openModal, shortAddress } from './ui.js?v=202612011734';
 import {
   getEvmWallets, getSolanaWallets, onWalletsChanged, signInWithWallet,
-  isMobile, mobileDeepLinks, missingPopular,
-} from './wallets.js?v=202612011716';
+  isMobile, mobileDeepLinks, missingPopular, loginWalletOf, chooseEvmAccount,
+} from './wallets.js?v=202612011734';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -15,8 +15,12 @@ const isRecovery = /type=recovery/.test(window.location.hash + window.location.s
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') askNewPassword();
 });
+// An existing session is NOT reused automatically: connecting a wallet always
+// signs in with the account chosen now, so every account sees its own data.
+let current = null;
 supabase.auth.getSession().then(({ data }) => {
-  if (data?.session && !isRecovery) goToDashboard();
+  current = data?.session && !isRecovery ? data.session : null;
+  if (params.has('connect')) openConnect(params.get('connect'));
 });
 
 // ---------------------------------------------------------------------
@@ -27,14 +31,21 @@ const NETWORKS = {
   solana: { label: 'Solana', sub: 'Phantom · Solflare · Backpack', glyph: '◎', list: getSolanaWallets },
 };
 
-function openConnect() {
+function openConnect(startWith) {
   const body = el('div', { class: 'connect' });
   let network = null;
   let busy = false;
+  const signedIn = current ? loginWalletOf(current.user) : null;
 
   const showNetworks = () => {
     network = null;
-    body.replaceChildren(el('div', { class: 'net-choice' },
+    body.replaceChildren(
+      signedIn ? el('button', { class: 'wallet-btn continue-btn', type: 'button', onclick: goToDashboard },
+        el('span', { class: 'w-icon' }, NETWORKS[signedIn.chain].glyph),
+        el('span', { class: 'w-name' }, `Continue as ${shortAddress(signedIn.address)}`),
+        icon('chevron', 16)) : null,
+      signedIn ? el('p', { class: 'muted switch-hint' }, 'Or connect another account:') : null,
+      el('div', { class: 'net-choice' },
       Object.entries(NETWORKS).map(([id, n]) => el('button', {
         class: 'net-btn', type: 'button', dataset: { network: id },
         onclick: () => showWallets(id),
@@ -78,6 +89,12 @@ function openConnect() {
     body.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     btn.appendChild(el('span', { class: 'spinner', 'aria-label': 'Waiting for wallet' }));
     try {
+      if (current) {
+        // switching account: let the wallet show its account picker, then start a clean session
+        if (wallet.chain === 'evm') await chooseEvmAccount(wallet.provider);
+        await supabase.auth.signOut({ scope: 'local' });
+        current = null;
+      }
       await signInWithWallet(wallet);
       goToDashboard();
     } catch (err) {
@@ -88,12 +105,12 @@ function openConnect() {
     }
   }
 
-  showNetworks();
+  if (startWith === 'evm' || startWith === 'solana') showWallets(startWith); else showNetworks();
   const stop = onWalletsChanged(() => { if (!busy && network) showWallets(network); });
   openModal({ title: 'Connect wallet', size: 'sm', body, onClose: () => stop() });
 }
 
-document.querySelectorAll('[data-connect]').forEach((b) => b.addEventListener('click', openConnect));
+document.querySelectorAll('[data-connect]').forEach((b) => b.addEventListener('click', () => openConnect()));
 
 // ---------------------------------------------------------------------
 // Legacy e-mail accounts (created before wallet sign-in): /?email

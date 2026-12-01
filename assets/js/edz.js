@@ -1,8 +1,8 @@
 // $EDZ points: the counter at the top of the dashboard.
 // Points are computed by the database (see supabase/migrations/*edz_points.sql);
 // this module only reads the summary and animates it.
-import { supabase } from './supabase.js?v=202612011716';
-import { el, icon, openModal, formatDate } from './ui.js?v=202612011716';
+import { supabase } from './supabase.js?v=202612011734';
+import { el, icon, openModal, formatDate } from './ui.js?v=202612011734';
 
 const LEVELS = [
   [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
@@ -17,7 +17,7 @@ export const RULES = [
   ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
   ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
   ['streak_7', 5, '7-day check-in streak', 'every 7 days in a row'],
-  ['donation', 100, 'Support the project (BTC or ETH, verified on-chain, then Claim)', 'once per account'],
+  ['donation', 1000, 'Support the project (BTC or ETH, verified on-chain, then Claim)', 'once per account'],
   ['project_removed', -10, 'Delete a completed project', 'claw-back'],
   ['project_created_removed', -2, 'Delete a project', 'claw-back'],
 ];
@@ -31,6 +31,7 @@ REASON.project_created = 'Project created';
 REASON.streak_7 = '7-day streak bonus';
 REASON.donation = 'Support bonus claimed, thank you!';
 REASON.welcome = 'Welcome bonus claimed';
+REASON.donation_topup = 'Support bonus raised to 1000, thank you!';
 
 const CLAIMS = {
   welcome: { title: 'Welcome bonus', text: 'Your first $EDZ are waiting. Claim them to start your stack.' },
@@ -63,8 +64,10 @@ let root;
 let nodes = {};
 
 /** Builds the widget into #edz and loads the first summary (with daily check-in). */
-export async function initEdz(container) {
+let userId = '';
+export async function initEdz(container, uid = '') {
   root = container;
+  userId = uid;
   build();
   try {
     const { data, error } = await supabase.rpc('edz_checkin');
@@ -211,7 +214,8 @@ export async function claimBonus(kind) {
 
 function maybeOfferWelcome() {
   if (!claimableOf('welcome')) return;
-  try { if (sessionStorage.getItem('edz_welcome_offer')) return; sessionStorage.setItem('edz_welcome_offer', '1'); } catch { /* private mode */ }
+  const key = `edz:welcome-offered:${userId}`; // per account
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* private mode */ }
   openClaim('welcome');
 }
 
@@ -221,7 +225,8 @@ export function openClaim(kind) {
   if (!c) return;
   const info = CLAIMS[kind] || { title: 'Bonus', text: '' };
   const fx = el('div', { class: 'claim-fx', 'aria-hidden': 'true' });
-  const status = el('p', { class: 'claim-status', role: 'status' });
+  const before = Number(state.summary?.balance || 0);
+  const status = el('p', { class: 'claim-status', role: 'status' }, `Current balance: ${fmt(before)} $EDZ`);
   const btn = el('button', { class: 'btn btn-primary claim-btn', type: 'button' }, icon('gift', 18), `Claim ${c.amount} $EDZ`);
   const stage = el('div', { class: 'claim-stage' },
     el('div', { class: 'claim-rays', 'aria-hidden': 'true' }),
@@ -244,9 +249,10 @@ export function openClaim(kind) {
       const got = await claimBonus(kind);
       stage.classList.add('claimed');
       shower(fx, 26);
-      status.textContent = got ? `+${got} $EDZ added to your balance` : 'Already claimed';
+      const after = Number(state.summary?.balance || 0);
+      status.textContent = got ? `+${got} $EDZ · balance ${fmt(before)} → ${fmt(after)} $EDZ` : 'Already claimed';
       btn.replaceChildren(icon('check', 18), 'Claimed');
-      setTimeout(close, 1600);
+      setTimeout(close, 2600);
     } catch (err) {
       btn.disabled = false;
       status.textContent = /claim_not_available/.test(err?.message || '') ? 'This bonus is not available for your account.' : `Claim failed: ${err?.message || err}`;

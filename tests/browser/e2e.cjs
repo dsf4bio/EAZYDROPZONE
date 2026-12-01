@@ -39,15 +39,20 @@ function serve() {
 // connect() is required, and signMessage() returns { signature } instead of bytes.
 const FAKE_WALLETS = `
   (() => {
+    let chainId = window.__startChain || '0x1';
+    const listeners = {};
+    window.__emitWallet = (ev, data) => (listeners[ev] || []).forEach((f) => f(data));
     const evm = {
       isMetaMask: true,
-      async request({ method }) {
+      on(ev, f) { (listeners[ev] = listeners[ev] || []).push(f); },
+      async request({ method, params }) {
         sessionStorage.setItem('calls', (sessionStorage.getItem('calls') || '') + method + ',');
-        if (method === 'eth_accounts') return [];
-        if (method === 'eth_requestAccounts') return ['0xAbCdEf0123456789aBcDeF0123456789AbCdEf01'];
-        if (method === 'eth_chainId') return '0x1';
+        const connected = sessionStorage.getItem('connected') === '1';
+        if (method === 'eth_accounts') return connected ? ['0xAbCdEf0123456789aBcDeF0123456789AbCdEf01'] : [];
+        if (method === 'eth_requestAccounts') { sessionStorage.setItem('connected', '1'); return ['0xAbCdEf0123456789aBcDeF0123456789AbCdEf01']; }
+        if (method === 'eth_chainId') return chainId;
         if (method === 'personal_sign') return '0x' + '11'.repeat(65);
-        if (method === 'wallet_switchEthereumChain') return null;
+        if (method === 'wallet_switchEthereumChain') { if (!window.__stuckOnSepolia) chainId = params[0].chainId; else chainId = '0xaa36a7'; return null; }
         if (method === 'eth_sendTransaction') { sessionStorage.setItem('lastTx', JSON.stringify(arguments[0].params[0])); return '0x' + 'cd'.repeat(32); }
         throw new Error('unsupported ' + method);
       },
@@ -226,6 +231,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.reload();
   await page.waitForSelector('#edz:not([hidden])');
   await waitEdz(30);
+  // the wallet switches to another account while logged in -> offer to switch
+  await page.evaluate(() => window.__emitWallet('accountsChanged', ['0x9999999999999999999999999999999999999999']));
+  await page.waitForSelector('.modal >> text=Switch account', { timeout: 4000 }).catch(() => {});
+  check('wallet account changed: asks to log in with the new account', /0x9999…9999/.test(await page.textContent('.modal').catch(() => '')) && /Switch account/.test(await page.textContent('.modal').catch(() => '')));
+  await page.keyboard.press('Escape');
   check('welcome cannot be claimed twice (no dialog, no button after reload)', (await page.locator('.claim-box').count()) === 0 && (await page.locator('#edz .edz-claim').count()) === 0);
   await page.click('#today-help');
   check('"?" explains the to-do list', /Daily/.test(await page.textContent('.modal')) && /resets? every Monday/.test(await page.textContent('.modal')));
@@ -354,12 +364,22 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('#btn-support');
   const supportText = await page.textContent('#support');
   const addrs = await page.$$eval('#support [data-address]', (n) => n.map((x) => x.dataset.address));
-  check('support (side column): BTC and ETH addresses with +100 $EDZ', addrs.includes('bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8')
-    && addrs.includes('0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b') && supportText.includes('+100 $EDZ') && (await page.locator('aside #support').count()) === 1);
+  check('support (side column): BTC and ETH addresses with +1,000 $EDZ', addrs.includes('bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8')
+    && addrs.includes('0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b') && supportText.includes('+1,000 $EDZ') && (await page.locator('aside #support').count()) === 1);
   check('to-do and deadlines are in the side column', (await page.locator('aside #today-row').count()) === 1 && (await page.locator('aside #upcoming-list').count()) === 1);
   await page.locator('.tile-btc').getByRole('button', { name: 'QR code' }).click();
   check('QR code rendered', (await page.locator('.tile-btc .qr svg path').count()) === 1);
   await page.screenshot({ path: path.join(OUT, '06c-support.png'), fullPage: false });
+  // wallet stuck on a testnet (Sepolia): nothing is sent
+  await page.evaluate(() => { window.__stuckOnSepolia = true; sessionStorage.removeItem('lastTx'); });
+  await page.getByRole('button', { name: 'Donate ETH' }).click();
+  await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
+  await page.click('.donate-send');
+  await page.waitForSelector('.toast.error >> text=testnets', { timeout: 5000 }).catch(() => {});
+  check('testnet (Sepolia): donation blocked, no transaction sent', (await page.locator('.toast.error', { hasText: 'not on Base mainnet' }).count()) > 0
+    && !(await page.evaluate(() => sessionStorage.getItem('lastTx'))));
+  await page.evaluate(() => { window.__stuckOnSepolia = false; });
+  await page.keyboard.press('Escape');
   const beforeDonation = await edzValue();
   await page.getByRole('button', { name: 'Donate ETH' }).click();
   await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
@@ -382,11 +402,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForSelector('.modal .claim-box', { timeout: 8000 }).catch(() => {});
   check('donation verified: support claim dialog opens, points not yet added', (await page.locator('.modal .claim-box').count()) === 1 && (await edzValue()) === beforeDonation);
   await page.keyboard.press('Escape');
-  check('support card shows "Claim +100"', (await page.locator('#support .support-badge.claim').count()) === 1 && (await page.locator('#edz .edz-claim[data-claim="support"]').count()) === 1);
+  check('support card shows "Claim +1,000"', /Claim \+1,000/.test(await page.textContent('#support .support-badge.claim')) && (await page.locator('#support .support-badge.claim').count()) === 1 && (await page.locator('#edz .edz-claim[data-claim="support"]').count()) === 1);
   await page.click('#support .support-badge.claim');
   await page.click('.modal .claim-btn');
   await page.waitForSelector('.support-badge.done', { timeout: 8000 }).catch(() => {});
-  check('support claim: +100 $EDZ and thank-you badge', await waitEdz(beforeDonation + 100) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
+  check('support claim: +1000 $EDZ and thank-you badge', await waitEdz(beforeDonation + 1000) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
   await page.waitForSelector('.claim-box', { state: 'detached', timeout: 5000 }).catch(() => {});
   // function missing on the server (e.g. deployed with another name) -> clear message
   await page.evaluate(() => { window.__mockFunctionMissing = true; });
@@ -465,6 +485,20 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForURL('**/dashboard', { timeout: 8000 });
   await page.waitForSelector('#layout:not([hidden])');
   check('Phantom sign-in: connect + signMessage (no signIn), separate account', (await page.locator('.p-card').count()) === 0 && (await page.textContent('#account')).includes('Solana'));
+
+  // ---------- home with an open session: no silent re-entry, switch account ----------
+  await page.goto(`${base}/`);
+  await page.waitForTimeout(600);
+  check('home does not jump into the previous account', page.url() === `${base}/`, page.url());
+  await page.click('#btn-connect');
+  check('connect offers "Continue as" the current account', /Continue as/.test(await page.textContent('.modal')));
+  await page.click('.net-btn[data-network="evm"]');
+  await page.click('.wallet-btn[data-wallet="evm:io.metamask"]');
+  await page.waitForURL('**/dashboard', { timeout: 8000 });
+  await page.waitForSelector('#layout:not([hidden])');
+  await page.waitForSelector('.p-card');
+  check('switching to the EVM account shows that account\'s own data', (await page.locator('.p-card').count()) === 2 && (await page.textContent('#account')).includes('EVM'),
+    `${await page.locator('.p-card').count()} cards · ${await page.textContent('#account')}`);
 
   check('no JavaScript errors', errors.length === 0, errors.join(' | '));
 
