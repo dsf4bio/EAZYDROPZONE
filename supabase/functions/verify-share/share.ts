@@ -1,5 +1,5 @@
-// Checks that a post on X exists, is public, was written by the X account
-// connected to the dashboard, and contains the user's invite code.
+// Checks that a post on X exists, is public and contains the user's invite
+// code; if the user connected an X account, the post must be written by it.
 // Uses only public, key-less endpoints (no paid X API):
 //   1. cdn.syndication.twimg.com/tweet-result (embed data: author id + text)
 //   2. publish.twitter.com/oembed           (official oEmbed, fallback)
@@ -26,7 +26,7 @@ const hasCode = (text: string, code: string) =>
   new RegExp(`(^|[^A-Za-z0-9])${code}([^A-Za-z0-9]|$)`, 'i').test(text);
 const sameName = (a: string, b: string) => !!a && !!b && a.replace(/^@/, '').toLowerCase() === b.replace(/^@/, '').toLowerCase();
 
-export async function verifyShare(rawUrl: string, code: string, account: XAccount, fetchFn: typeof fetch = fetch): Promise<ShareResult> {
+export async function verifyShare(rawUrl: string, code: string, account: XAccount | null, fetchFn: typeof fetch = fetch): Promise<ShareResult> {
   const t = parseTweetUrl(rawUrl);
   if (!t) return { status: 'invalid', reason: 'bad_url' };
   const canonical = `https://x.com/${t.user}/status/${t.id}`;
@@ -43,10 +43,10 @@ export async function verifyShare(rawUrl: string, code: string, account: XAccoun
       } else {
         const author = String(j?.user?.screen_name || '');
         const authorId = String(j?.user?.id_str || '');
-        if (!(authorId && authorId === account.id) && !sameName(author, account.username)) return { status: 'invalid', reason: 'wrong_author' };
+        if (account && !(authorId && authorId === account.id) && !sameName(author, account.username)) return { status: 'invalid', reason: 'wrong_author' };
         const urls = (j?.entities?.urls || []).map((u: { expanded_url?: string }) => u.expanded_url || '').join(' ');
         return hasCode(`${j?.text || ''} ${urls}`, code)
-          ? { status: 'ok', tweetId: t.id, author: author || account.username, url: canonical }
+          ? { status: 'ok', tweetId: t.id, author: author || account?.username || t.user, url: canonical }
           : { status: 'invalid', reason: 'code_missing' };
       }
     } else if (res.status === 404) notFound++;
@@ -58,8 +58,8 @@ export async function verifyShare(rawUrl: string, code: string, account: XAccoun
     const res = await fetchFn(`https://publish.twitter.com/oembed?omit_script=true&dnt=true&url=${encodeURIComponent(`https://twitter.com/${t.user}/status/${t.id}`)}`);
     if (res.ok) {
       const j = await res.json();
-      const author = String(j?.author_url || '').split('/').pop() || '';
-      if (!sameName(author, account.username)) return { status: 'invalid', reason: 'wrong_author' };
+      const author = String(j?.author_url || '').split('/').pop() || t.user;
+      if (account && !sameName(author, account.username)) return { status: 'invalid', reason: 'wrong_author' };
       return hasCode(String(j?.html || ''), code)
         ? { status: 'ok', tweetId: t.id, author, url: canonical }
         : { status: 'invalid', reason: 'code_missing' };

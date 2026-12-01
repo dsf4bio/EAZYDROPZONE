@@ -250,8 +250,8 @@ export function createClient() {
           const fail = (reason, status = 422) => ({ data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status, json: async () => ({ status: 'invalid', reason }) } } });
           const m = /^https:\/\/(x|twitter)\.com\/(\w+)\/status\/(\d+)/.exec(body.url || '');
           if (!m) return fail('bad_url');
-          if (!(s.tables.x_accounts || []).some((x) => x.user_id === uid)) return fail('x_not_linked');
-          if (m[2] === 'someoneelse') return fail('wrong_author');
+          // X account optional: if connected, the post must be written by it
+          if ((s.tables.x_accounts || []).some((x) => x.user_id === uid) && m[2] === 'someoneelse') return fail('wrong_author');
           if (m[2] === 'nocode') return fail('code_missing');
           s.tables.x_shares = s.tables.x_shares || [];
           const other = s.tables.x_shares.find((x) => x.tweet_id === m[3]);

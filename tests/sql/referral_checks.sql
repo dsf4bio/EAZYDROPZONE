@@ -102,10 +102,12 @@ begin
   assert (select count(*) from public.edz_ledger where reason = 'referred' and ref = 'aaaaaaaa-0000-0000-0000-000000000004') = 11, 'friends always get their +50';
 end $$;
 
--- posts on X need a connected X account
+-- posts on X do NOT need a connected X account (migration k): the invite code is checked by verify-share
 set role service_role;
-do $$ begin
-  assert (public.edz_record_share('aaaaaaaa-0000-0000-0000-000000000001', '1111111111', 'https://x.com/a/status/1111111111', 'a'))->>'reason' = 'x_not_linked', 'share without X account';
+do $$
+declare r jsonb := public.edz_record_share('aaaaaaaa-0000-0000-0000-000000000004', '4444444444', 'https://x.com/d/status/4444444444', 'd');
+begin
+  assert (r->>'ok')::boolean and (r->>'awarded')::boolean, 'share without X account: ' || r::text;
 end $$;
 reset role;
 insert into auth.identities (user_id, provider, provider_id, identity_data) values

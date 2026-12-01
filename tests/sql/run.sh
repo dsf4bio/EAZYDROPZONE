@@ -32,6 +32,8 @@ PSQL=(psql -h "$TMP" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261201i_referrals_shares.sql"   # idempotent
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261201j_x_account.sql"
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261201j_x_account.sql"   # idempotent
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261201k_x_optional.sql"
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261201k_x_optional.sql"   # idempotent
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/edz_checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/donation_checks.sql"

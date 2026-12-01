@@ -1,8 +1,8 @@
 // Supabase Edge Function: verify-share
 // POST { url: 'https://x.com/<user>/status/<id>' } with the user's session.
 //
-// Checks that the post on X is public, written by the X account connected to
-// the dashboard (public.x_accounts) and contains the user's invite code, then
+// Checks that the post on X is public and contains the user's invite code
+// (and, if the user connected an X account, that it was written by it), then
 // records it: +10 $EDZ per post, max 2 per account (public.edz_record_share).
 //
 // Deploy:  supabase functions deploy verify-share
@@ -36,10 +36,11 @@ Deno.serve(async (req) => {
   const admin = createClient(url, service);
   const { data: codeRow } = await admin.from('referral_codes').select('code').eq('user_id', user.id).maybeSingle();
   if (!codeRow?.code) return json({ status: 'invalid', reason: 'no_code' }, 422);
+  // optional: a connected X account (only if "Connect X" is enabled)
   const { data: xRow } = await admin.from('x_accounts').select('x_id, username').eq('user_id', user.id).maybeSingle();
-  if (!xRow?.x_id) return json({ status: 'invalid', reason: 'x_not_linked' }, 422);
+  const account = xRow?.x_id ? { id: xRow.x_id, username: xRow.username } : null;
 
-  const result = await verifyShare(String(body.url ?? ''), codeRow.code, { id: xRow.x_id, username: xRow.username });
+  const result = await verifyShare(String(body.url ?? ''), codeRow.code, account);
   if (result.status === 'error') return json(result, 502);
   if (result.status !== 'ok') return json(result, 422);
 

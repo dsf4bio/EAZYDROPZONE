@@ -4,8 +4,9 @@
 //   +10 $EDZ per post on X with your invite link, verified (max 2)
 // Everything is checked on the server (edz_apply_referral, edz_referral_info,
 // Edge Function verify-share).
-import { supabase } from './supabase.js?v=202612011915';
-import { el, icon, toast, copyText, setChildren } from './ui.js?v=202612011915';
+import { supabase } from './supabase.js?v=202612011927';
+import { el, icon, toast, copyText, setChildren } from './ui.js?v=202612011927';
+import { X_CONNECT_ENABLED } from './config.js?v=202612011927';
 
 const SITE = 'https://easydropzone.com';
 const REF_KEY = 'edz:ref';
@@ -143,6 +144,8 @@ export async function refreshInvite() {
 function render() {
   const link = inviteLink(info.code);
   const sharesLeft = Math.max(0, (info.shares_max || 2) - (info.shares || 0));
+  // without "Connect X" the post is verified through the invite code only
+  const canPost = !X_CONNECT_ENABLED || !!info.x_linked;
   const verifyBox = el('div', { class: 'share-verify', hidden: true });
 
   setChildren(root,
@@ -156,7 +159,7 @@ function render() {
         `You were invited: complete your first project card to unlock +${REFERRAL_BONUS} $EDZ (for you and your friend).`)
       : null,
 
-    info.x_linked
+    !X_CONNECT_ENABLED && !info.x_linked ? null : info.x_linked
       ? el('div', { class: 'x-account linked' }, xLogo(), el('span', { class: 'x-name' }, info.x_username ? `@${info.x_username}` : 'X account'),
         el('span', { class: 'x-ok' }, icon('check', 13), 'connected'))
       : el('div', { class: 'x-account' },
@@ -174,8 +177,8 @@ function render() {
 
     el('div', { class: 'share-row' },
       el('button', {
-        class: 'btn btn-sm share-x', type: 'button', disabled: sharesLeft === 0 || !info.x_linked,
-        title: info.x_linked ? '' : 'Connect your X account first',
+        class: 'btn btn-sm share-x', type: 'button', disabled: sharesLeft === 0 || !canPost,
+        title: canPost ? '' : 'Connect your X account first',
         onclick: () => {
           window.open(`https://x.com/intent/post?text=${encodeURIComponent(shareText(info.code))}`, '_blank', 'noopener');
           verifyBox.hidden = false;
@@ -183,13 +186,15 @@ function render() {
         },
       }, xLogo(), sharesLeft ? `Post on X · +${SHARE_BONUS}` : 'Posts verified'),
       el('span', { class: 'share-count', title: 'Verified posts (max 2)' }, `${info.shares}/${info.shares_max}`),
-      sharesLeft && info.x_linked ? el('button', { class: 'link-btn', type: 'button', onclick: () => { verifyBox.hidden = !verifyBox.hidden; } }, 'Already posted?') : ''),
+      sharesLeft && canPost ? el('button', { class: 'link-btn', type: 'button', onclick: () => { verifyBox.hidden = !verifyBox.hidden; } }, 'Already posted?') : ''),
 
-    sharesLeft && info.x_linked ? fillVerify(verifyBox) : null,
+    sharesLeft && canPost ? fillVerify(verifyBox) : null,
 
     el('p', { class: 'invite-rules' },
       `Friends get +${REFERRAL_BONUS} and you get +${REFERRAL_BONUS} when they complete their first project card (new accounts only). `
-      + `+${X_LINK_BONUS} for connecting X, +${SHARE_BONUS} per verified post from that account (max 2).`),
+      + (X_CONNECT_ENABLED
+        ? `+${X_LINK_BONUS} for connecting X, +${SHARE_BONUS} per verified post from that account (max 2).`
+        : `+${SHARE_BONUS} per verified post on X with your invite link (max 2).`)),
   );
 }
 

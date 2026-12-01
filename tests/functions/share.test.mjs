@@ -45,6 +45,15 @@ await t('uses the embed data first (author id), oEmbed as fallback', async () =>
   // the author id matches even if the username changed
   assert.equal((await verifyShare(URL, CODE, ME, fetchFn)).status, 'ok');
 });
+await t('no connected X account: the invite code is enough', async () => {
+  const other = async (url) => (url.includes('syndication')
+    ? res(200, { id_str: '1', text: `code ${CODE}`, user: { screen_name: 'anyone', id_str: '555' } }) : res(500, {}));
+  const r = await verifyShare(URL, CODE, null, other);
+  assert.equal(r.status, 'ok');
+  assert.equal(r.author, 'anyone');
+  assert.equal((await verifyShare(URL, CODE, null, oembed('no code here', 'anyone'))).reason, 'code_missing');
+  assert.equal((await verifyShare(URL, CODE, null, oembed(`code ${CODE}`, 'anyone'))).status, 'ok');
+});
 await t('post written by another X account is refused', async () => {
   const other = async (url) => (url.includes('syndication')
     ? res(200, { id_str: '1', text: `code ${CODE}`, user: { screen_name: 'someone_else', id_str: '555' } }) : res(500, {}));

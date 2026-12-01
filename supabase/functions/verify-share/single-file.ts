@@ -5,15 +5,15 @@
 // Supabase Edge Function: verify-share
 // POST { url: 'https://x.com/<user>/status/<id>' } with the user's session.
 //
-// Checks that the post on X is public, written by the X account connected to
-// the dashboard (public.x_accounts) and contains the user's invite code, then
+// Checks that the post on X is public and contains the user's invite code
+// (and, if the user connected an X account, that it was written by it), then
 // records it: +10 $EDZ per post, max 2 per account (public.edz_record_share).
 //
 // Deploy:  supabase functions deploy verify-share
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-// Checks that a post on X exists, is public, was written by the X account
-// connected to the dashboard, and contains the user's invite code.
+// Checks that a post on X exists, is public and contains the user's invite
+// code; if the user connected an X account, the post must be written by it.
 // Uses only public, key-less endpoints (no paid X API):
 //   1. cdn.syndication.twimg.com/tweet-result (embed data: author id + text)
 //   2. publish.twitter.com/oembed           (official oEmbed, fallback)
@@ -40,7 +40,7 @@ const hasCode = (text: string, code: string) =>
   new RegExp(`(^|[^A-Za-z0-9])${code}([^A-Za-z0-9]|$)`, 'i').test(text);
 const sameName = (a: string, b: string) => !!a && !!b && a.replace(/^@/, '').toLowerCase() === b.replace(/^@/, '').toLowerCase();
 
-async function verifyShare(rawUrl: string, code: string, account: XAccount, fetchFn: typeof fetch = fetch): Promise<ShareResult> {
+async function verifyShare(rawUrl: string, code: string, account: XAccount | null, fetchFn: typeof fetch = fetch): Promise<ShareResult> {
   const t = parseTweetUrl(rawUrl);
   if (!t) return { status: 'invalid', reason: 'bad_url' };
   const canonical = `https://x.com/${t.user}/status/${t.id}`;
@@ -57,10 +57,10 @@ async function verifyShare(rawUrl: string, code: string, account: XAccount, fetc
       } else {
         const author = String(j?.user?.screen_name || '');
         const authorId = String(j?.user?.id_str || '');
-        if (!(authorId && authorId === account.id) && !sameName(author, account.username)) return { status: 'invalid', reason: 'wrong_author' };
+        if (account && !(authorId && authorId === account.id) && !sameName(author, account.username)) return { status: 'invalid', reason: 'wrong_author' };
         const urls = (j?.entities?.urls || []).map((u: { expanded_url?: string }) => u.expanded_url || '').join(' ');
         return hasCode(`${j?.text || ''} ${urls}`, code)
-          ? { status: 'ok', tweetId: t.id, author: author || account.username, url: canonical }
+          ? { status: 'ok', tweetId: t.id, author: author || account?.username || t.user, url: canonical }
           : { status: 'invalid', reason: 'code_missing' };
       }
     } else if (res.status === 404) notFound++;
@@ -72,8 +72,8 @@ async function verifyShare(rawUrl: string, code: string, account: XAccount, fetc
     const res = await fetchFn(`https://publish.twitter.com/oembed?omit_script=true&dnt=true&url=${encodeURIComponent(`https://twitter.com/${t.user}/status/${t.id}`)}`);
     if (res.ok) {
       const j = await res.json();
-      const author = String(j?.author_url || '').split('/').pop() || '';
-      if (!sameName(author, account.username)) return { status: 'invalid', reason: 'wrong_author' };
+      const author = String(j?.author_url || '').split('/').pop() || t.user;
+      if (account && !sameName(author, account.username)) return { status: 'invalid', reason: 'wrong_author' };
       return hasCode(String(j?.html || ''), code)
         ? { status: 'ok', tweetId: t.id, author, url: canonical }
         : { status: 'invalid', reason: 'code_missing' };
@@ -114,10 +114,11 @@ Deno.serve(async (req) => {
   const admin = createClient(url, service);
   const { data: codeRow } = await admin.from('referral_codes').select('code').eq('user_id', user.id).maybeSingle();
   if (!codeRow?.code) return json({ status: 'invalid', reason: 'no_code' }, 422);
+  // optional: a connected X account (only if "Connect X" is enabled)
   const { data: xRow } = await admin.from('x_accounts').select('x_id, username').eq('user_id', user.id).maybeSingle();
-  if (!xRow?.x_id) return json({ status: 'invalid', reason: 'x_not_linked' }, 422);
+  const account = xRow?.x_id ? { id: xRow.x_id, username: xRow.username } : null;
 
-  const result = await verifyShare(String(body.url ?? ''), codeRow.code, { id: xRow.x_id, username: xRow.username });
+  const result = await verifyShare(String(body.url ?? ''), codeRow.code, account);
   if (result.status === 'error') return json(result, 502);
   if (result.status !== 'ok') return json(result, 422);
 
