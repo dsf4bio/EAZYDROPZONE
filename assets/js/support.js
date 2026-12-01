@@ -1,9 +1,9 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +1000 $EDZ once.
-import { supabase } from './supabase.js?v=202612011948';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011948';
-import { findConnectedEvmWallet } from './wallets.js?v=202612011948';
-import { claimableOf, openClaim } from './edz.js?v=202612011948';
+import { supabase } from './supabase.js?v=202612012001';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612012001';
+import { findConnectedEvmWallet } from './wallets.js?v=202612012001';
+import { claimableOf, openClaim } from './edz.js?v=202612012001';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -109,10 +109,30 @@ function renderCard(container, summary) {
       badge),
     el('p', { class: 'support-intro' }, donated ? 'Thank you for keeping EasyDropZone free!' : 'EasyDropZone is free. A small donation keeps it online.'),
     el('div', { class: 'tiles' }, addressRow('eth'), addressRow('btc')),
-    el('p', { class: 'support-note' },
-      `Bonus once per account after on-chain verification (from ${fmtUsd(DONATION.minUsd)} to ${fmtUsd(DONATION.maxUsd)} in ETH or BTC). `
-      + 'Donations are voluntary; $EDZ have no monetary value.'),
+    supportNote(),
   );
+}
+
+// Round to 2 significant digits: up for a minimum, down for a maximum.
+function sig2(v, up) {
+  if (!(v > 0)) return '0';
+  const p = 10 ** (Math.floor(Math.log10(v)) - 1);
+  const r = (up ? Math.ceil(v / p) : Math.floor(v / p)) * p;
+  return Number(r.toPrecision(2)).toLocaleString('en-US', { maximumFractionDigits: 8 });
+}
+
+/** Limits shown in ETH and BTC (live price), not in USD. */
+function supportNote() {
+  const note = el('p', { class: 'support-note' });
+  const write = (eth, btc) => {
+    const range = eth && btc
+      ? `from ${sig2(DONATION.minUsd / eth, true)} to ${sig2(DONATION.maxUsd / eth, false)} ETH, or ${sig2(DONATION.minUsd / btc, true)} to ${sig2(DONATION.maxUsd / btc, false)} BTC`
+      : `min ${DONATION.minEth} ETH or ${DONATION.minBtc} BTC`;
+    note.textContent = `Bonus once per account after on-chain verification (${range}). Donations are voluntary; $EDZ have no monetary value.`;
+  };
+  write(null, null);
+  Promise.all([fetchUsdPrice('ETH'), fetchUsdPrice('BTC')]).then(([eth, btc]) => write(eth, btc)).catch(() => {});
+  return note;
 }
 
 // ---------------------------------------------------------------------

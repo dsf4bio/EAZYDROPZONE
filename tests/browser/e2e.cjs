@@ -407,6 +407,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.fill('.modal .amount-input', '5');
   check('below $7 is refused', (await page.locator('.donate-send').isDisabled()) && /Minimum \$7/.test(await page.textContent('.modal .amount-info')));
   await page.fill('.modal .amount-input', '250000');
+  check('support note shows the limits in ETH and BTC, not USD', /from 0\.0024 to 66 ETH, or 0\.00007 to 2 BTC/.test(await page.textContent('#support .support-note'))
+    && !/\$/.test((await page.textContent('#support .support-note')).replace('$EDZ', '')), await page.textContent('#support .support-note'));
   check('above $200,000 is refused', (await page.locator('.donate-send').isDisabled()) && /Maximum \$200,000/.test(await page.textContent('.modal .amount-info')));
   await page.locator('.modal .seg-btn', { hasText: 'ETH' }).click();
   await page.fill('.modal .amount-input', '0.01');
