@@ -18,7 +18,7 @@ function award(s, user_id, amount, reason, ref = '', period = '') {
   const L = s.tables.edz_ledger;
   if (L.some((x) => x.user_id === user_id && x.reason === reason && x.ref === ref && x.period === period)) return false;
   L.push({ id: L.length + 1, user_id, amount, reason, ref, period, created_at: now() });
-  if (reason === 'project_complete') verifyReferral(s, user_id);
+  if (reason === 'project_created' || reason === 'project_complete') verifyReferral(s, user_id);
   return true;
 }
 // ---- referrals and posts on X (same as *_referrals_shares.sql) ----
@@ -34,7 +34,7 @@ function refCode(s, uid) {
 }
 function verifyReferral(s, uid) {
   const r = (s.tables.referrals || []).find((x) => x.referred_id === uid && !x.verified_at);
-  if (!r || !s.tables.edz_ledger.some((x) => x.user_id === uid && x.reason === 'project_complete')) return false;
+  if (!r || !(s.tables.projects.some((p) => p.user_id === uid) || s.tables.edz_ledger.some((x) => x.user_id === uid && ['project_created', 'project_complete'].includes(x.reason)))) return false;
   r.verified_at = now();
   award(s, uid, 50, 'referred', r.referrer_id);
   award(s, r.referrer_id, 50, 'referral', uid);

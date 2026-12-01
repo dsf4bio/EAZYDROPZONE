@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612011927';
-import { DASHBOARD_PAGE } from './config.js?v=202612011927';
-import { el, icon, toast, friendlyError, openModal, shortAddress } from './ui.js?v=202612011927';
+import { supabase } from './supabase.js?v=202612011948';
+import { DASHBOARD_PAGE } from './config.js?v=202612011948';
+import { el, icon, toast, friendlyError, openModal, shortAddress } from './ui.js?v=202612011948';
 import {
   getEvmWallets, getSolanaWallets, onWalletsChanged, signInWithWallet,
   isMobile, mobileDeepLinks, missingPopular, loginWalletOf, chooseEvmAccount, rememberLoginWallet,
-} from './wallets.js?v=202612011927';
+} from './wallets.js?v=202612011948';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -22,7 +22,7 @@ if (refParam && /^[A-Za-z2-9]{6,12}$/.test(refParam)) {
   params.delete('ref');
   const rest = params.toString();
   window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
-  setTimeout(() => toast('🎁 You were invited! Connect your wallet and complete your first project card: +50 $EDZ for you.', 'success', 9000), 600);
+  setTimeout(() => toast('🎁 You were invited! Connect your wallet and create your first project card: +50 $EDZ for you.', 'success', 9000), 600);
 }
 
 // An existing session is NOT reused automatically: connecting a wallet always

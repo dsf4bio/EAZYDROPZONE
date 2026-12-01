@@ -1,12 +1,12 @@
 // "Invite & earn": X account, invite link, referrals and posts on X.
 //   +10 $EDZ for connecting the X account (one X account per dashboard)
-//   +50 $EDZ to you and +50 to your friend when the friend completes a project card
+//   +50 $EDZ to you and +50 to your friend as soon as the friend creates a project card
 //   +10 $EDZ per post on X with your invite link, verified (max 2)
 // Everything is checked on the server (edz_apply_referral, edz_referral_info,
 // Edge Function verify-share).
-import { supabase } from './supabase.js?v=202612011927';
-import { el, icon, toast, copyText, setChildren } from './ui.js?v=202612011927';
-import { X_CONNECT_ENABLED } from './config.js?v=202612011927';
+import { supabase } from './supabase.js?v=202612011948';
+import { el, icon, toast, copyText, setChildren } from './ui.js?v=202612011948';
+import { X_CONNECT_ENABLED } from './config.js?v=202612011948';
 
 const SITE = 'https://easydropzone.com';
 const REF_KEY = 'edz:ref';
@@ -62,16 +62,49 @@ async function applyPendingReferral() {
   const { data, error } = await supabase.rpc('edz_apply_referral', { p_code: code });
   if (error) return; // keep it for the next visit
   try { localStorage.removeItem(REF_KEY); } catch { /* ignore */ }
+  announceReferral(data);
+}
+
+const APPLY_REASONS = {
+  unknown_code: 'This invite code is not valid.',
+  own_code: 'This is your own invite code.',
+  not_new: 'Invite codes are for new accounts only.',
+  already_referred: 'You already joined with an invite.',
+};
+
+function announceReferral(data) {
   if (data?.ok && data.verified) {
     toast(`Invite bonus unlocked: +${REFERRAL_BONUS} $EDZ`, 'success', 7000);
     onPoints();
   } else if (data?.ok) {
-    toast(`Invite accepted! Complete your first project card to unlock +${REFERRAL_BONUS} $EDZ for you and your friend.`, 'success', 9000);
-  } else if (data?.reason === 'not_new') {
-    toast('Invite links are for new accounts only.', 'info', 6000);
-  } else if (data?.reason === 'unknown_code') {
-    toast('This invite link is not valid.', 'info', 6000);
+    toast(`Invite accepted! Create your first project card to unlock +${REFERRAL_BONUS} $EDZ for you and your friend.`, 'success', 9000);
+  } else if (data?.reason === 'not_new' || data?.reason === 'unknown_code') {
+    toast(APPLY_REASONS[data.reason], 'info', 6000);
   }
+}
+
+/** "Have an invite code?": for new accounts that did not arrive from a link. */
+function codeBox() {
+  const input = el('input', { class: 'input mono', placeholder: 'Invite code', maxlength: '12', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Invite code' });
+  const status = el('p', { class: 'share-status', role: 'status' });
+  const btn = el('button', { class: 'btn btn-sm', type: 'button' }, 'Apply');
+  const go = async () => {
+    const code = input.value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6,12}$/.test(code)) { status.textContent = 'Enter the invite code (6–12 letters and numbers).'; return; }
+    btn.disabled = true;
+    status.textContent = '';
+    const { data, error } = await supabase.rpc('edz_apply_referral', { p_code: code });
+    btn.disabled = false;
+    if (error) { status.textContent = `Could not apply the code: ${error.message}`; return; }
+    if (!data?.ok) { status.textContent = APPLY_REASONS[data?.reason] || 'Could not apply the code.'; return; }
+    announceReferral(data);
+    await refreshInvite();
+  };
+  btn.addEventListener('click', go);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  return el('details', { class: 'more invite-code' },
+    el('summary', {}, `Have an invite code? +${REFERRAL_BONUS} $EDZ`),
+    el('div', { class: 'more-body' }, el('div', { class: 'share-verify-row' }, input, btn), status));
 }
 
 /** Error coming back from the X authorization page (in the query or the hash). */
@@ -152,12 +185,14 @@ function render() {
     el('header', { class: 'sec-head' },
       el('span', { class: 'sec-icon' }, icon('gift', 16)),
       el('h2', {}, 'Invite & earn'),
-      el('span', { class: 'invite-badge', title: 'For you and for each friend, when the friend completes a project card' }, `+${REFERRAL_BONUS} / friend`)),
+      el('span', { class: 'invite-badge', title: 'For you and for each friend, as soon as the friend creates a project card' }, `+${REFERRAL_BONUS} / friend`)),
 
     info.referred && !info.referred_verified
       ? el('p', { class: 'invite-note' }, icon('flame', 14),
-        `You were invited: complete your first project card to unlock +${REFERRAL_BONUS} $EDZ (for you and your friend).`)
+        `You were invited: create your first project card to unlock +${REFERRAL_BONUS} $EDZ (for you and your friend).`)
       : null,
+
+    info.can_apply && !info.referred ? codeBox() : null,
 
     !X_CONNECT_ENABLED && !info.x_linked ? null : info.x_linked
       ? el('div', { class: 'x-account linked' }, xLogo(), el('span', { class: 'x-name' }, info.x_username ? `@${info.x_username}` : 'X account'),
@@ -191,7 +226,7 @@ function render() {
     sharesLeft && canPost ? fillVerify(verifyBox) : null,
 
     el('p', { class: 'invite-rules' },
-      `Friends get +${REFERRAL_BONUS} and you get +${REFERRAL_BONUS} when they complete their first project card (new accounts only). `
+      `Friends get +${REFERRAL_BONUS} and you get +${REFERRAL_BONUS} as soon as they create their first project card (new accounts, by link or code). `
       + (X_CONNECT_ENABLED
         ? `+${X_LINK_BONUS} for connecting X, +${SHARE_BONUS} per verified post from that account (max 2).`
         : `+${SHARE_BONUS} per verified post on X with your invite link (max 2).`)),

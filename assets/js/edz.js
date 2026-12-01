@@ -1,9 +1,9 @@
 // $EDZ points: the counter at the top of the dashboard.
 // Points are computed by the database (see supabase/migrations/*edz_points.sql);
 // this module only reads the summary and animates it.
-import { supabase } from './supabase.js?v=202612011927';
-import { el, icon, openModal, formatDate } from './ui.js?v=202612011927';
-import { X_CONNECT_ENABLED } from './config.js?v=202612011927';
+import { supabase } from './supabase.js?v=202612011948';
+import { el, icon, openModal, formatDate } from './ui.js?v=202612011948';
+import { X_CONNECT_ENABLED } from './config.js?v=202612011948';
 
 const LEVELS = [
   [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
@@ -18,8 +18,8 @@ export const RULES = [
   ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
   ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
   ['streak_7', 5, '7-day check-in streak', 'every 7 days in a row'],
-  ['referral', 50, 'Invite a friend: when the friend completes a project card', 'max 10 a day, 100 total'],
-  ['referred', 50, 'Join with an invite link and complete a project card', 'once, new accounts'],
+  ['referral', 50, 'Invite a friend: as soon as the friend creates a project card', 'max 10 a day, 100 total'],
+  ['referred', 50, 'Join with an invite link or code and create a project card', 'once, new accounts'],
   ...(X_CONNECT_ENABLED ? [['x_linked', 10, 'Connect your X account', 'once, one X account per dashboard']] : []),
   ['x_share', 10, 'Post on X with your invite link, verified', 'max 2 posts'],
   ['donation', 1000, 'Support the project (BTC or ETH, verified on-chain, then Claim)', 'once per account'],

@@ -495,6 +495,15 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const refCode = inviteLinkText.split('/r/')[1];
   check('invite section with personal link easydropzone.com/r/CODE', /^easydropzone\.com\/r\/[A-Z2-9]{7}$/.test(inviteLinkText), inviteLinkText);
   check('invite section has no stray "null" text', !/null/.test(await page.textContent('#invite')));
+  // new account without a link: invite code can be typed by hand
+  await page.click('#invite .invite-code summary');
+  await page.fill('#invite .invite-code input', 'ZZZZ999');
+  await page.click('#invite .invite-code .btn');
+  await page.waitForSelector('#invite .invite-code .share-status:has-text("not valid")');
+  await page.fill('#invite .invite-code input', refCode.toLowerCase());
+  await page.click('#invite .invite-code .btn');
+  await page.waitForSelector('#invite .invite-code .share-status:has-text("own invite code")');
+  check('invite code by hand: unknown and own code refused with a clear message', true);
   check('invite section shows +50 / friend and 0/2 posts', /\+50 \/ friend/.test(await page.textContent('#invite')) && (await page.textContent('#invite .share-count')) === '0/2');
   check('no "Connect X" (no X Developer app needed), Post on X enabled', (await page.locator('#invite .connect-x, #invite .x-account').count()) === 0
     && !(await page.locator('#invite .share-row .share-x').isDisabled()));
@@ -506,8 +515,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const beforeShare = await edzValue();
   await page.fill('#invite .share-verify input', 'https://x.com/nocode/status/1863000000000000001');
   await page.click('#invite .share-verify .btn');
-  await page.waitForSelector('#invite .share-status:has-text("invite")');
-  check('post without the invite code is refused', /does not contain your invite/.test(await page.textContent('#invite .share-status')));
+  await page.waitForSelector('#invite .share-verify .share-status:has-text("invite")');
+  check('post without the invite code is refused', /does not contain your invite/.test(await page.textContent('#invite .share-verify .share-status')));
   await page.fill('#invite .share-verify input', 'https://x.com/hunter/status/1863000000000000001');
   await page.click('#invite .share-verify .btn');
   await page.waitForSelector('#invite .share-count:has-text("1/2")');
@@ -548,22 +557,18 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForSelector('#layout:not([hidden])');
   check('Phantom sign-in: connect + signMessage (no signIn), separate account', (await page.locator('.p-card').count()) === 0 && (await page.textContent('#account')).includes('Solana'));
   await page.waitForSelector('#invite .invite-note');
-  check('invited friend: invite accepted, bonus pending until a complete card', /complete your first project card/i.test(await page.textContent('#invite .invite-note'))
+  check('invited friend: invite accepted, bonus pending until the first card', /create your first project card/i.test(await page.textContent('#invite .invite-note'))
     && (await page.evaluate(() => localStorage.getItem('edz:ref'))) === null);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(1500); // counter animation
   const friendBefore = await edzValue();
+  check('invited friend: no invite-code box (already joined by link)', (await page.locator('#invite .invite-code').count()) === 0);
   await page.click('#btn-new');
   await page.waitForSelector('.project-form');
   await page.fill('.project-form input[maxlength="60"]', 'Jupiter');
-  await page.fill('.project-form textarea[maxlength="250"]', 'Solana DEX aggregator, active season.');
-  await page.click('.preset-chips .chip[data-title="Daily trade / swap"]');
-  await page.getByRole('button', { name: 'Add a link' }).click();
-  await page.locator('.project-form input[type="url"]').fill('jup.ag');
-  await page.locator('.preset-chips .chip', { hasText: 'Login wallet' }).click();
   await page.getByRole('button', { name: 'Save project' }).click();
   await page.waitForSelector('.project-form', { state: 'detached' });
-  check('friend completes a card: +2 +10 +50 invite bonus', await waitEdz(friendBefore + 62), `${friendBefore} -> ${await edzValue()}`);
+  check('friend creates an INCOMPLETE card: +2 created +50 invite bonus', await waitEdz(friendBefore + 52), `${friendBefore} -> ${await edzValue()}`);
   await page.waitForSelector('#invite:not(:has(.invite-note))', { timeout: 4000 }).catch(() => {});
   check('invite note gone after the bonus', (await page.locator('#invite .invite-note').count()) === 0);
 

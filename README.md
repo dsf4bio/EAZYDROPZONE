@@ -32,6 +32,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261201i_referrals_shares.sql` (link invito, referral +50/+50, post su X +10)
    - `supabase/migrations/20261201j_x_account.sql` (account X collegato: +10, uno per dashboard; i post devono essere suoi)
    - `supabase/migrations/20261201k_x_optional.sql` (collegamento X facoltativo: i post si validano con il codice invito)
+   - `supabase/migrations/20261201l_referral_on_create.sql` (bonus referral appena il nuovo utente crea la prima scheda, anche incompleta)
 
    Oppure, in un colpo solo: `supabase/all_migrations.sql` (tutte, in ordine).
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
@@ -66,7 +67,7 @@ I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz
 ## Invita & guadagna (referral e post su X)
 
 - Ogni account ha un link invito `https://easydropzone.com/r/CODICE` (sezione "Invite & earn" della dashboard).
-- **Referral:** chi entra dal link ottiene **+50 $EDZ** e chi ha invitato **+50 $EDZ**, nel momento in cui il nuovo utente completa la sua prima scheda progetto (descrizione, link, wallet valido, task). Solo account nuovi (meno di 3 giorni), mai il proprio codice; max 10 bonus referral al giorno e 100 in totale per chi invita.
+- **Referral:** chi entra dal link (o inserisce il codice a mano in "Have an invite code?") ottiene **+50 $EDZ** e chi ha invitato **+50 $EDZ**, appena il nuovo utente crea la sua prima scheda progetto, anche incompleta. Solo account nuovi (meno di 3 giorni), mai il proprio codice; max 10 bonus referral al giorno e 100 in totale per chi invita.
 - **Account X (facoltativo, spento):** `X_CONNECT_ENABLED` in `assets/js/config.js` è `false`, quindi non serve un'app su X Developer: i post si validano con il codice invito. Se un giorno lo si attiva, "Connect X" collega l'account X alla dashboard (Supabase `linkIdentity`, provider **X / Twitter (OAuth 2.0)**): **+10 $EDZ**, un solo account X per dashboard e un solo bonus per account X. Configurazione: X Developer Portal → app OAuth 2.0 con callback `https://hazsagekjopuvxknqoxa.supabase.co/auth/v1/callback`; Supabase → Authentication → Providers → X / Twitter (OAuth 2.0) con Client ID e Secret; Supabase → Authentication → abilitare **Allow manual linking**.
 - **Post su X:** "Post on X" apre X con un testo già pronto (link e codice). L'utente incolla il link del post e la Edge Function `verify-share` controlla, tramite gli endpoint pubblici di embed di X (oEmbed, nessuna API a pagamento), che il post sia pubblico, scritto dall'account X collegato e contenga il suo codice: **+10 $EDZ** per post, massimo 2 per account, ogni post vale una volta sola.
 - Deploy della funzione: `supabase functions deploy verify-share` oppure, dal pannello, Edge Functions → nuova funzione con nome esatto `verify-share` e il contenuto di `supabase/functions/verify-share/single-file.ts`.
