@@ -1,17 +1,17 @@
-import { supabase } from './supabase.js?v=202612011716';
-import { LOGIN_PAGE } from './config.js?v=202612011716';
+import { supabase } from './supabase.js?v=202612011721';
+import { LOGIN_PAGE } from './config.js?v=202612011721';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612011716';
-import * as db from './data.js?v=202612011716';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612011716';
-import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612011716';
-import { initSupport } from './support.js?v=202612011716';
+} from './ui.js?v=202612011721';
+import * as db from './data.js?v=202612011721';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612011721';
+import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612011721';
+import { initSupport } from './support.js?v=202612011721';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612011716';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js?v=202612011716';
+} from './tasks.js?v=202612011721';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612011721';
 
 // ---------------------------------------------------------------------
 // Config
@@ -53,7 +53,7 @@ async function boot() {
   state.loginWallet = loginWalletOf(session.user);
 
   supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') window.location.replace(LOGIN_PAGE);
+    if (event === 'SIGNED_OUT' && !switchingAccount) window.location.replace(LOGIN_PAGE);
   });
 
   setupChrome();
@@ -72,7 +72,8 @@ async function boot() {
   renderAll();
   setupSupport();
   document.addEventListener('edz:update', (e) => { renderGuidePanel(); support?.update(e.detail); });
-  initEdz($('edz'));
+  initEdz($('edz'), state.user.id);
+  watchAccountChanges(state.loginWallet, onWalletAccountChanged);
 
   // Open a project directly from ?p=<id>
   const pid = new URLSearchParams(window.location.search).get('p');
@@ -80,6 +81,23 @@ async function boot() {
     const p = state.projects.find((x) => String(x.id) === pid);
     if (p) openProject(p);
   }
+}
+
+// The wallet switched to another account: each account has its own data, so
+// offer to log in with the new one instead of silently showing the old one.
+let accountPrompt = null;
+let switchingAccount = false;
+async function onWalletAccountChanged(address) {
+  if (accountPrompt === address) return;
+  accountPrompt = address;
+  const ok = await confirmDialog(
+    `Your wallet switched to ${shortAddress(address)}, but you are logged in as ${shortAddress(state.loginWallet.address)}. `
+    + 'Each account has its own projects and $EDZ. Log in with the new account?',
+    { okLabel: 'Switch account' });
+  if (!ok) return;
+  switchingAccount = true;
+  await supabase.auth.signOut({ scope: 'local' });
+  window.location.replace(`${LOGIN_PAGE}?connect=${state.loginWallet.chain}`);
 }
 
 function setupChrome() {

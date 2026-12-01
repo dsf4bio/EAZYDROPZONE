@@ -1,9 +1,9 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +100 $EDZ once.
-import { supabase } from './supabase.js?v=202612011716';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011716';
-import { getEvmWallets } from './wallets.js?v=202612011716';
-import { claimableOf, openClaim } from './edz.js?v=202612011716';
+import { supabase } from './supabase.js?v=202612011721';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011721';
+import { getEvmWallets } from './wallets.js?v=202612011721';
+import { claimableOf, openClaim } from './edz.js?v=202612011721';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -27,7 +27,8 @@ const REASONS = {
   sender_not_linked: 'This transaction was sent from a wallet that is not linked to your account. Add it in Wallets and try again.',
   wrong_recipient: 'This transaction was not sent to the EasyDropZone donation address.',
   below_minimum: `The amount is below the minimum for the bonus (about ${fmtUsd(DONATION.minUsd)} in ETH or BTC).`,
-  tx_not_found: 'Transaction not found on this network. Check the network and the hash.',
+  tx_not_found: 'Transaction not found on this mainnet. Check the network and the hash (testnet transactions are not accepted).',
+  wrong_network: 'Only mainnet donations count: Ethereum, Base, Arbitrum, Optimism or Bitcoin. Testnets (Sepolia, Holesky, Base Sepolia, Bitcoin testnet/signet…) are not accepted.',
   tx_failed: 'This transaction failed on-chain.',
   tx_already_used: 'This transaction was already used by another account.',
   bad_tx_hash: 'That does not look like a transaction hash.',
@@ -333,7 +334,7 @@ function openEth() {
     body: [
       el('div', { class: 'donate-to' }, coin('eth'), el('div', {},
         el('span', { class: 'tile-label' }, 'To'), el('span', { class: 'mono' }, shortAddress(DONATION.evm)))),
-      el('div', { class: 'field' }, el('label', {}, 'Network'), netRow, el('span', { class: 'hint' }, 'Base, Arbitrum and Optimism have the lowest fees.')),
+      el('div', { class: 'field' }, el('label', {}, 'Network'), netRow, el('span', { class: 'hint' }, 'Mainnet only (no testnets). Base, Arbitrum and Optimism have the lowest fees.')),
       amount.node,
       wallets.length ? el('div', { class: 'field' }, el('label', {}, 'Wallet'), walletSel) : el('p', { class: 'muted' }, 'No EVM wallet found in this browser: send manually and paste the hash below.'),
       wallets.length ? sendBtn : null,
@@ -379,6 +380,11 @@ function openEth() {
           await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: net.chainId, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, ...net.add }] });
         } else throw err;
       }
+      // never send on a testnet: the wallet must really be on this mainnet now
+      const active = String(await provider.request({ method: 'eth_chainId' })).toLowerCase();
+      if (BigInt(active) !== BigInt(net.chainId)) {
+        throw new Error(`Your wallet is not on ${net.label} mainnet. Switch network in the wallet: testnets like Sepolia are not accepted.`);
+      }
       const wei = toUnits(chosen.crypto, 18);
       const hash = await provider.request({ method: 'eth_sendTransaction', params: [{ from, to: DONATION.evm, value: `0x${wei.toString(16)}` }] });
       status.textContent = 'Sent! Verifying on-chain…';
@@ -389,7 +395,7 @@ function openEth() {
         hashNet.value = network;
       }
     } catch (err) {
-      console.error(err);
+      console.warn(err);
       status.textContent = '';
       toast(friendlyError(err), 'error', 7000);
     } finally {
@@ -433,7 +439,7 @@ function openBtc() {
             el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(DONATION.btc) }, icon('copy', 14), 'Copy address'),
             openLink))),
       el('div', { class: 'field' }, el('label', {}, 'After sending, paste the transaction ID'), txIn,
-        el('span', { class: 'hint' }, 'Verified after 1 confirmation.')),
+        el('span', { class: 'hint' }, 'Bitcoin mainnet only (no testnet/signet). Verified after 1 confirmation.')),
       status,
     ],
     footer: el('div', { class: 'right' }, el('button', {

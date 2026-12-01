@@ -1,8 +1,9 @@
 // Getting started checklist, "how the to-do list works" help and calendar export.
-import { el, icon, openModal } from './ui.js?v=202612011716';
-import { isDone } from './tasks.js?v=202612011716';
+import { el, icon, openModal } from './ui.js?v=202612011721';
+import { isDone } from './tasks.js?v=202612011721';
 
-const DISMISS_KEY = 'edz:guide-dismissed';
+// stored per account: a new account always sees its own guide
+const dismissKey = (state) => `edz:guide-dismissed:${state.user?.id || ''}`;
 
 /**
  * steps: computed from the dashboard state and the $EDZ summary.
@@ -10,7 +11,7 @@ const DISMISS_KEY = 'edz:guide-dismissed';
  */
 export function renderGuide(container, { state, summary, actions }) {
   let dismissed = false;
-  try { dismissed = localStorage.getItem(DISMISS_KEY) === '1'; } catch { /* ignore */ }
+  try { dismissed = localStorage.getItem(dismissKey(state)) === '1'; } catch { /* ignore */ }
 
   const complete = (p) => (p.project_description || '').trim() && (p.links || []).length && (p.wallets || []).length
     && state.tasks.some((t) => String(t.project_id) === String(p.id));
@@ -37,7 +38,7 @@ export function renderGuide(container, { state, summary, actions }) {
       el('span', { class: 'sec-sub guide-sub' }, `${doneCount} of ${steps.length} done · each step earns $EDZ`),
       el('button', {
         class: 'btn btn-sm btn-ghost', type: 'button',
-        onclick: () => { try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignore */ } container.hidden = true; },
+        onclick: () => { try { localStorage.setItem(dismissKey(state), '1'); } catch { /* ignore */ } container.hidden = true; },
       }, 'Hide')),
     el('div', { class: 'progress guide-progress' }, el('span', { style: { width: `${(doneCount / steps.length) * 100}%` } })),
     el('ol', { class: 'guide-steps' }, steps.map((s, i) => el('li', { class: s.done ? 'done' : '' },

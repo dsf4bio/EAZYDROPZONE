@@ -1,6 +1,6 @@
 // Wallet discovery + Sign in with Web3 (Ethereum / EVM and Solana).
-import { supabase } from './supabase.js?v=202612011716';
-import { SIGN_IN_STATEMENT } from './config.js?v=202612011716';
+import { supabase } from './supabase.js?v=202612011721';
+import { SIGN_IN_STATEMENT } from './config.js?v=202612011721';
 
 // ---------------------------------------------------------------------
 // EVM: EIP-6963 multi-wallet discovery (MetaMask, Rabby, Coinbase, Phantom EVM…)
@@ -180,6 +180,47 @@ export function loginWalletOf(user) {
   }
   if (!address) return null;
   return { address, chain: chain === 'solana' ? 'solana' : 'evm' };
+}
+
+/**
+ * Calls onChange(newAddress) when the wallet that signed in switches to another
+ * account. Only wallets currently exposing the login address are watched, so
+ * other installed wallets do not trigger it. No popups (eth_accounts only).
+ */
+export async function watchAccountChanges(login, onChange) {
+  if (!login?.address) return;
+  const same = (a) => String(a || '').toLowerCase() === login.address.toLowerCase();
+  if (login.chain === 'evm') {
+    for (const w of getEvmWallets()) {
+      const p = w.provider;
+      if (typeof p.on !== 'function') continue;
+      let accounts = [];
+      try { accounts = await p.request({ method: 'eth_accounts' }); } catch { continue; }
+      if (!(accounts || []).some(same)) continue;
+      p.on('accountsChanged', (list) => {
+        const next = list?.[0];
+        if (next && !same(next)) onChange(next);
+      });
+    }
+    return;
+  }
+  for (const w of getSolanaWallets()) {
+    const p = w.provider;
+    if (typeof p.on !== 'function' || !same(p.publicKey?.toString?.())) continue;
+    p.on('accountChanged', (pk) => {
+      const next = pk?.toString?.();
+      if (next && !same(next)) onChange(next);
+    });
+  }
+}
+
+/** Lets the user pick the account in the wallet (MetaMask & co.). Ignored if unsupported. */
+export async function chooseEvmAccount(provider) {
+  try {
+    await provider.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
+  } catch (err) {
+    if (err?.code === 4001) throw err; // the user closed the popup
+  }
 }
 
 // ---------------------------------------------------------------------
