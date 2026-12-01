@@ -47,12 +47,15 @@ function referralInfo(s, uid) {
     code: refCode(s, uid),
     invited: refs.filter((r) => r.referrer_id === uid).length,
     verified: refs.filter((r) => r.referrer_id === uid && r.verified_at).length,
-    earned: s.tables.edz_ledger.filter((x) => x.user_id === uid && ['referral', 'x_share'].includes(x.reason)).reduce((a, x) => a + x.amount, 0),
+    earned: s.tables.edz_ledger.filter((x) => x.user_id === uid && ['referral', 'x_share', 'x_linked'].includes(x.reason)).reduce((a, x) => a + x.amount, 0),
     shares: (s.tables.x_shares || []).filter((x) => x.user_id === uid).length,
     shares_max: 2,
     referred: !!me,
     referred_verified: !!me?.verified_at,
     can_apply: !me && !window.__oldAccount,
+    x_linked: (s.tables.x_accounts || []).some((x) => x.user_id === uid),
+    x_username: (s.tables.x_accounts || []).find((x) => x.user_id === uid)?.username ?? null,
+    x_bonus: s.tables.edz_ledger.some((x) => x.user_id === uid && x.reason === 'x_linked'),
   };
 }
 function evalProject(s, id) {
@@ -218,6 +221,24 @@ export function createClient() {
       async signUp() { return { data: {}, error: null }; },
       async resetPasswordForEmail() { return { data: {}, error: null }; },
       async updateUser() { return { data: {}, error: null }; },
+      async linkIdentity({ provider, options }) {
+        window.__linkCalls = (window.__linkCalls || []).concat(provider);
+        if (window.__xLinkDisabled) return { data: null, error: { message: 'Manual linking is disabled' } };
+        if (window.__xTaken) {
+          window.location.assign('/dashboard?error=server_error&error_code=identity_already_exists&error_description=Identity+is+already+linked+to+another+user');
+          return { data: {}, error: null };
+        }
+        const s = load();
+        const user = s.users.find((u) => u.id === s.session.user.id);
+        const xId = String(9000000 + s.users.indexOf(user));
+        user.identities.push({ provider, provider_id: xId, identity_data: { user_name: 'hunter_x' } });
+        s.tables.x_accounts = (s.tables.x_accounts || []).concat({ user_id: user.id, x_id: xId, username: 'hunter_x' });
+        award(s, user.id, 10, 'x_linked', xId);
+        s.session = { ...s.session, user };
+        save(s);
+        window.location.assign(options.redirectTo);
+        return { data: { provider, url: 'https://x.com/i/oauth2/authorize' }, error: null };
+      },
       async signOut() { const s = load(); s.session = null; save(s); listeners.forEach((fn) => fn('SIGNED_OUT', null)); return { error: null }; },
     },
     from(table) { return new Query(table); },
@@ -229,6 +250,8 @@ export function createClient() {
           const fail = (reason, status = 422) => ({ data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status, json: async () => ({ status: 'invalid', reason }) } } });
           const m = /^https:\/\/(x|twitter)\.com\/(\w+)\/status\/(\d+)/.exec(body.url || '');
           if (!m) return fail('bad_url');
+          if (!(s.tables.x_accounts || []).some((x) => x.user_id === uid)) return fail('x_not_linked');
+          if (m[2] === 'someoneelse') return fail('wrong_author');
           if (m[2] === 'nocode') return fail('code_missing');
           s.tables.x_shares = s.tables.x_shares || [];
           const other = s.tables.x_shares.find((x) => x.tweet_id === m[3]);
