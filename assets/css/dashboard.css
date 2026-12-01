@@ -678,3 +678,8 @@ body { background: transparent; }
 .btc-send { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .btc-send b { color: #ffd76a; font-size: .95rem; }
 .qr-box { flex: none; }
+
+/* donation: sent from the wallet connected to the dashboard */
+.donate-from { display: flex; align-items: center; gap: .5rem; padding: .6rem .8rem; border-radius: 12px; background: var(--bg-2); border: 1px solid rgba(255,255,255,.08); font-size: .88rem; }
+.donate-from .from-name { font-weight: 700; }
+.donate-from .mono { margin-left: auto; color: var(--muted); }

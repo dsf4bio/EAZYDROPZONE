@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612011734';
-import { DASHBOARD_PAGE } from './config.js?v=202612011734';
-import { el, icon, toast, friendlyError, openModal, shortAddress } from './ui.js?v=202612011734';
+import { supabase } from './supabase.js?v=202612011844';
+import { DASHBOARD_PAGE } from './config.js?v=202612011844';
+import { el, icon, toast, friendlyError, openModal, shortAddress } from './ui.js?v=202612011844';
 import {
   getEvmWallets, getSolanaWallets, onWalletsChanged, signInWithWallet,
-  isMobile, mobileDeepLinks, missingPopular, loginWalletOf, chooseEvmAccount,
-} from './wallets.js?v=202612011734';
+  isMobile, mobileDeepLinks, missingPopular, loginWalletOf, chooseEvmAccount, rememberLoginWallet,
+} from './wallets.js?v=202612011844';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -96,6 +96,11 @@ function openConnect(startWith) {
         current = null;
       }
       await signInWithWallet(wallet);
+      try {
+        const { data } = await supabase.auth.getSession();
+        const lw = loginWalletOf(data?.session?.user);
+        if (lw?.address) rememberLoginWallet(lw.address, wallet.id);
+      } catch { /* not essential */ }
       goToDashboard();
     } catch (err) {
       console.error(err);
