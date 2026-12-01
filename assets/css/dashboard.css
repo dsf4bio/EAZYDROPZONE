@@ -656,3 +656,12 @@ body { background: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .edz-claim, .support-badge.claim, .claim-rays, .edz-coin.big { animation: none; }
 }
+
+/* card just created / saved: brief glow so the user sees where it went */
+.p-card.just-saved .nft-inner { animation: card-saved 2.4s ease-out; }
+@keyframes card-saved {
+  0% { box-shadow: 0 0 0 0 rgba(0, 255, 224, 0), 0 16px 34px -16px rgba(0,0,0,.9); transform: scale(.94); }
+  15% { box-shadow: 0 0 0 3px rgba(0, 255, 224, .8), 0 0 40px rgba(0, 255, 224, .45); transform: scale(1.03); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 255, 224, 0), 0 16px 34px -16px rgba(0,0,0,.9); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .p-card.just-saved .nft-inner { animation: none; outline: 2px solid var(--accent); } }

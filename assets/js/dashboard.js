@@ -1,17 +1,17 @@
-import { supabase } from './supabase.js?v=202612011518';
-import { LOGIN_PAGE } from './config.js?v=202612011518';
+import { supabase } from './supabase.js?v=202612011616';
+import { LOGIN_PAGE } from './config.js?v=202612011616';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612011518';
-import * as db from './data.js?v=202612011518';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612011518';
-import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612011518';
-import { initSupport } from './support.js?v=202612011518';
+} from './ui.js?v=202612011616';
+import * as db from './data.js?v=202612011616';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612011616';
+import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612011616';
+import { initSupport } from './support.js?v=202612011616';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612011518';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js?v=202612011518';
+} from './tasks.js?v=202612011616';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js?v=202612011616';
 
 // ---------------------------------------------------------------------
 // Config
@@ -465,6 +465,17 @@ function projectCard(p) {
   return card;
 }
 
+/** After saving, the form closes: show where the card is instead of opening it. */
+function highlightCard(id) {
+  const card = document.querySelector(`.p-card[data-project="${CSS.escape(String(id))}"]`);
+  if (!card) return;
+  card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  card.classList.remove('just-saved');
+  void card.offsetWidth;
+  card.classList.add('just-saved');
+  setTimeout(() => card.classList.remove('just-saved'), 2600);
+}
+
 const canTilt = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
   && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -851,7 +862,7 @@ function openProjectForm(project = null) {
       renderAll();
       refreshEdz();
       toast(project ? 'Changes saved' : 'Project created', 'success');
-      openProject(saved);
+      highlightCard(saved.id);
     } catch (err) {
       toast(`Save failed: ${friendlyError(err)}`, 'error', 7000);
       save.disabled = false;
