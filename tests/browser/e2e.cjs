@@ -48,7 +48,7 @@ const FAKE_WALLETS = `
         if (method === 'eth_chainId') return '0x1';
         if (method === 'personal_sign') return '0x' + '11'.repeat(65);
         if (method === 'wallet_switchEthereumChain') return null;
-        if (method === 'eth_sendTransaction') return '0x' + 'cd'.repeat(32);
+        if (method === 'eth_sendTransaction') { sessionStorage.setItem('lastTx', JSON.stringify(arguments[0].params[0])); return '0x' + 'cd'.repeat(32); }
         throw new Error('unsupported ' + method);
       },
     };
@@ -89,6 +89,12 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await context.route('https://esm.sh/@supabase/supabase-js@2', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
+  // live prices for the donation form: ETH $3000, BTC $100000
+  await context.route(/api\.coinbase\.com/, (route) => {
+    const btc = route.request().url().includes('BTC-USD');
+    route.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ data: { amount: btc ? '100000.00' : '3000.00', base: btc ? 'BTC' : 'ETH', currency: 'USD' } }) });
+  });
   // Three.js for the 3D landing: served from a local copy when THREE_DIR is set
   // (e.g. a checkout of github.com/mrdoob/three.js at r187), otherwise blocked.
   await context.route(/cdn\.jsdelivr\.net\/npm\/three@/, (route) => {
@@ -356,7 +362,23 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.screenshot({ path: path.join(OUT, '06c-support.png'), fullPage: false });
   const beforeDonation = await edzValue();
   await page.getByRole('button', { name: 'Donate ETH' }).click();
+  await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
+  check('ETH form: default $25 converted at the live price', /0\.008334 ETH/.test(await page.textContent('.modal .amount-info')) && /\$25/.test(await page.textContent('.donate-send')) === false
+    && (await page.textContent('.donate-send')).includes('0.008334 ETH'), await page.textContent('.modal .amount-info'));
+  await page.fill('.modal .amount-input', '5');
+  check('below $7 is refused', (await page.locator('.donate-send').isDisabled()) && /Minimum \$7/.test(await page.textContent('.modal .amount-info')));
+  await page.fill('.modal .amount-input', '250000');
+  check('above $200,000 is refused', (await page.locator('.donate-send').isDisabled()) && /Maximum \$200,000/.test(await page.textContent('.modal .amount-info')));
+  await page.locator('.modal .seg-btn', { hasText: 'ETH' }).click();
+  await page.fill('.modal .amount-input', '0.01');
+  check('amount typed in ETH shows the USD value', /\$30/.test(await page.textContent('.modal .amount-info')) && !(await page.locator('.donate-send').isDisabled()));
+  await page.locator('.modal .seg-btn', { hasText: 'USD' }).click();
+  await page.fill('.modal .amount-input', '7');
+  await page.screenshot({ path: path.join(OUT, '06d-donate-eth.png') });
   await page.click('.donate-send');
+  await page.waitForFunction(() => sessionStorage.getItem('lastTx'));
+  const sentTx = JSON.parse(await page.evaluate(() => sessionStorage.getItem('lastTx')));
+  check('$7 sends 0.002334 ETH (rounded up) to the donation address', BigInt(sentTx.value) === 2334000000000000n && sentTx.to === '0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b', JSON.stringify(sentTx));
   await page.waitForSelector('.modal .claim-box', { timeout: 8000 }).catch(() => {});
   check('donation verified: support claim dialog opens, points not yet added', (await page.locator('.modal .claim-box').count()) === 1 && (await edzValue()) === beforeDonation);
   await page.keyboard.press('Escape');
@@ -377,6 +399,12 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.evaluate(() => { window.__mockFunctionMissing = false; });
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'I sent BTC' }).click();
+  await page.waitForSelector('.modal .btc-send b');
+  await page.fill('.modal .amount-input', '100');
+  await page.waitForTimeout(100);
+  check('BTC form: $100 = 0.001 BTC, shown and in the QR link', (await page.textContent('.modal .btc-send b')) === '0.001 BTC'
+    && (await page.getAttribute('.modal .btc-info a.btn', 'href')) === 'bitcoin:bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8?amount=0.001');
+  await page.screenshot({ path: path.join(OUT, '06e-donate-btc.png') });
   await page.fill('.modal input.mono', 'nope');
   await page.getByRole('button', { name: 'Verify donation' }).click();
   await page.waitForSelector('.toast.error >> text=transaction hash');

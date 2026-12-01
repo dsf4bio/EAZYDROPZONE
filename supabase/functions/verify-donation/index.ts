@@ -6,8 +6,9 @@
 // +100 $EDZ once per account (public.edz_record_donation).
 //
 // Deploy:  supabase functions deploy verify-donation
-// Optional secrets: DONATION_BTC, DONATION_EVM, MIN_DONATION_WEI,
-//   MIN_DONATION_SATS, RPC_ETHEREUM, RPC_BASE, RPC_ARBITRUM, RPC_OPTIMISM, MEMPOOL_API
+// Minimum: ~7 USD (live ETH/BTC price; 10% tolerance for price moves).
+// Optional secrets: DONATION_BTC, DONATION_EVM, MIN_DONATION_USD, MIN_DONATION_WEI,
+//   MIN_DONATION_SATS (fallbacks if no price), RPC_ETHEREUM, RPC_BASE, RPC_ARBITRUM, RPC_OPTIMISM, MEMPOOL_API
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { configFromEnv, verifyBtc, verifyEvm } from './verify.ts';
 

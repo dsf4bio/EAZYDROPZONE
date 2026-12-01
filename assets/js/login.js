@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612011616';
-import { DASHBOARD_PAGE } from './config.js?v=202612011616';
-import { el, icon, toast, friendlyError, openModal } from './ui.js?v=202612011616';
+import { supabase } from './supabase.js?v=202612011716';
+import { DASHBOARD_PAGE } from './config.js?v=202612011716';
+import { el, icon, toast, friendlyError, openModal } from './ui.js?v=202612011716';
 import {
   getEvmWallets, getSolanaWallets, onWalletsChanged, signInWithWallet,
   isMobile, mobileDeepLinks, missingPopular,
-} from './wallets.js?v=202612011616';
+} from './wallets.js?v=202612011716';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
