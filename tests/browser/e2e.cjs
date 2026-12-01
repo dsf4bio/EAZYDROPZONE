@@ -364,8 +364,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('#btn-support');
   const supportText = await page.textContent('#support');
   const addrs = await page.$$eval('#support [data-address]', (n) => n.map((x) => x.dataset.address));
-  check('support (side column): BTC and ETH addresses with +100 $EDZ', addrs.includes('bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8')
-    && addrs.includes('0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b') && supportText.includes('+100 $EDZ') && (await page.locator('aside #support').count()) === 1);
+  check('support (side column): BTC and ETH addresses with +1,000 $EDZ', addrs.includes('bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8')
+    && addrs.includes('0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b') && supportText.includes('+1,000 $EDZ') && (await page.locator('aside #support').count()) === 1);
   check('to-do and deadlines are in the side column', (await page.locator('aside #today-row').count()) === 1 && (await page.locator('aside #upcoming-list').count()) === 1);
   await page.locator('.tile-btc').getByRole('button', { name: 'QR code' }).click();
   check('QR code rendered', (await page.locator('.tile-btc .qr svg path').count()) === 1);
@@ -402,11 +402,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForSelector('.modal .claim-box', { timeout: 8000 }).catch(() => {});
   check('donation verified: support claim dialog opens, points not yet added', (await page.locator('.modal .claim-box').count()) === 1 && (await edzValue()) === beforeDonation);
   await page.keyboard.press('Escape');
-  check('support card shows "Claim +100"', (await page.locator('#support .support-badge.claim').count()) === 1 && (await page.locator('#edz .edz-claim[data-claim="support"]').count()) === 1);
+  check('support card shows "Claim +1,000"', /Claim \+1,000/.test(await page.textContent('#support .support-badge.claim')) && (await page.locator('#support .support-badge.claim').count()) === 1 && (await page.locator('#edz .edz-claim[data-claim="support"]').count()) === 1);
   await page.click('#support .support-badge.claim');
   await page.click('.modal .claim-btn');
   await page.waitForSelector('.support-badge.done', { timeout: 8000 }).catch(() => {});
-  check('support claim: +100 $EDZ and thank-you badge', await waitEdz(beforeDonation + 100) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
+  check('support claim: +1000 $EDZ and thank-you badge', await waitEdz(beforeDonation + 1000) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
   await page.waitForSelector('.claim-box', { state: 'detached', timeout: 5000 }).catch(() => {});
   // function missing on the server (e.g. deployed with another name) -> clear message
   await page.evaluate(() => { window.__mockFunctionMissing = true; });

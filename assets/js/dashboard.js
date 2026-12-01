@@ -1,17 +1,17 @@
-import { supabase } from './supabase.js?v=202612011721';
-import { LOGIN_PAGE } from './config.js?v=202612011721';
+import { supabase } from './supabase.js?v=202612011734';
+import { LOGIN_PAGE } from './config.js?v=202612011734';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612011721';
-import * as db from './data.js?v=202612011721';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612011721';
-import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612011721';
-import { initSupport } from './support.js?v=202612011721';
+} from './ui.js?v=202612011734';
+import * as db from './data.js?v=202612011734';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612011734';
+import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612011734';
+import { initSupport } from './support.js?v=202612011734';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612011721';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612011721';
+} from './tasks.js?v=202612011734';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612011734';
 
 // ---------------------------------------------------------------------
 // Config

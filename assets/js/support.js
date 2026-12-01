@@ -1,9 +1,9 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
-// the wallet, BTC by QR / address, on-chain verification → +100 $EDZ once.
-import { supabase } from './supabase.js?v=202612011721';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011721';
-import { getEvmWallets } from './wallets.js?v=202612011721';
-import { claimableOf, openClaim } from './edz.js?v=202612011721';
+// the wallet, BTC by QR / address, on-chain verification → +1000 $EDZ once.
+import { supabase } from './supabase.js?v=202612011734';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011734';
+import { getEvmWallets } from './wallets.js?v=202612011734';
+import { claimableOf, openClaim } from './edz.js?v=202612011734';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -14,6 +14,7 @@ export const DONATION = {
   minBtc: 0.00005,
 };
 const USD_PRESETS = [7, 25, 100, 500];
+export const SUPPORT_BONUS = 1000; // $EDZ, once per account (public.edz_claim)
 const fmtUsd = (n) => `$${Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 1000 ? 2 : 0 })}`;
 
 const NETWORKS = {
@@ -91,14 +92,15 @@ function addressRow(kind) {
 function renderCard(container, summary) {
   const donated = !!summary.donated;
   const toClaim = (summary.claimable || []).some((c) => c.kind === 'support');
+  const due = (summary.claimable || []).find((c) => c.kind === 'support')?.amount || SUPPORT_BONUS;
   let badge;
   if (toClaim) {
     badge = el('button', { class: 'support-badge claim', type: 'button', dataset: { claim: 'support' }, onclick: () => openClaim('support') },
-      icon('gift', 13), 'Claim +100');
+      icon('gift', 13), `Claim +${due.toLocaleString('en-US')}`);
   } else if (summary.support_claimed || (donated && !toClaim)) {
-    badge = el('span', { class: 'support-badge done' }, '✓ +100 claimed');
+    badge = el('span', { class: 'support-badge done' }, `✓ +${SUPPORT_BONUS.toLocaleString('en-US')} claimed`);
   } else {
-    badge = el('span', { class: 'support-badge', title: 'Once per account, after on-chain verification' }, el('span', { class: 'mini-coin' }, 'E'), '+100 $EDZ');
+    badge = el('span', { class: 'support-badge', title: 'Once per account, after on-chain verification' }, el('span', { class: 'mini-coin' }, 'E'), `+${SUPPORT_BONUS.toLocaleString('en-US')} $EDZ`);
   }
   container.replaceChildren(
     el('header', { class: 'sec-head' },

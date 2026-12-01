@@ -5,8 +5,8 @@
 // POST { chain: 'ethereum' | 'base' | 'arbitrum' | 'optimism' | 'bitcoin', tx: string }
 // with the user's session (supabase.functions.invoke adds it).
 //
-// Checks the transaction on-chain and, if valid, records it and gives
-// +100 $EDZ once per account (public.edz_record_donation).
+// Checks the transaction on-chain and, if valid, records it; the dashboard then
+// lets the user claim +1000 $EDZ once per account (public.edz_claim).
 //
 // Deploy:  supabase functions deploy verify-donation
 // Minimum: ~7 USD (live ETH/BTC price; 10% tolerance for price moves).

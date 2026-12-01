@@ -41,9 +41,9 @@ do $$
 declare r jsonb;
 begin
   assert (public.edz_summary()->>'donated')::boolean and not (public.edz_summary()->>'support_claimed')::boolean, 'donated, not claimed yet';
-  assert (public.edz_summary()->'claimable') @> '[{"kind":"support","amount":100}]', 'support should be claimable';
+  assert (public.edz_summary()->'claimable') @> '[{"kind":"support","amount":1000}]', 'support should be claimable';
   r := public.edz_claim('support');
-  assert (r->>'claimed')::boolean and (r->>'amount')::int = 100, 'support claim: ' || r::text;
+  assert (r->>'claimed')::boolean and (r->>'amount')::int = 1000, 'support claim: ' || r::text;
   r := public.edz_claim('support');
   assert not (r->>'claimed')::boolean, 'support claimed twice';
   assert (public.edz_summary()->>'support_claimed')::boolean, 'support_claimed flag';
@@ -76,6 +76,24 @@ begin
   assert (s->>'streak')::int = 7, 'streak should be 7, got ' || (s->>'streak');
   assert (select count(*) from public.edz_ledger where reason = 'streak_7') = 1, '7-day streak bonus missing';
   assert (s ? 'donated') and not (s->>'donated')::boolean, 'donated flag';
+end $$;
+reset role;
+
+-- old +100 claim (before the bonus became +1000): the remaining +900 is claimable once
+insert into public.donations (user_id, chain, tx_hash, amount) values ('22222222-2222-2222-2222-222222222222', 'base', '0xold', '0.003');
+insert into public.edz_ledger (user_id, amount, reason) values ('22222222-2222-2222-2222-222222222222', 100, 'donation');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$
+declare r jsonb;
+begin
+  assert (public.edz_summary()->'claimable') @> '[{"kind":"support","amount":900}]', 'top-up 900 should be claimable: ' || (public.edz_summary()->'claimable')::text;
+  r := public.edz_claim('support');
+  assert (r->>'claimed')::boolean and (r->>'amount')::int = 900, 'top-up claim: ' || r::text;
+  assert not (public.edz_summary()->'claimable') @> '[{"kind":"support"}]', 'nothing left after top-up';
+  r := public.edz_claim('support');
+  assert not (r->>'claimed')::boolean, 'top-up claimed twice';
+  assert (select sum(amount) from public.edz_ledger where user_id = auth.uid() and reason in ('donation', 'donation_topup')) = 1000, 'support total 1000';
 end $$;
 reset role;
 

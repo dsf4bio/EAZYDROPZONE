@@ -1,8 +1,8 @@
 // $EDZ points: the counter at the top of the dashboard.
 // Points are computed by the database (see supabase/migrations/*edz_points.sql);
 // this module only reads the summary and animates it.
-import { supabase } from './supabase.js?v=202612011721';
-import { el, icon, openModal, formatDate } from './ui.js?v=202612011721';
+import { supabase } from './supabase.js?v=202612011734';
+import { el, icon, openModal, formatDate } from './ui.js?v=202612011734';
 
 const LEVELS = [
   [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
@@ -17,7 +17,7 @@ export const RULES = [
   ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
   ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
   ['streak_7', 5, '7-day check-in streak', 'every 7 days in a row'],
-  ['donation', 100, 'Support the project (BTC or ETH, verified on-chain, then Claim)', 'once per account'],
+  ['donation', 1000, 'Support the project (BTC or ETH, verified on-chain, then Claim)', 'once per account'],
   ['project_removed', -10, 'Delete a completed project', 'claw-back'],
   ['project_created_removed', -2, 'Delete a project', 'claw-back'],
 ];
@@ -31,6 +31,7 @@ REASON.project_created = 'Project created';
 REASON.streak_7 = '7-day streak bonus';
 REASON.donation = 'Support bonus claimed, thank you!';
 REASON.welcome = 'Welcome bonus claimed';
+REASON.donation_topup = 'Support bonus raised to 1000, thank you!';
 
 const CLAIMS = {
   welcome: { title: 'Welcome bonus', text: 'Your first $EDZ are waiting. Claim them to start your stack.' },

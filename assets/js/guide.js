@@ -1,6 +1,6 @@
 // Getting started checklist, "how the to-do list works" help and calendar export.
-import { el, icon, openModal } from './ui.js?v=202612011721';
-import { isDone } from './tasks.js?v=202612011721';
+import { el, icon, openModal } from './ui.js?v=202612011734';
+import { isDone } from './tasks.js?v=202612011734';
 
 // stored per account: a new account always sees its own guide
 const dismissKey = (state) => `edz:guide-dismissed:${state.user?.id || ''}`;
@@ -23,7 +23,7 @@ export function renderGuide(container, { state, summary, actions }) {
     { done: state.tasks.some((t) => t.last_done_at), title: 'Tick your first task', text: 'Do it on the protocol, then tick it in "To do today".', edz: '+1', action: actions.scrollToToday, cta: 'Go' },
     { done: state.wallets.length >= 2, title: 'Link another wallet', text: 'Track all the addresses you farm with (read only).', edz: '+3', action: actions.openWallets, cta: 'Wallets' },
     { done: (summary?.streak || 0) >= 2, title: 'Come back tomorrow', text: 'Daily check-in, and +5 every 7 days in a row.', edz: '+2/day', action: null, cta: null },
-    { done: !!summary?.support_claimed, title: 'Support the project', text: 'A small BTC or ETH donation, verified on-chain, then Claim.', edz: '+100', action: actions.openSupport, cta: 'Support' },
+    { done: !!summary?.support_claimed, title: 'Support the project', text: 'A small BTC or ETH donation, verified on-chain, then Claim.', edz: '+1000', action: actions.openSupport, cta: 'Support' },
   ];
   const doneCount = steps.filter((s) => s.done).length;
   if (dismissed || doneCount === steps.length) {
