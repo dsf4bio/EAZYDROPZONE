@@ -11,12 +11,28 @@ const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 
+// vercel.json redirects without host conditions (e.g. /r/:code -> /?ref=:code)
+const VERCEL_REDIRECTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).redirects
+  .filter((r) => !r.has && !r.source.includes('*'))
+  .map((r) => {
+    const names = [];
+    const re = new RegExp(`^${r.source.replace(/:(\w+)/g, (_, n) => { names.push(n); return '([^/]+)'; })}$`);
+    return { re, names, destination: r.destination, permanent: r.permanent };
+  });
+
 // Static server that behaves like Vercel with "cleanUrls": /dashboard serves
 // dashboard.html, /it serves it/index.html, and *.html redirects to the clean URL.
 function serve() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      for (const r of VERCEL_REDIRECTS) {
+        const m = r.re.exec(p);
+        if (m) {
+          res.writeHead(r.permanent ? 308 : 307, { Location: r.names.reduce((d, n, i) => d.replace(`:${n}`, m[i + 1]), r.destination) });
+          return res.end();
+        }
+      }
       if (p.endsWith('.html')) {
         const clean = p.replace(/(\/index)?\.html$/, '') || '/';
         res.writeHead(308, { Location: clean });
@@ -470,6 +486,37 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.mouse.move(5, 5);
   check('ticked daily task still done after reload', (await page.locator('#today-list .task-row.done').count()) === 1);
 
+  // ---------- invite & earn: link, post on X ----------
+  await page.waitForSelector('#invite:not([hidden]) .invite-link');
+  const inviteLinkText = await page.textContent('#invite .invite-link .mono');
+  const refCode = inviteLinkText.split('/r/')[1];
+  check('invite section with personal link easydropzone.com/r/CODE', /^easydropzone\.com\/r\/[A-Z2-9]{7}$/.test(inviteLinkText), inviteLinkText);
+  check('invite section has no stray "null" text', !/null/.test(await page.textContent('#invite')));
+  check('invite section shows +50 / friend and 0/2 posts', /\+50 \/ friend/.test(await page.textContent('#invite')) && (await page.textContent('#invite .share-count')) === '0/2');
+  await page.evaluate(() => { window.open = (u) => { window.__opened = u; return null; }; });
+  await page.click('#invite .share-x');
+  const intent = await page.evaluate(() => window.__opened);
+  check('Post on X opens the X composer with the invite link and code', intent.startsWith('https://x.com/intent/post?text=')
+    && decodeURIComponent(intent).includes(`https://easydropzone.com/r/${refCode}`) && decodeURIComponent(intent).includes(`code ${refCode}`), intent);
+  const beforeShare = await edzValue();
+  await page.fill('#invite .share-verify input', 'https://x.com/nocode/status/1863000000000000001');
+  await page.click('#invite .share-verify .btn');
+  await page.waitForSelector('#invite .share-status:has-text("invite")');
+  check('post without the invite code is refused', /does not contain your invite/.test(await page.textContent('#invite .share-status')));
+  await page.fill('#invite .share-verify input', 'https://x.com/hunter/status/1863000000000000001');
+  await page.click('#invite .share-verify .btn');
+  await page.waitForSelector('#invite .share-count:has-text("1/2")');
+  check('verified post on X: +10 $EDZ, 1/2', await waitEdz(beforeShare + 10), `${beforeShare} -> ${await edzValue()}`);
+  await page.click('#invite .share-row .link-btn');
+  await page.fill('#invite .share-verify input', 'https://x.com/hunter/status/1863000000000000002');
+  await page.click('#invite .share-verify .btn');
+  await page.waitForSelector('#invite .share-count:has-text("2/2")');
+  check('second post: +10 more, then the button is disabled (max 2)', await waitEdz(beforeShare + 20) && await page.locator('#invite .share-x').isDisabled()
+    && (await page.locator('#invite .share-verify').count()) === 0);
+  await page.locator('#invite').scrollIntoViewIfNeeded();
+  check('invite section after 2 posts has no stray "null" text', !/null/.test(await page.textContent('#invite')));
+  await page.screenshot({ path: path.join(OUT, '09-invite.png') });
+
   // ---------- mobile ----------
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: path.join(OUT, '07-mobile.png'), fullPage: true });
@@ -483,12 +530,37 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('#btn-logout');
   await page.click('.modal-foot .btn-primary');
   await page.waitForURL(`${base}/`);
+  // a friend opens the invite link
+  await page.goto(`${base}/r/${refCode}`);
+  await page.waitForTimeout(400);
+  check('invite link /r/CODE lands on the home and keeps the code', page.url() === `${base}/`
+    && JSON.parse(await page.evaluate(() => localStorage.getItem('edz:ref'))).code === refCode, page.url());
+  check('invited visitor sees the +50 $EDZ message', /You were invited/.test(await page.textContent('.toast').catch(() => '')));
   await page.click('#btn-connect');
   await page.click('.net-btn[data-network="solana"]');
   await page.click('.wallet-btn[data-wallet="solana:phantom"]');
   await page.waitForURL('**/dashboard', { timeout: 8000 });
   await page.waitForSelector('#layout:not([hidden])');
   check('Phantom sign-in: connect + signMessage (no signIn), separate account', (await page.locator('.p-card').count()) === 0 && (await page.textContent('#account')).includes('Solana'));
+  await page.waitForSelector('#invite .invite-note');
+  check('invited friend: invite accepted, bonus pending until a complete card', /complete your first project card/i.test(await page.textContent('#invite .invite-note'))
+    && (await page.evaluate(() => localStorage.getItem('edz:ref'))) === null);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(1500); // counter animation
+  const friendBefore = await edzValue();
+  await page.click('#btn-new');
+  await page.waitForSelector('.project-form');
+  await page.fill('.project-form input[maxlength="60"]', 'Jupiter');
+  await page.fill('.project-form textarea[maxlength="250"]', 'Solana DEX aggregator, active season.');
+  await page.click('.preset-chips .chip[data-title="Daily trade / swap"]');
+  await page.getByRole('button', { name: 'Add a link' }).click();
+  await page.locator('.project-form input[type="url"]').fill('jup.ag');
+  await page.locator('.preset-chips .chip', { hasText: 'Login wallet' }).click();
+  await page.getByRole('button', { name: 'Save project' }).click();
+  await page.waitForSelector('.project-form', { state: 'detached' });
+  check('friend completes a card: +2 +10 +50 invite bonus', await waitEdz(friendBefore + 62), `${friendBefore} -> ${await edzValue()}`);
+  await page.waitForSelector('#invite:not(:has(.invite-note))', { timeout: 4000 }).catch(() => {});
+  check('invite note gone after the bonus', (await page.locator('#invite .invite-note').count()) === 0);
 
   // ---------- home with an open session: no silent re-entry, switch account ----------
   await page.goto(`${base}/`);
@@ -503,6 +575,10 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForSelector('.p-card');
   check('switching to the EVM account shows that account\'s own data', (await page.locator('.p-card').count()) === 2 && (await page.textContent('#account')).includes('EVM'),
     `${await page.locator('.p-card').count()} cards · ${await page.textContent('#account')}`);
+  await page.waitForSelector('#invite .invite-stats');
+  check('inviter: 1 invited, 1 verified, +50 referral (+20 posts) earned', /1\s*invited/.test(await page.textContent('#invite .invite-stats'))
+    && /1\s*verified/.test(await page.textContent('#invite .invite-stats')) && /\+70/.test(await page.textContent('#invite .invite-stats')),
+    await page.textContent('#invite .invite-stats'));
 
   check('no JavaScript errors', errors.length === 0, errors.join(' | '));
 

@@ -1,6 +1,7 @@
 // SINGLE-FILE version of verify-donation (index.ts + verify.ts), for pasting
 // into Supabase Dashboard → Edge Functions → Deploy a new function → Via Editor.
-// Generated from the two files next to it: edit those, not this one.
+// The function name must be exactly: verify-donation
+// Generated from the files next to it: edit those, not this one.
 // Supabase Edge Function: verify-donation
 // POST { chain: 'ethereum' | 'base' | 'arbitrum' | 'optimism' | 'bitcoin', tx: string }
 // with the user's session (supabase.functions.invoke adds it).
@@ -13,6 +14,9 @@
 // Optional secrets: DONATION_BTC, DONATION_EVM, MIN_DONATION_USD, MIN_DONATION_WEI,
 //   MIN_DONATION_SATS (fallbacks if no price), RPC_ETHEREUM, RPC_BASE, RPC_ARBITRUM, RPC_OPTIMISM, MEMPOOL_API
 import { createClient } from 'npm:@supabase/supabase-js@2';
+
+// On-chain verification of a donation. Pure logic (fetch is injected) so it
+// can be tested outside Deno: see tests/functions/verify.test.mjs.
 
 type Result =
   | { status: 'ok'; amount: string; from?: string; usd?: number }

@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612011844';
-import { DASHBOARD_PAGE } from './config.js?v=202612011844';
-import { el, icon, toast, friendlyError, openModal, shortAddress } from './ui.js?v=202612011844';
+import { supabase } from './supabase.js?v=202612011903';
+import { DASHBOARD_PAGE } from './config.js?v=202612011903';
+import { el, icon, toast, friendlyError, openModal, shortAddress } from './ui.js?v=202612011903';
 import {
   getEvmWallets, getSolanaWallets, onWalletsChanged, signInWithWallet,
   isMobile, mobileDeepLinks, missingPopular, loginWalletOf, chooseEvmAccount, rememberLoginWallet,
-} from './wallets.js?v=202612011844';
+} from './wallets.js?v=202612011903';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -15,6 +15,16 @@ const isRecovery = /type=recovery/.test(window.location.hash + window.location.s
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') askNewPassword();
 });
+// Invite links (/r/CODE -> /?ref=CODE): remember the code for the dashboard.
+const refParam = params.get('ref');
+if (refParam && /^[A-Za-z2-9]{6,12}$/.test(refParam)) {
+  try { localStorage.setItem('edz:ref', JSON.stringify({ code: refParam.toUpperCase(), at: Date.now() })); } catch { /* private mode */ }
+  params.delete('ref');
+  const rest = params.toString();
+  window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+  setTimeout(() => toast('🎁 You were invited! Connect your wallet and complete your first project card: +50 $EDZ for you.', 'success', 9000), 600);
+}
+
 // An existing session is NOT reused automatically: connecting a wallet always
 // signs in with the account chosen now, so every account sees its own data.
 let current = null;

@@ -29,6 +29,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261130f_anti_abuse.sql` (limiti anti-abuso)
    - `supabase/migrations/20261201g_manual_claims.sql` (claim manuale: bonus benvenuto +25 e bonus supporto +100)
    - `supabase/migrations/20261201h_donation_1000.sql` (bonus supporto portato a +1000; chi aveva già +100 può riscattare +900)
+   - `supabase/migrations/20261201i_referrals_shares.sql` (link invito, referral +50/+50, post su X +10)
 
    Oppure, in un colpo solo: `supabase/all_migrations.sql` (tutte, in ordine).
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
@@ -59,6 +60,13 @@ I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz
 
 ### Limiti anti-abuso (nel database)
 100 schede per utente, 20 nuove schede all'ora, 50 task per scheda, 10 link e 10 wallet per scheda. La data di creazione la decide il server. I bonus +10 oltre il limite giornaliero vengono pagati all'apertura della dashboard nei giorni successivi.
+
+## Invita & guadagna (referral e post su X)
+
+- Ogni account ha un link invito `https://easydropzone.com/r/CODICE` (sezione "Invite & earn" della dashboard).
+- **Referral:** chi entra dal link ottiene **+50 $EDZ** e chi ha invitato **+50 $EDZ**, nel momento in cui il nuovo utente completa la sua prima scheda progetto (descrizione, link, wallet valido, task). Solo account nuovi (meno di 3 giorni), mai il proprio codice; max 10 bonus referral al giorno e 100 in totale per chi invita.
+- **Post su X:** "Post on X" apre X con un testo già pronto (link e codice). L'utente incolla il link del post e la Edge Function `verify-share` controlla, tramite gli endpoint pubblici di embed di X (oEmbed, nessuna API a pagamento), che il post sia pubblico e contenga il suo codice: **+10 $EDZ** per post, massimo 2 per account, ogni post vale una volta sola.
+- Deploy della funzione: `supabase functions deploy verify-share` oppure, dal pannello, Edge Functions → nuova funzione con nome esatto `verify-share` e il contenuto di `supabase/functions/verify-share/single-file.ts`.
 
 ## Donazioni (+1000 $EDZ)
 
