@@ -26,6 +26,11 @@
       "permanent": true
     },
     {
+      "source": "/r/:code",
+      "destination": "/?ref=:code",
+      "permanent": false
+    },
+    {
       "source": "/index",
       "destination": "/",
       "permanent": true

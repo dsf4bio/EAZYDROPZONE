@@ -1,8 +1,8 @@
 // $EDZ points: the counter at the top of the dashboard.
 // Points are computed by the database (see supabase/migrations/*edz_points.sql);
 // this module only reads the summary and animates it.
-import { supabase } from './supabase.js?v=202612011844';
-import { el, icon, openModal, formatDate } from './ui.js?v=202612011844';
+import { supabase } from './supabase.js?v=202612011903';
+import { el, icon, openModal, formatDate } from './ui.js?v=202612011903';
 
 const LEVELS = [
   [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
@@ -17,6 +17,9 @@ export const RULES = [
   ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
   ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
   ['streak_7', 5, '7-day check-in streak', 'every 7 days in a row'],
+  ['referral', 50, 'Invite a friend: when the friend completes a project card', 'max 10 a day, 100 total'],
+  ['referred', 50, 'Join with an invite link and complete a project card', 'once, new accounts'],
+  ['x_share', 10, 'Post on X with your invite link, verified', 'max 2 posts'],
   ['donation', 1000, 'Support the project (BTC or ETH, verified on-chain, then Claim)', 'once per account'],
   ['project_removed', -10, 'Delete a completed project', 'claw-back'],
   ['project_created_removed', -2, 'Delete a project', 'claw-back'],
@@ -31,6 +34,9 @@ REASON.project_created = 'Project created';
 REASON.streak_7 = '7-day streak bonus';
 REASON.donation = 'Support bonus claimed, thank you!';
 REASON.welcome = 'Welcome bonus claimed';
+REASON.referral = 'Friend joined with your invite';
+REASON.referred = 'Invite bonus';
+REASON.x_share = 'Post on X verified';
 REASON.donation_topup = 'Support bonus raised to 1000, thank you!';
 
 const CLAIMS = {

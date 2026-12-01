@@ -18,7 +18,42 @@ function award(s, user_id, amount, reason, ref = '', period = '') {
   const L = s.tables.edz_ledger;
   if (L.some((x) => x.user_id === user_id && x.reason === reason && x.ref === ref && x.period === period)) return false;
   L.push({ id: L.length + 1, user_id, amount, reason, ref, period, created_at: now() });
+  if (reason === 'project_complete') verifyReferral(s, user_id);
   return true;
+}
+// ---- referrals and posts on X (same as *_referrals_shares.sql) ----
+function refCode(s, uid) {
+  s.tables.referral_codes = s.tables.referral_codes || [];
+  let row = s.tables.referral_codes.find((r) => r.user_id === uid);
+  if (!row) {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    row = { user_id: uid, code: Array.from({ length: 7 }, () => A[Math.floor(Math.random() * A.length)]).join('') };
+    s.tables.referral_codes.push(row);
+  }
+  return row.code;
+}
+function verifyReferral(s, uid) {
+  const r = (s.tables.referrals || []).find((x) => x.referred_id === uid && !x.verified_at);
+  if (!r || !s.tables.edz_ledger.some((x) => x.user_id === uid && x.reason === 'project_complete')) return false;
+  r.verified_at = now();
+  award(s, uid, 50, 'referred', r.referrer_id);
+  award(s, r.referrer_id, 50, 'referral', uid);
+  return true;
+}
+function referralInfo(s, uid) {
+  const refs = s.tables.referrals || [];
+  const me = refs.find((r) => r.referred_id === uid);
+  return {
+    code: refCode(s, uid),
+    invited: refs.filter((r) => r.referrer_id === uid).length,
+    verified: refs.filter((r) => r.referrer_id === uid && r.verified_at).length,
+    earned: s.tables.edz_ledger.filter((x) => x.user_id === uid && ['referral', 'x_share'].includes(x.reason)).reduce((a, x) => a + x.amount, 0),
+    shares: (s.tables.x_shares || []).filter((x) => x.user_id === uid).length,
+    shares_max: 2,
+    referred: !!me,
+    referred_verified: !!me?.verified_at,
+    can_apply: !me && !window.__oldAccount,
+  };
 }
 function evalProject(s, id) {
   const p = s.tables.projects.find((x) => x.id === id);
@@ -190,6 +225,21 @@ export function createClient() {
       async invoke(name, { body }) {
         const s = load();
         const uid = s.session?.user?.id;
+        if (name === 'verify-share' && uid && !window.__mockShareMissing) {
+          const fail = (reason, status = 422) => ({ data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status, json: async () => ({ status: 'invalid', reason }) } } });
+          const m = /^https:\/\/(x|twitter)\.com\/(\w+)\/status\/(\d+)/.exec(body.url || '');
+          if (!m) return fail('bad_url');
+          if (m[2] === 'nocode') return fail('code_missing');
+          s.tables.x_shares = s.tables.x_shares || [];
+          const other = s.tables.x_shares.find((x) => x.tweet_id === m[3]);
+          if (other && other.user_id !== uid) return fail('post_already_used', 409);
+          if (other) return { data: { status: 'ok', awarded: false }, error: null };
+          if (s.tables.x_shares.filter((x) => x.user_id === uid).length >= 2) return fail('max_shares', 409);
+          s.tables.x_shares.push({ tweet_id: m[3], user_id: uid });
+          const awarded = award(s, uid, 10, 'x_share', m[3]);
+          save(s);
+          return { data: { status: 'ok', awarded }, error: null };
+        }
         if (window.__mockFunctionMissing || name !== 'verify-donation') {
           return { data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status: 404, json: async () => ({ code: 'NOT_FOUND', message: 'Requested function was not found' }) } } };
         }
@@ -216,6 +266,23 @@ export function createClient() {
         else return { data: null, error: { message: 'claim_not_available' } };
         save(s);
         return { data: { ok: true, claimed: ok, amount: ok ? amount : 0, summary: summary(s, uid) }, error: null };
+      }
+      if (name === 'edz_referral_info') { const d = referralInfo(s, uid); save(s); return { data: d, error: null }; }
+      if (name === 'edz_apply_referral') {
+        s.tables.referrals = s.tables.referrals || [];
+        const code = String(args.p_code || '').toUpperCase();
+        const owner = (s.tables.referral_codes || []).find((r) => r.code === code)?.user_id;
+        let out;
+        if (s.tables.referrals.some((r) => r.referred_id === uid)) out = { ok: false, reason: 'already_referred' };
+        else if (!owner) out = { ok: false, reason: 'unknown_code' };
+        else if (owner === uid) out = { ok: false, reason: 'own_code' };
+        else if (window.__oldAccount) out = { ok: false, reason: 'not_new' };
+        else {
+          s.tables.referrals.push({ referred_id: uid, referrer_id: owner, code, created_at: now(), verified_at: null });
+          out = { ok: true, verified: verifyReferral(s, uid) };
+        }
+        save(s);
+        return { data: out, error: null };
       }
       if (name === 'edz_checkin') award(s, uid, 2, 'daily_checkin', '', day());
       else if (name !== 'edz_summary') return { data: null, error: { message: `unknown rpc ${name}` } };
