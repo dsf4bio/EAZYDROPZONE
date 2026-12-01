@@ -27,6 +27,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261130d_edz_project_created.sql` (+2 per ogni nuovo progetto)
    - `supabase/migrations/20261130e_donations_streak.sql` (donazioni e serie giornaliera)
    - `supabase/migrations/20261130f_anti_abuse.sql` (limiti anti-abuso)
+   - `supabase/migrations/20261201g_manual_claims.sql` (claim manuale: bonus benvenuto +25 e bonus supporto +100)
 
    Oppure, in un colpo solo: `supabase/all_migrations.sql` (tutte, in ordine).
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.

@@ -1,17 +1,17 @@
-import { supabase } from './supabase.js?v=202611302110';
-import { LOGIN_PAGE } from './config.js?v=202611302110';
+import { supabase } from './supabase.js?v=202612011518';
+import { LOGIN_PAGE } from './config.js?v=202612011518';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202611302110';
-import * as db from './data.js?v=202611302110';
-import { initEdz, refreshEdz, getEdzSummary } from './edz.js?v=202611302110';
-import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202611302110';
-import { initSupport } from './support.js?v=202611302110';
+} from './ui.js?v=202612011518';
+import * as db from './data.js?v=202612011518';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612011518';
+import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612011518';
+import { initSupport } from './support.js?v=202612011518';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202611302110';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js?v=202611302110';
+} from './tasks.js?v=202612011518';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL } from './wallets.js?v=202612011518';
 
 // ---------------------------------------------------------------------
 // Config
@@ -71,7 +71,7 @@ async function boot() {
   $('app').setAttribute('aria-busy', 'false');
   renderAll();
   setupSupport();
-  document.addEventListener('edz:update', (e) => { renderGuidePanel(); support?.update(!!e.detail?.donated); });
+  document.addEventListener('edz:update', (e) => { renderGuidePanel(); support?.update(e.detail); });
   initEdz($('edz'));
 
   // Open a project directly from ?p=<id>
@@ -162,6 +162,7 @@ function renderGuidePanel() {
     state,
     summary: getEdzSummary(),
     actions: {
+      claimWelcome: () => openClaim('welcome'),
       newProject: () => openProjectForm(),
       firstProject: () => (state.projects[0] ? openProject(state.projects[0]) : openProjectForm()),
       scrollToToday: () => $('today-row').scrollIntoView({ behavior: 'smooth', block: 'center' }),
@@ -391,32 +392,104 @@ function deadlineInfo(p) {
     icon('clock', 13), `${p.deadline_label || 'Deadline'} ${relativeTime(p.next_deadline)}`);
 }
 
+// Project card: a collectible "NFT" card with 3D tilt, holographic foil and a
+// rarity that grows as the card gets complete.
+const RARITIES = [
+  { id: 'common', label: 'Common' },
+  { id: 'rare', label: 'Rare' },
+  { id: 'epic', label: 'Epic' },
+  { id: 'legendary', label: 'Legendary' },
+];
+
+function rarityOf(p) {
+  const tasks = tasksOf(p.id);
+  const c = completeness({ description: p.project_description, tasks: tasks.length, links: validLinks(p.links), wallets: validWallets(p.wallets) });
+  const score = c.items.filter(([, ok]) => ok).length;
+  const { total, done } = projectProgress(p);
+  if (c.done && (p.status === 'claimed' || (total > 0 && done === total))) return RARITIES[3];
+  if (c.done) return RARITIES[2];
+  if (score >= 2) return RARITIES[1];
+  return RARITIES[0];
+}
+
+function hueOf(text) {
+  let h = 0;
+  for (const ch of String(text || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return h % 360;
+}
+
+function serialOf(p) {
+  const sorted = [...state.projects].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+  const i = sorted.findIndex((x) => x.id === p.id);
+  return `#${String(i + 1).padStart(3, '0')}`;
+}
+
 function projectCard(p) {
   const st = STATUS[p.status] || STATUS.farming;
   const { total, done } = projectProgress(p);
+  const rarity = rarityOf(p);
   const card = el('button', {
-    class: 'p-card', type: 'button', style: { '--card-accent': st.color }, dataset: { project: p.id },
+    class: `p-card nft r-${rarity.id}`, type: 'button', dataset: { project: p.id },
+    'aria-label': `${p.project_name}, ${st.label}, ${rarity.label}`,
     onclick: () => openProject(p),
   },
-  el('div', { class: 'p-top' },
-    el('div', { class: 'p-title' }, logo(p, 26), el('h3', { class: 'p-name', title: p.project_name }, p.project_name)),
-    el('span', { class: `badge status-${p.status}` }, st.label)),
-  el('div', { class: 'p-meta' },
-    p.chain ? el('span', {}, p.chain) : null,
-    p.chain && p.category ? el('span', { class: 'sep' }, '•') : null,
-    p.category ? el('span', {}, p.category) : null,
-    p.points != null && p.points !== '' ? el('span', { class: 'badge' }, `${Number(p.points).toLocaleString()} pts`) : null,
-    !p.chain && !p.category && p.points == null ? el('span', {}, `Added ${formatDate(p.created_at)}`) : null),
-  total ? el('div', { class: 'p-progress' },
-    el('div', { class: 'progress' }, el('span', { style: { width: `${(done / total) * 100}%` } })),
-    el('span', {}, `${done}/${total} tasks`)) : null,
-  el('div', { class: 'p-foot' },
-    deadlineInfo(p) || el('span', {}, p.season ? `Season: ${p.season}` : ''),
-    p.reward_usd || p.cost_usd ? el('span', {}, formatMoney(p.reward_usd - p.cost_usd)) : null),
+  el('span', { class: 'nft-inner' },
+    el('span', { class: 'nft-art', 'aria-hidden': 'true' },
+      el('span', { class: 'nft-orb' }),
+      el('span', { class: 'nft-grid' }),
+      el('span', { class: 'nft-logo' }, logo(p, 64)),
+      el('span', { class: 'nft-serial' }, serialOf(p)),
+      el('span', { class: 'nft-rarity' }, rarity.label),
+      p.chain ? el('span', { class: 'nft-chain' }, p.chain) : null),
+    el('span', { class: 'nft-body' },
+      el('span', { class: 'p-top' },
+        el('h3', { class: 'p-name', title: p.project_name }, p.project_name),
+        el('span', { class: `badge status-${p.status}` }, st.label)),
+      el('span', { class: 'p-meta' },
+        p.category ? el('span', {}, p.category) : null,
+        p.points != null && p.points !== '' ? el('span', { class: 'badge' }, `${Number(p.points).toLocaleString()} pts`) : null,
+        !p.category && (p.points == null || p.points === '') ? el('span', {}, `Minted ${formatDate(p.created_at)}`) : null),
+      total ? el('span', { class: 'p-progress' },
+        el('span', { class: 'progress' }, el('span', { style: { width: `${(done / total) * 100}%` } })),
+        el('span', {}, `${done}/${total} tasks`)) : null,
+      el('span', { class: 'p-foot' },
+        deadlineInfo(p) || el('span', {}, p.season ? `Season: ${p.season}` : ''),
+        p.reward_usd || p.cost_usd ? el('span', {}, formatMoney(p.reward_usd - p.cost_usd)) : null)),
+    el('span', { class: 'nft-foil', 'aria-hidden': 'true' }),
+    el('span', { class: 'nft-glare', 'aria-hidden': 'true' })),
   );
-  // the CSS custom property must be set explicitly
+  // CSS custom properties must be set explicitly
   card.style.setProperty('--card-accent', st.color);
+  card.style.setProperty('--hue', String(hueOf(p.project_name)));
+  tilt(card);
   return card;
+}
+
+const canTilt = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function tilt(card) {
+  if (!canTilt()) return;
+  let raf = 0;
+  card.addEventListener('pointermove', (e) => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      card.classList.add('tilting');
+      card.style.setProperty('--rx', `${((0.5 - y) * 16).toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${((x - 0.5) * 20).toFixed(2)}deg`);
+      card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+  });
+  card.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(raf);
+    card.classList.remove('tilting');
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+  });
 }
 
 // ---------------------------------------------------------------------

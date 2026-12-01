@@ -1,8 +1,8 @@
 // $EDZ points: the counter at the top of the dashboard.
 // Points are computed by the database (see supabase/migrations/*edz_points.sql);
 // this module only reads the summary and animates it.
-import { supabase } from './supabase.js?v=202611302110';
-import { el, icon, openModal, formatDate } from './ui.js?v=202611302110';
+import { supabase } from './supabase.js?v=202612011518';
+import { el, icon, openModal, formatDate } from './ui.js?v=202612011518';
 
 const LEVELS = [
   [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
@@ -10,14 +10,14 @@ const LEVELS = [
 ];
 
 export const RULES = [
-  ['welcome', 25, 'Welcome bonus', 'once'],
+  ['welcome', 25, 'Welcome bonus (press Claim)', 'once'],
   ['daily_checkin', 2, 'Open the dashboard', 'once a day'],
   ['project_created', 2, 'Create a project', 'max 10 a day'],
   ['project_complete', 10, 'Complete project card: real description, web link, valid wallet and a task', 'max 5 a day, first 50 projects'],
   ['task_done', 1, 'Tick a task as done', 'max 30 a day'],
   ['wallet_added', 3, 'Link a wallet', 'up to 10 wallets'],
   ['streak_7', 5, '7-day check-in streak', 'every 7 days in a row'],
-  ['donation', 100, 'Support the project (BTC or ETH, verified on-chain)', 'once per account'],
+  ['donation', 100, 'Support the project (BTC or ETH, verified on-chain, then Claim)', 'once per account'],
   ['project_removed', -10, 'Delete a completed project', 'claw-back'],
   ['project_created_removed', -2, 'Delete a project', 'claw-back'],
 ];
@@ -29,7 +29,13 @@ REASON.daily_checkin = 'Daily check-in';
 REASON.project_removed = 'Completed project deleted';
 REASON.project_created = 'Project created';
 REASON.streak_7 = '7-day streak bonus';
-REASON.donation = 'Donation, thank you!';
+REASON.donation = 'Support bonus claimed, thank you!';
+REASON.welcome = 'Welcome bonus claimed';
+
+const CLAIMS = {
+  welcome: { title: 'Welcome bonus', text: 'Your first $EDZ are waiting. Claim them to start your stack.' },
+  support: { title: 'Support bonus', text: 'Your donation was verified on-chain. Thank you! Claim your reward.' },
+};
 REASON.project_created_removed = 'Project deleted';
 
 const fmt = (n, d = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -66,6 +72,7 @@ export async function initEdz(container) {
     state.summary = data;
     root.hidden = false;
     render(true);
+    maybeOfferWelcome();
   } catch (err) {
     // Points migration not installed yet: keep the dashboard working without it.
     console.warn('$EDZ unavailable:', err?.message || err);
@@ -114,6 +121,8 @@ function build() {
         return e;
       })));
 
+  nodes.claims = el('div', { class: 'edz-claims', hidden: true });
+
   root.replaceChildren(
     el('div', { class: 'edz-glow', 'aria-hidden': 'true' }),
     el('div', { class: 'edz-main' },
@@ -131,6 +140,7 @@ function build() {
         el('div', { class: 'edz-meta' },
           el('span', { class: 'edz-rank' }, 'Rank ', nodes.rank),
           el('button', { class: 'btn btn-sm edz-how', type: 'button', onclick: openRules }, icon('flame', 14), 'How to earn')))),
+    nodes.claims,
     nodes.fx,
   );
 }
@@ -159,7 +169,116 @@ function render(first) {
   nodes.spark.innerHTML = `<defs><linearGradient id="edzg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd76a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient></defs>
     <path d="${area}" fill="url(#edzg)"/><path class="edz-line" d="${line}" fill="none" stroke="#ffd76a" stroke-width="2.2" stroke-linejoin="round"/>
     <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="#ffd76a" class="edz-dot"/>`;
+  renderClaims(s.claimable || []);
   document.dispatchEvent(new CustomEvent('edz:update', { detail: s }));
+}
+
+// ---------------------------------------------------------------------
+// Manual claims (welcome bonus, support bonus). The server decides what is
+// claimable (edz_summary.claimable) and awards it once (edz_claim).
+// ---------------------------------------------------------------------
+export const claimableOf = (kind) => (state.summary?.claimable || []).find((c) => c.kind === kind) || null;
+
+function renderClaims(list) {
+  nodes.claims.hidden = !list.length;
+  nodes.claims.replaceChildren(...list.map((c) => el('button', {
+    class: `edz-claim claim-${c.kind}`, type: 'button', dataset: { claim: c.kind },
+    onclick: () => openClaim(c.kind),
+  },
+  el('span', { class: 'edz-claim-ico' }, icon('gift', 16)),
+  el('span', { class: 'edz-claim-txt' }, CLAIMS[c.kind]?.title || 'Bonus'),
+  el('b', {}, `Claim +${c.amount} $EDZ`))));
+}
+
+let claiming = false;
+/** Claims a bonus on the server and plays the reward animation. Returns the amount claimed. */
+export async function claimBonus(kind) {
+  if (claiming) return 0;
+  claiming = true;
+  try {
+    const { data, error } = await supabase.rpc('edz_claim', { p_kind: kind });
+    if (error) throw error;
+    const before = Number(state.summary?.balance || 0);
+    state.summary = data.summary;
+    render(false);
+    const diff = Number(data.summary.balance) - before;
+    if (diff) celebrate(diff, true);
+    return Number(data.amount || 0);
+  } finally {
+    claiming = false;
+  }
+}
+
+function maybeOfferWelcome() {
+  if (!claimableOf('welcome')) return;
+  try { if (sessionStorage.getItem('edz_welcome_offer')) return; sessionStorage.setItem('edz_welcome_offer', '1'); } catch { /* private mode */ }
+  openClaim('welcome');
+}
+
+/** Big "reward chest" dialog with a 3D coin and a Claim button. */
+export function openClaim(kind) {
+  const c = claimableOf(kind);
+  if (!c) return;
+  const info = CLAIMS[kind] || { title: 'Bonus', text: '' };
+  const fx = el('div', { class: 'claim-fx', 'aria-hidden': 'true' });
+  const status = el('p', { class: 'claim-status', role: 'status' });
+  const btn = el('button', { class: 'btn btn-primary claim-btn', type: 'button' }, icon('gift', 18), `Claim ${c.amount} $EDZ`);
+  const stage = el('div', { class: 'claim-stage' },
+    el('div', { class: 'claim-rays', 'aria-hidden': 'true' }),
+    bigCoin(),
+    fx);
+  const close = openModal({
+    title: info.title,
+    size: 'sm',
+    body: el('div', { class: 'claim-box' },
+      stage,
+      el('div', { class: 'claim-amount' }, `+${c.amount}`, el('span', {}, ' $EDZ')),
+      el('p', { class: 'claim-text' }, info.text),
+      btn,
+      status),
+  });
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    status.textContent = 'Claiming…';
+    try {
+      const got = await claimBonus(kind);
+      stage.classList.add('claimed');
+      shower(fx, 26);
+      status.textContent = got ? `+${got} $EDZ added to your balance` : 'Already claimed';
+      btn.replaceChildren(icon('check', 18), 'Claimed');
+      setTimeout(close, 1600);
+    } catch (err) {
+      btn.disabled = false;
+      status.textContent = /claim_not_available/.test(err?.message || '') ? 'This bonus is not available for your account.' : `Claim failed: ${err?.message || err}`;
+    }
+  });
+}
+
+function bigCoin() {
+  return el('div', { class: 'edz-coin big', 'aria-hidden': 'true' },
+    el('div', { class: 'edz-coin-inner' },
+      el('span', { class: 'face front' }, 'E'),
+      el('span', { class: 'face back' }, 'E'),
+      ...Array.from({ length: 36 }, (_, i) => {
+        const e = el('span', { class: 'edge' });
+        e.style.setProperty('--a', `${(i * 360) / 36}deg`);
+        return e;
+      })));
+}
+
+function shower(target, n) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < n; i++) {
+    const c = el('span', { class: 'edz-burst' }, 'E');
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 90 + Math.random() * 120;
+    c.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+    c.style.setProperty('--dy', `${Math.sin(ang) * dist - 40}px`);
+    c.style.setProperty('--r', `${(Math.random() - 0.5) * 720}deg`);
+    c.style.animationDelay = `${Math.random() * 0.2}s`;
+    c.addEventListener('animationend', () => c.remove());
+    target.appendChild(c);
+  }
 }
 
 export const getEdzSummary = () => state.summary;
@@ -180,7 +299,7 @@ function animateCounter(from, to, ms) {
   raf = requestAnimationFrame(step);
 }
 
-function celebrate(diff) {
+function celebrate(diff, big = false) {
   const chip = el('span', { class: `edz-chip ${diff < 0 ? 'neg' : ''}` }, `${diff > 0 ? '+' : ''}${fmt(diff, 0)} $EDZ`);
   nodes.fx.appendChild(chip);
   chip.addEventListener('animationend', () => chip.remove());
@@ -188,7 +307,7 @@ function celebrate(diff) {
   void root.offsetWidth;
   root.classList.add('pulse');
   if (diff <= 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const n = Math.min(14, 4 + Math.round(diff));
+  const n = big ? 24 : Math.min(14, 4 + Math.round(diff));
   for (let i = 0; i < n; i++) {
     const c = el('span', { class: 'edz-burst' }, 'E');
     const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.2;

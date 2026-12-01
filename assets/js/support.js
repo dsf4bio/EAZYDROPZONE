@@ -1,8 +1,9 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +100 $EDZ once.
-import { supabase } from './supabase.js?v=202611302110';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202611302110';
-import { getEvmWallets } from './wallets.js?v=202611302110';
+import { supabase } from './supabase.js?v=202612011518';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011518';
+import { getEvmWallets } from './wallets.js?v=202612011518';
+import { claimableOf, openClaim } from './edz.js?v=202612011518';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -35,8 +36,8 @@ let ctx = { onDonated: () => {}, getState: () => ({ wallets: [], user: null }), 
 
 export function initSupport(container, options) {
   ctx = { ...ctx, ...options };
-  renderCard(container, false);
-  return { update: (donated) => renderCard(container, donated) };
+  renderCard(container, {});
+  return { update: (summary) => renderCard(container, summary || {}) };
 }
 
 // ---------------------------------------------------------------------
@@ -83,14 +84,23 @@ function addressRow(kind) {
     qrBox);
 }
 
-function renderCard(container, donated) {
+function renderCard(container, summary) {
+  const donated = !!summary.donated;
+  const toClaim = (summary.claimable || []).some((c) => c.kind === 'support');
+  let badge;
+  if (toClaim) {
+    badge = el('button', { class: 'support-badge claim', type: 'button', dataset: { claim: 'support' }, onclick: () => openClaim('support') },
+      icon('gift', 13), 'Claim +100');
+  } else if (summary.support_claimed || (donated && !toClaim)) {
+    badge = el('span', { class: 'support-badge done' }, '✓ +100 claimed');
+  } else {
+    badge = el('span', { class: 'support-badge', title: 'Once per account, after on-chain verification' }, el('span', { class: 'mini-coin' }, 'E'), '+100 $EDZ');
+  }
   container.replaceChildren(
     el('header', { class: 'sec-head' },
       el('span', { class: 'sec-icon' }, icon('heart', 16)),
       el('h2', {}, 'Support'),
-      donated
-        ? el('span', { class: 'support-badge done' }, '✓ +100 earned')
-        : el('span', { class: 'support-badge', title: 'Once per account, after on-chain verification' }, el('span', { class: 'mini-coin' }, 'E'), '+100 $EDZ')),
+      badge),
     el('p', { class: 'support-intro' }, donated ? 'Thank you for keeping EasyDropZone free!' : 'EasyDropZone is free. A small donation keeps it online.'),
     el('div', { class: 'tiles' }, addressRow('eth'), addressRow('btc')),
     el('p', { class: 'support-note' },
@@ -147,9 +157,10 @@ function explain(r) {
 
 async function finish(r, close) {
   if (r.status === 'ok') {
-    toast(r.awarded ? `Thank you! ${r.amount} received · +100 $EDZ` : `Thank you! ${r.amount} received`, 'success', 7000);
+    toast(`Thank you! ${r.amount} verified on-chain`, 'success', 7000);
     close();
-    ctx.onDonated();
+    await ctx.onDonated();
+    if (claimableOf('support')) openClaim('support');
     return true;
   }
   toast(explain(r), 'error', 9000);

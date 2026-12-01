@@ -1,12 +1,12 @@
 // Getting started checklist, "how the to-do list works" help and calendar export.
-import { el, icon, openModal } from './ui.js?v=202611302110';
-import { isDone } from './tasks.js?v=202611302110';
+import { el, icon, openModal } from './ui.js?v=202612011518';
+import { isDone } from './tasks.js?v=202612011518';
 
 const DISMISS_KEY = 'edz:guide-dismissed';
 
 /**
  * steps: computed from the dashboard state and the $EDZ summary.
- * actions: { newProject, openWallets, scrollToToday, openSupport }
+ * actions: { claimWelcome, newProject, openWallets, scrollToToday, openSupport }
  */
 export function renderGuide(container, { state, summary, actions }) {
   let dismissed = false;
@@ -14,13 +14,15 @@ export function renderGuide(container, { state, summary, actions }) {
 
   const complete = (p) => (p.project_description || '').trim() && (p.links || []).length && (p.wallets || []).length
     && state.tasks.some((t) => String(t.project_id) === String(p.id));
+  const welcomeOpen = (summary?.claimable || []).some((c) => c.kind === 'welcome');
   const steps = [
+    { done: !!summary && !welcomeOpen, title: 'Claim your welcome bonus', text: 'Free $EDZ to start your stack.', edz: '+25', action: actions.claimWelcome, cta: 'Claim' },
     { done: state.projects.length > 0, title: 'Add your first project', text: 'One card per airdrop you farm.', edz: '+2', action: actions.newProject, cta: 'New project' },
     { done: state.projects.some(complete), title: 'Complete a project card', text: 'Description, a task, a link and a wallet.', edz: '+10', action: actions.firstProject, cta: 'Open' },
     { done: state.tasks.some((t) => t.last_done_at), title: 'Tick your first task', text: 'Do it on the protocol, then tick it in "To do today".', edz: '+1', action: actions.scrollToToday, cta: 'Go' },
     { done: state.wallets.length >= 2, title: 'Link another wallet', text: 'Track all the addresses you farm with (read only).', edz: '+3', action: actions.openWallets, cta: 'Wallets' },
     { done: (summary?.streak || 0) >= 2, title: 'Come back tomorrow', text: 'Daily check-in, and +5 every 7 days in a row.', edz: '+2/day', action: null, cta: null },
-    { done: !!summary?.donated, title: 'Support the project', text: 'A small BTC or ETH donation, verified on-chain.', edz: '+100', action: actions.openSupport, cta: 'Support' },
+    { done: !!summary?.support_claimed, title: 'Support the project', text: 'A small BTC or ETH donation, verified on-chain, then Claim.', edz: '+100', action: actions.openSupport, cta: 'Support' },
   ];
   const doneCount = steps.filter((s) => s.done).length;
   if (dismissed || doneCount === steps.length) {

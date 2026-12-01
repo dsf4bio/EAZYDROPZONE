@@ -202,10 +202,25 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const edzValue = () => page.evaluate(() => parseFloat(document.querySelector('.edz-amount')?.textContent.replace(/,/g, '') || 'NaN'));
   const waitEdz = (v) => page.waitForFunction((x) => parseFloat(document.querySelector('.edz-amount')?.textContent.replace(/,/g, '')) === x, v, { timeout: 8000 }).then(() => true).catch(() => false);
   await page.waitForSelector('#edz:not([hidden])');
-  check('$EDZ counter: welcome 25 + login wallet 3 + daily check-in 2 = 30', await waitEdz(30), String(await edzValue()));
-  check('$EDZ level and today shown', /Level 1/.test(await page.textContent('#edz')) && /\+30 today/.test(await page.textContent('#edz')));
+  check('$EDZ counter before claim: login wallet 3 + daily check-in 2 = 5', await waitEdz(5), String(await edzValue()));
+  // welcome bonus: offered in a dialog, claimed manually
+  await page.waitForSelector('.claim-box', { timeout: 5000 }).catch(() => {});
+  check('welcome claim dialog opens on first visit', (await page.locator('.modal .claim-box').count()) === 1 && /\+25/.test(await page.textContent('.claim-amount')));
+  await page.screenshot({ path: path.join(OUT, '05b-welcome-claim.png') });
+  await page.keyboard.press('Escape');
+  check('claim button stays in the $EDZ banner', (await page.locator('#edz .edz-claim[data-claim="welcome"]').count()) === 1);
   await page.waitForSelector('#guide:not([hidden])');
-  check('Getting started guide shown to a new user (0 of 6)', /0 of 6 done/.test(await page.textContent('#guide')));
+  check('Getting started guide shown to a new user (0 of 7)', /0 of 7 done/.test(await page.textContent('#guide')));
+  await page.click('#edz .edz-claim[data-claim="welcome"]');
+  await page.click('.modal .claim-btn');
+  check('claiming the welcome bonus adds +25 (total 30)', await waitEdz(30), String(await edzValue()));
+  await page.waitForSelector('.claim-box', { state: 'detached', timeout: 5000 }).catch(() => {});
+  check('claim button gone after claiming, guide 1 of 7', (await page.locator('#edz .edz-claim').count()) === 0 && /1 of 7 done/.test(await page.textContent('#guide')));
+  check('$EDZ level and today shown', /Level 1/.test(await page.textContent('#edz')) && /\+30 today/.test(await page.textContent('#edz')));
+  await page.reload();
+  await page.waitForSelector('#edz:not([hidden])');
+  await waitEdz(30);
+  check('welcome cannot be claimed twice (no dialog, no button after reload)', (await page.locator('.claim-box').count()) === 0 && (await page.locator('#edz .edz-claim').count()) === 0);
   await page.click('#today-help');
   check('"?" explains the to-do list', /Daily/.test(await page.textContent('.modal')) && /resets? every Monday/.test(await page.textContent('.modal')));
   await page.keyboard.press('Escape');
@@ -319,7 +334,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#cal-slot button')]);
   const icsText = fs.readFileSync(await dl.path(), 'utf8');
   check('Add to calendar: .ics with the snapshot deadline and a reminder', dl.suggestedFilename() === 'easydropzone-deadlines.ics' && icsText.includes('SUMMARY:Snapshot · Lighter') && icsText.includes('TRIGGER:-PT24H'));
-  check('guide progress after using the app', /[3-5] of 6 done/.test(await page.textContent('#guide')), (await page.textContent('#guide .guide-sub')));
+  check('guide progress after using the app', /[4-6] of 7 done/.test(await page.textContent('#guide')), (await page.textContent('#guide .guide-sub')));
 
   // ---------- support / donation ----------
   await page.click('#btn-support');
@@ -334,8 +349,15 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const beforeDonation = await edzValue();
   await page.getByRole('button', { name: 'Donate ETH' }).click();
   await page.click('.donate-send');
+  await page.waitForSelector('.modal .claim-box', { timeout: 8000 }).catch(() => {});
+  check('donation verified: support claim dialog opens, points not yet added', (await page.locator('.modal .claim-box').count()) === 1 && (await edzValue()) === beforeDonation);
+  await page.keyboard.press('Escape');
+  check('support card shows "Claim +100"', (await page.locator('#support .support-badge.claim').count()) === 1 && (await page.locator('#edz .edz-claim[data-claim="support"]').count()) === 1);
+  await page.click('#support .support-badge.claim');
+  await page.click('.modal .claim-btn');
   await page.waitForSelector('.support-badge.done', { timeout: 8000 }).catch(() => {});
-  check('one-click ETH donation verified: +100 $EDZ and thank-you badge', await waitEdz(beforeDonation + 100) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
+  check('support claim: +100 $EDZ and thank-you badge', await waitEdz(beforeDonation + 100) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
+  await page.waitForSelector('.claim-box', { state: 'detached', timeout: 5000 }).catch(() => {});
   // function missing on the server (e.g. deployed with another name) -> clear message
   await page.evaluate(() => { window.__mockFunctionMissing = true; });
   await page.getByRole('button', { name: 'Donate ETH' }).click();
@@ -373,6 +395,19 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.reload();
   await page.waitForSelector('.p-card');
   check('data persists after reload', (await page.locator('.p-card').count()) === 2);
+  check('project cards are NFT cards with serial, rarity and art', (await page.locator('.p-card.nft .nft-art .nft-serial').count()) === 2
+    && (await page.locator('.p-card.nft.r-epic, .p-card.nft.r-legendary').count()) >= 1 && (await page.locator('.p-card.nft.r-common').count()) >= 1,
+    await page.$$eval('.p-card', (n) => n.map((x) => x.className).join(' | ')));
+  const firstCard = page.locator('.p-card.nft').first();
+  await firstCard.scrollIntoViewIfNeeded();
+  const box = await firstCard.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.2, { steps: 5 });
+  await page.waitForTimeout(250);
+  const tf = await firstCard.locator('.nft-inner').evaluate((n) => getComputedStyle(n).transform);
+  check('NFT card tilts in 3D under the pointer', tf !== 'none' && tf.startsWith('matrix3d'), tf);
+  await page.screenshot({ path: path.join(OUT, '08b-nft-cards.png') });
+  await page.mouse.move(5, 5);
   check('ticked daily task still done after reload', (await page.locator('#today-list .task-row.done').count()) === 1);
 
   // ---------- mobile ----------
