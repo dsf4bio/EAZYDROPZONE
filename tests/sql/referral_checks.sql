@@ -41,7 +41,7 @@ do $$ begin
 end $$;
 reset role;
 
--- the friend (new account) applies the code: pending until a complete card
+-- the friend (new account) applies the code: pending until the first card
 set role authenticated;
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000002', false);
 do $$
@@ -51,21 +51,19 @@ begin
   assert (r->>'ok')::boolean and not (r->>'verified')::boolean, 'applied, pending: ' || r::text;
   assert (public.edz_apply_referral((select code from t_code)))->>'reason' = 'already_referred', 'only once';
   assert (public.edz_referral_info()->>'referred')::boolean and not (public.edz_referral_info()->>'referred_verified')::boolean, 'friend sees pending';
-  assert not exists (select 1 from public.edz_ledger where reason in ('referral', 'referred')), 'no bonus before a complete card';
+  assert not exists (select 1 from public.edz_ledger where reason in ('referral', 'referred')), 'no bonus before creating a card';
 end $$;
-insert into public.projects (user_id, project_name, project_description, links, wallets)
-values (auth.uid(), 'Friend card', 'Perp DEX on Ethereum', '["https://a.xyz"]', '["0x4444444444444444444444444444444444444444"]');
-insert into public.tasks (project_id, user_id, title, recurrence)
-select id, auth.uid(), 'Trade', 'daily' from public.projects where project_name = 'Friend card';
+-- an INCOMPLETE card (just a name) is enough (migration l)
+insert into public.projects (user_id, project_name) values (auth.uid(), 'Friend card');
 do $$ begin
-  assert (public.edz_referral_info()->>'referred_verified')::boolean, 'verified after the complete card';
+  assert (public.edz_referral_info()->>'referred_verified')::boolean, 'verified as soon as a card is created';
 end $$;
 reset role;
 do $$ begin
   assert (select amount from public.edz_ledger where user_id = 'aaaaaaaa-0000-0000-0000-000000000002' and reason = 'referred') = 50, 'friend +50';
   assert (select amount from public.edz_ledger where user_id = 'aaaaaaaa-0000-0000-0000-000000000001' and reason = 'referral') = 50, 'inviter +50';
 end $$;
--- a second complete card does not pay the referral again
+-- more cards do not pay the referral again
 set role authenticated;
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000002', false);
 insert into public.projects (user_id, project_name, project_description, links, wallets)
@@ -96,7 +94,7 @@ begin
     v_friend := gen_random_uuid();
     insert into auth.users (id) values (v_friend);
     insert into public.referrals (referred_id, referrer_id, code) values (v_friend, 'aaaaaaaa-0000-0000-0000-000000000004', 'CAP');
-    perform public.edz_award(v_friend, 10, 'project_complete', 'p' || i, '');
+    insert into public.projects (user_id, project_name) values (v_friend, 'Card ' || i);
   end loop;
   assert (select count(*) from public.edz_ledger where user_id = 'aaaaaaaa-0000-0000-0000-000000000004' and reason = 'referral') = 10, 'max 10 per day';
   assert (select count(*) from public.edz_ledger where reason = 'referred' and ref = 'aaaaaaaa-0000-0000-0000-000000000004') = 11, 'friends always get their +50';

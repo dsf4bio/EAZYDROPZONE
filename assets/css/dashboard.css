@@ -712,3 +712,7 @@ body { background: transparent; }
 .x-account .x-name { font-weight: 700; color: #fff; }
 .x-account .x-ok { margin-left: auto; display: inline-flex; align-items: center; gap: .25rem; font-size: .74rem; font-weight: 700; color: var(--success, #37d67a); }
 .x-hint { font-size: .72rem; color: var(--muted); }
+
+.invite-code { margin: 0 0 .7rem; }
+.invite-code summary { font-size: .8rem; }
+.invite-code .input { text-transform: uppercase; letter-spacing: .08em; }
