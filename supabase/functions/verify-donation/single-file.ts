@@ -31,6 +31,10 @@ type Config = {
 };
 
 const EVM_CHAINS = ['ethereum', 'base', 'arbitrum', 'optimism'] as const;
+// Mainnet chain ids only: testnets (Sepolia, Holesky, Base Sepolia, …) are never accepted.
+const MAINNET_CHAIN_IDS: Record<string, bigint> = { ethereum: 1n, base: 8453n, arbitrum: 42161n, optimism: 10n };
+const BTC_MAINNET_ADDRESS = /^(bc1[02-9ac-hj-np-z]{11,87}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/;
+const BTC_TESTNET_API = /testnet|signet|regtest/i;
 
 function configFromEnv(get: (k: string) => string | undefined): Config {
   return {
@@ -107,8 +111,13 @@ async function verifyEvm(
   if (!(EVM_CHAINS as readonly string[]).includes(chain)) return { status: 'invalid', reason: 'unsupported_chain' };
   if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) return { status: 'invalid', reason: 'bad_tx_hash' };
   const url = cfg.rpc[chain];
+  const expected = MAINNET_CHAIN_IDS[chain];
+  // the RPC must really be the mainnet (protects against a misconfigured RPC_* secret)
+  if (BigInt(await rpc(fetchFn, url, 'eth_chainId', [])) !== expected) return { status: 'invalid', reason: 'wrong_network' };
   const tx = await rpc(fetchFn, url, 'eth_getTransactionByHash', [hash]);
   if (!tx) return { status: 'invalid', reason: 'tx_not_found' };
+  // EIP-155 transactions carry their chain id: it must be this mainnet
+  if (tx.chainId != null && BigInt(tx.chainId) !== expected) return { status: 'invalid', reason: 'wrong_network' };
   if ((tx.to || '').toLowerCase() !== cfg.evmAddress) return { status: 'invalid', reason: 'wrong_recipient' };
   const value = BigInt(tx.value || '0x0');
   const min = belowMinimum(value, 18, cfg.minWei, await usdPrice('ETH', fetchFn), cfg);
@@ -124,6 +133,8 @@ async function verifyEvm(
 /** Bitcoin sent to the donation address, confirmed, above the minimum. */
 async function verifyBtc(txid: string, cfg: Config, fetchFn: typeof fetch = fetch): Promise<Result> {
   if (!/^[0-9a-fA-F]{64}$/.test(txid)) return { status: 'invalid', reason: 'bad_tx_hash' };
+  // Bitcoin mainnet only: no testnet / signet / regtest API or tb1… address
+  if (BTC_TESTNET_API.test(cfg.mempool) || !BTC_MAINNET_ADDRESS.test(cfg.btcAddress)) return { status: 'invalid', reason: 'wrong_network' };
   const res = await fetchFn(`${cfg.mempool}/tx/${txid}`);
   if (res.status === 404 || res.status === 400) return { status: 'invalid', reason: 'tx_not_found' };
   if (!res.ok) throw new Error(`mempool HTTP ${res.status}`);
