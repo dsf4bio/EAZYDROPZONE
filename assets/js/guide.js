@@ -1,6 +1,6 @@
 // Getting started checklist, "how the to-do list works" help and calendar export.
-import { el, icon, openModal } from './ui.js?v=202612011616';
-import { isDone } from './tasks.js?v=202612011616';
+import { el, icon, openModal } from './ui.js?v=202612011716';
+import { isDone } from './tasks.js?v=202612011716';
 
 const DISMISS_KEY = 'edz:guide-dismissed';
 

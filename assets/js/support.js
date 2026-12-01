@@ -1,16 +1,20 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +100 $EDZ once.
-import { supabase } from './supabase.js?v=202612011616';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011616';
-import { getEvmWallets } from './wallets.js?v=202612011616';
-import { claimableOf, openClaim } from './edz.js?v=202612011616';
+import { supabase } from './supabase.js?v=202612011716';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612011716';
+import { getEvmWallets } from './wallets.js?v=202612011716';
+import { claimableOf, openClaim } from './edz.js?v=202612011716';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
   evm: '0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b',
-  minEth: 0.001,
+  minUsd: 7, // ~7 USD minimum for the bonus (checked again on the server)
+  maxUsd: 200000, // maximum accepted by the donation form
+  minEth: 0.001, // fallback minimums when no live price is available
   minBtc: 0.00005,
 };
+const USD_PRESETS = [7, 25, 100, 500];
+const fmtUsd = (n) => `$${Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 1000 ? 2 : 0 })}`;
 
 const NETWORKS = {
   ethereum: { label: 'Ethereum', chainId: '0x1' },
@@ -18,12 +22,11 @@ const NETWORKS = {
   arbitrum: { label: 'Arbitrum', chainId: '0xa4b1', add: { chainName: 'Arbitrum One', rpcUrls: ['https://arb1.arbitrum.io/rpc'], blockExplorerUrls: ['https://arbiscan.io'] } },
   optimism: { label: 'Optimism', chainId: '0xa', add: { chainName: 'OP Mainnet', rpcUrls: ['https://mainnet.optimism.io'], blockExplorerUrls: ['https://optimistic.etherscan.io'] } },
 };
-const ETH_AMOUNTS = ['0.002', '0.005', '0.01', '0.05'];
 
 const REASONS = {
   sender_not_linked: 'This transaction was sent from a wallet that is not linked to your account. Add it in Wallets and try again.',
   wrong_recipient: 'This transaction was not sent to the EasyDropZone donation address.',
-  below_minimum: `The amount is below the minimum for the bonus (${DONATION.minEth} ETH or ${DONATION.minBtc} BTC).`,
+  below_minimum: `The amount is below the minimum for the bonus (about ${fmtUsd(DONATION.minUsd)} in ETH or BTC).`,
   tx_not_found: 'Transaction not found on this network. Check the network and the hash.',
   tx_failed: 'This transaction failed on-chain.',
   tx_already_used: 'This transaction was already used by another account.',
@@ -104,7 +107,7 @@ function renderCard(container, summary) {
     el('p', { class: 'support-intro' }, donated ? 'Thank you for keeping EasyDropZone free!' : 'EasyDropZone is free. A small donation keeps it online.'),
     el('div', { class: 'tiles' }, addressRow('eth'), addressRow('btc')),
     el('p', { class: 'support-note' },
-      `Bonus once per account after on-chain verification (min ${DONATION.minEth} ETH / ${DONATION.minBtc} BTC). `
+      `Bonus once per account after on-chain verification (from ${fmtUsd(DONATION.minUsd)} to ${fmtUsd(DONATION.maxUsd)} in ETH or BTC). `
       + 'Donations are voluntary; $EDZ have no monetary value.'),
   );
 }
@@ -168,29 +171,156 @@ async function finish(r, close) {
 }
 
 // ---------------------------------------------------------------------
+// Live price and amount field (USD or ETH/BTC, typed by hand)
+// ---------------------------------------------------------------------
+const priceCache = {};
+export async function fetchUsdPrice(asset) {
+  const hit = priceCache[asset];
+  if (hit && Date.now() - hit.at < 60000) return hit.price;
+  const id = asset === 'ETH' ? 'ethereum' : 'bitcoin';
+  const sources = [
+    [`https://api.coinbase.com/v2/prices/${asset}-USD/spot`, (j) => j?.data?.amount],
+    [`https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd`, (j) => j?.[id]?.usd],
+  ];
+  for (const [url, pick] of sources) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const price = Number(pick(await res.json()));
+      if (Number.isFinite(price) && price > 0) {
+        priceCache[asset] = { price, at: Date.now() };
+        return price;
+      }
+    } catch { /* next source */ }
+  }
+  return null;
+}
+
+/** "0.00123400" -> "0.001234"; rounds UP so the amount is never below what was chosen in USD. */
+function cryptoString(value, decimals) {
+  const f = 10 ** decimals;
+  const up = Math.ceil(value * f - 1e-9) / f;
+  return up.toFixed(decimals).replace(/0+$/, '').replace(/\.$/, '');
+}
+
+/** Exact integer units from a decimal string ("0.0025", 18 -> 2500000000000000n). */
+export function toUnits(str, decimals) {
+  const [w, f = ''] = String(str).split('.');
+  return BigInt(w || '0') * 10n ** BigInt(decimals) + BigInt((f + '0'.repeat(decimals)).slice(0, decimals) || '0');
+}
+
+/**
+ * Amount field: type the amount in USD or in ETH/BTC, with presets and the live
+ * conversion. Valid between DONATION.minUsd and DONATION.maxUsd.
+ * onChange({ valid, crypto, usd, message }) is called on every change.
+ */
+function amountField(asset, onChange) {
+  const decimals = asset === 'ETH' ? 6 : 8;
+  const fallbackMin = asset === 'ETH' ? DONATION.minEth : DONATION.minBtc;
+  let price = null;
+  let loading = true;
+  let unit = 'usd';
+  let current = { valid: false };
+
+  const input = el('input', {
+    class: 'input amount-input', type: 'number', inputmode: 'decimal', min: '0', step: 'any', value: '25',
+    'aria-label': 'Amount', placeholder: 'Amount',
+  });
+  const unitRow = el('div', { class: 'seg', role: 'group', 'aria-label': 'Currency' });
+  const presets = el('div', { class: 'chips amount-presets' });
+  const info = el('p', { class: 'amount-info', 'aria-live': 'polite' });
+
+  const compute = () => {
+    const v = Number(String(input.value).replace(',', '.'));
+    if (loading) return { valid: false, message: 'Loading the live price…' };
+    if (!Number.isFinite(v) || v <= 0) return { valid: false, message: 'Enter an amount.' };
+    if (!price) {
+      const crypto = cryptoString(v, decimals);
+      return Number(crypto) >= fallbackMin
+        ? { valid: true, crypto, usd: null, message: `Live price unavailable. Minimum ${fallbackMin} ${asset}.` }
+        : { valid: false, crypto, message: `Minimum ${fallbackMin} ${asset}.` };
+    }
+    const usd = unit === 'usd' ? v : v * price;
+    const crypto = unit === 'usd' ? cryptoString(v / price, decimals) : cryptoString(v, decimals);
+    const rate = `1 ${asset} = ${fmtUsd(Math.round(price))}`;
+    if (usd < DONATION.minUsd) return { valid: false, crypto, usd, message: `Minimum ${fmtUsd(DONATION.minUsd)} (${cryptoString(DONATION.minUsd / price, decimals)} ${asset}) · ${rate}` };
+    if (usd > DONATION.maxUsd) return { valid: false, crypto, usd, message: `Maximum ${fmtUsd(DONATION.maxUsd)} · ${rate}` };
+    return {
+      valid: true, crypto, usd,
+      message: unit === 'usd' ? `≈ ${crypto} ${asset} · ${rate}` : `≈ ${fmtUsd(Math.round(usd * 100) / 100)} · ${rate}`,
+    };
+  };
+
+  const draw = () => {
+    const units = price ? [['usd', 'USD'], ['crypto', asset]] : [['crypto', asset]];
+    unitRow.replaceChildren(...units.map(([id, label]) => el('button', {
+      class: 'seg-btn', type: 'button', 'aria-pressed': String(unit === id),
+      onclick: () => {
+        if (unit === id) return;
+        const now = compute();
+        unit = id;
+        if (now.crypto && price) input.value = id === 'usd' ? String(Math.round(now.usd * 100) / 100) : now.crypto;
+        draw();
+      },
+    }, label)));
+    presets.replaceChildren(...(price ? USD_PRESETS : []).map((usd) => el('button', {
+      class: 'chip', type: 'button',
+      'aria-selected': String(unit === 'usd' && Number(input.value) === usd),
+      onclick: () => { unit = 'usd'; input.value = String(usd); draw(); },
+    }, fmtUsd(usd))));
+    input.step = unit === 'usd' ? '1' : 'any';
+    current = compute();
+    info.textContent = current.message || '';
+    info.classList.toggle('bad', !current.valid && !loading);
+    onChange(current);
+  };
+
+  input.addEventListener('input', draw);
+  fetchUsdPrice(asset).then((p) => {
+    price = p;
+    loading = false;
+    if (!p) { unit = 'crypto'; input.value = String(fallbackMin * 5); }
+    draw();
+  });
+  draw();
+
+  return {
+    node: el('div', { class: 'field amount-field' },
+      el('label', {}, 'Amount'),
+      el('div', { class: 'amount-row' }, input, unitRow),
+      presets,
+      info,
+      el('span', { class: 'hint' }, `From ${fmtUsd(DONATION.minUsd)} to ${fmtUsd(DONATION.maxUsd)}. Type any amount or pick one.`)),
+    get: () => current,
+  };
+}
+
+// ---------------------------------------------------------------------
 // ETH: one click from the wallet (or paste a hash)
 // ---------------------------------------------------------------------
 function openEth() {
   const wallets = getEvmWallets();
   let network = 'base';
-  let amount = '0.005';
   let busy = false;
 
   const status = el('p', { class: 'donate-status', role: 'status' });
   const netRow = el('div', { class: 'chips' });
-  const amtRow = el('div', { class: 'chips' });
   const walletSel = el('select', { class: 'input', 'aria-label': 'Wallet' },
     wallets.map((w, i) => el('option', { value: String(i) }, w.name)));
   const sendBtn = el('button', { class: 'btn btn-primary donate-send', type: 'button' });
+  let amount = null;
+  const drawSend = () => {
+    const a = amount ? amount.get() : { valid: false };
+    sendBtn.disabled = busy || !a.valid;
+    sendBtn.replaceChildren(icon('wallet', 16), a.valid ? `Donate ${a.crypto} ETH on ${NETWORKS[network].label}` : 'Donate');
+  };
+  amount = amountField('ETH', () => drawSend());
 
   const drawChips = () => {
     netRow.replaceChildren(...Object.entries(NETWORKS).map(([id, n]) => el('button', {
       class: 'chip', type: 'button', 'aria-selected': String(network === id), onclick: () => { network = id; drawChips(); },
     }, n.label)));
-    amtRow.replaceChildren(...ETH_AMOUNTS.map((a) => el('button', {
-      class: 'chip', type: 'button', 'aria-selected': String(amount === a), onclick: () => { amount = a; drawChips(); },
-    }, `${a} ETH`)));
-    sendBtn.replaceChildren(icon('wallet', 16), `Donate ${amount} ETH on ${NETWORKS[network].label}`);
+    drawSend();
   };
   drawChips();
 
@@ -204,7 +334,7 @@ function openEth() {
       el('div', { class: 'donate-to' }, coin('eth'), el('div', {},
         el('span', { class: 'tile-label' }, 'To'), el('span', { class: 'mono' }, shortAddress(DONATION.evm)))),
       el('div', { class: 'field' }, el('label', {}, 'Network'), netRow, el('span', { class: 'hint' }, 'Base, Arbitrum and Optimism have the lowest fees.')),
-      el('div', { class: 'field' }, el('label', {}, 'Amount'), amtRow),
+      amount.node,
       wallets.length ? el('div', { class: 'field' }, el('label', {}, 'Wallet'), walletSel) : el('p', { class: 'muted' }, 'No EVM wallet found in this browser: send manually and paste the hash below.'),
       wallets.length ? sendBtn : null,
       status,
@@ -227,7 +357,8 @@ function openEth() {
   });
 
   sendBtn.addEventListener('click', async () => {
-    if (busy) return;
+    const chosen = amount.get();
+    if (busy || !chosen.valid) return;
     busy = true;
     sendBtn.disabled = true;
     try {
@@ -248,7 +379,7 @@ function openEth() {
           await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: net.chainId, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, ...net.add }] });
         } else throw err;
       }
-      const wei = BigInt(Math.round(Number(amount) * 1e6)) * 10n ** 12n;
+      const wei = toUnits(chosen.crypto, 18);
       const hash = await provider.request({ method: 'eth_sendTransaction', params: [{ from, to: DONATION.evm, value: `0x${wei.toString(16)}` }] });
       status.textContent = 'Sent! Verifying on-chain…';
       const r = await verifyLoop(network, hash, (t) => { status.textContent = t; });
@@ -263,7 +394,7 @@ function openEth() {
       toast(friendlyError(err), 'error', 7000);
     } finally {
       busy = false;
-      sendBtn.disabled = false;
+      drawSend();
     }
   });
 }
@@ -275,19 +406,34 @@ function openBtc() {
   let busy = false;
   const status = el('p', { class: 'donate-status', role: 'status' });
   const txIn = el('input', { class: 'input mono', placeholder: 'Bitcoin transaction ID (64 characters)', spellcheck: 'false' });
+  const qrBox = el('div', { class: 'qr-box' });
+  const sendLine = el('div', { class: 'btc-send' });
+  const openLink = el('a', { class: 'btn btn-sm btn-ghost', href: `bitcoin:${DONATION.btc}` }, icon('ext', 14), 'Open in wallet');
+  let lastUri = '';
+  const amount = amountField('BTC', (a) => {
+    const uri = a.valid ? `bitcoin:${DONATION.btc}?amount=${a.crypto}` : `bitcoin:${DONATION.btc}`;
+    if (uri !== lastUri) { lastUri = uri; qrBox.replaceChildren(qr(uri, 164)); openLink.href = uri; }
+    sendLine.replaceChildren(...(a.valid ? [
+      el('span', { class: 'tile-label' }, 'Send exactly'),
+      el('b', { class: 'mono' }, `${a.crypto} BTC`),
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Copy amount', onclick: () => copyText(a.crypto) }, icon('copy', 14)),
+    ] : []));
+  });
   const close = openModal({
     title: 'Donate BTC',
     body: [
+      amount.node,
       el('div', { class: 'btc-pay' },
-        qr(`bitcoin:${DONATION.btc}`, 164),
+        qrBox,
         el('div', { class: 'btc-info' },
           el('div', { class: 'donate-to' }, coin('btc'), el('span', { class: 'tile-label' }, 'Bitcoin address')),
           el('span', { class: 'mono addr-full' }, DONATION.btc),
+          sendLine,
           el('div', { class: 'tile-actions' },
-            el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(DONATION.btc) }, icon('copy', 14), 'Copy'),
-            el('a', { class: 'btn btn-sm btn-ghost', href: `bitcoin:${DONATION.btc}` }, icon('ext', 14), 'Open in wallet')))),
+            el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(DONATION.btc) }, icon('copy', 14), 'Copy address'),
+            openLink))),
       el('div', { class: 'field' }, el('label', {}, 'After sending, paste the transaction ID'), txIn,
-        el('span', { class: 'hint' }, `Minimum for the bonus ${DONATION.minBtc} BTC. Verified after 1 confirmation.`)),
+        el('span', { class: 'hint' }, 'Verified after 1 confirmation.')),
       status,
     ],
     footer: el('div', { class: 'right' }, el('button', {

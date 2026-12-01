@@ -1,20 +1,29 @@
 // Tests for supabase/functions/verify-donation/verify.ts with simulated chains.
 // Run: node --experimental-strip-types tests/functions/verify.test.mjs
 import assert from 'node:assert/strict';
-import { verifyEvm, verifyBtc, configFromEnv, formatUnits } from '../../supabase/functions/verify-donation/verify.ts';
+import { verifyEvm, verifyBtc, configFromEnv, formatUnits, usdPrice } from '../../supabase/functions/verify-donation/verify.ts';
 
 const cfg = configFromEnv(() => undefined);
 const ME = '0x1111111111111111111111111111111111111111';
 const H = '0x' + 'ab'.repeat(32);
 const ok = (result) => ({ ok: true, status: 200, json: async () => ({ jsonrpc: '2.0', id: 1, result }) });
 
+// price feed: ETH $3000, BTC $100000 (null = feed down)
+let PRICES = { ETH: 3000, BTC: 100000 };
+function priceFeed(url) {
+  const asset = /ETH|ethereum/.test(url) ? 'ETH' : 'BTC';
+  if (PRICES == null) return { ok: false, status: 503, json: async () => ({}) };
+  if (url.includes('coinbase')) return { ok: true, status: 200, json: async () => ({ data: { amount: String(PRICES[asset]) } }) };
+  return { ok: true, status: 200, json: async () => ({ [asset === 'ETH' ? 'ethereum' : 'bitcoin']: { usd: PRICES[asset] } }) };
+}
 function evmChain({ tx, receipt }) {
-  return async (_url, init) => {
+  return async (url, init) => {
+    if (/coinbase|coingecko/.test(url)) return priceFeed(url);
     const { method } = JSON.parse(init.body);
     return ok(method === 'eth_getTransactionByHash' ? tx : receipt);
   };
 }
-const goodTx = { to: cfg.evmAddress, from: ME, value: '0x' + (2n * 10n ** 15n).toString(16) };
+const goodTx = { to: cfg.evmAddress, from: ME, value: '0x' + (25n * 10n ** 14n).toString(16) };
 
 let n = 0;
 const t = async (name, fn) => { await fn(); n++; console.log('PASS ', name); };
@@ -22,7 +31,8 @@ const t = async (name, fn) => { await fn(); n++; console.log('PASS ', name); };
 await t('formatUnits', () => { assert.equal(formatUnits(2000000000000000n, 18), '0.002'); assert.equal(formatUnits(5000n, 8), '0.00005'); });
 await t('valid ETH donation', async () => {
   const r = await verifyEvm('ethereum', H, [ME], cfg, evmChain({ tx: goodTx, receipt: { status: '0x1' } }));
-  assert.deepEqual(r, { status: 'ok', amount: '0.002 ETH', from: ME });
+  // 0.0025 ETH at $3000 = $7.50
+  assert.deepEqual(r, { status: 'ok', amount: '0.0025 ETH (~$7.50)', from: ME, usd: 7.5 });
 });
 await t('pending until mined', async () => {
   assert.equal((await verifyEvm('base', H, [ME], cfg, evmChain({ tx: goodTx, receipt: null }))).status, 'pending');
@@ -47,11 +57,11 @@ await t('bad hash / unsupported chain', async () => {
   assert.equal((await verifyEvm('ethereum', '0x12', [ME], cfg)).reason, 'bad_tx_hash');
   assert.equal((await verifyEvm('polygon', H, [ME], cfg)).reason, 'unsupported_chain');
 });
-const btc = (body, status = 200) => async () => ({ ok: status < 400, status, json: async () => body });
+const btc = (body, status = 200) => async (url) => (/coinbase|coingecko/.test(url) ? priceFeed(url) : { ok: status < 400, status, json: async () => body });
 const TXID = 'cd'.repeat(32);
 await t('valid BTC donation', async () => {
   const r = await verifyBtc(TXID, cfg, btc({ status: { confirmed: true }, vout: [{ scriptpubkey_address: cfg.btcAddress, value: 10000 }, { scriptpubkey_address: 'bc1qchange', value: 99999 }] }));
-  assert.deepEqual(r, { status: 'ok', amount: '0.0001 BTC' });
+  assert.deepEqual(r, { status: 'ok', amount: '0.0001 BTC (~$10.00)', usd: 10 });
 });
 await t('BTC unconfirmed is pending', async () => {
   assert.equal((await verifyBtc(TXID, cfg, btc({ status: { confirmed: false }, vout: [{ scriptpubkey_address: cfg.btcAddress, value: 10000 }] }))).status, 'pending');
@@ -59,5 +69,30 @@ await t('BTC unconfirmed is pending', async () => {
 await t('BTC not to us / not found', async () => {
   assert.equal((await verifyBtc(TXID, cfg, btc({ status: { confirmed: true }, vout: [{ scriptpubkey_address: 'bc1qother', value: 10000 }] }))).reason, 'wrong_recipient');
   assert.equal((await verifyBtc(TXID, cfg, btc({}, 404))).reason, 'tx_not_found');
+});
+await t('minimum is ~$7 in USD at the live price', async () => {
+  const tx = (eth) => ({ ...goodTx, value: '0x' + BigInt(Math.round(eth * 1e18)).toString(16) });
+  // $3 -> refused, $6.40 -> ok (tolerance), $210,000 -> ok (no maximum on-chain)
+  assert.equal((await verifyEvm('base', H, [ME], cfg, evmChain({ tx: tx(0.001), receipt: { status: '0x1' } }))).reason, 'below_minimum');
+  assert.equal((await verifyEvm('base', H, [ME], cfg, evmChain({ tx: tx(0.002134), receipt: { status: '0x1' } }))).status, 'ok');
+  assert.equal((await verifyEvm('base', H, [ME], cfg, evmChain({ tx: tx(70), receipt: { status: '0x1' } }))).status, 'ok');
+  // ETH at $10,000: 0.0007 ETH = $7 is enough even if below the old 0.001 ETH floor
+  PRICES = { ETH: 10000, BTC: 100000 };
+  assert.equal((await verifyEvm('base', H, [ME], cfg, evmChain({ tx: tx(0.0007), receipt: { status: '0x1' } }))).status, 'ok');
+  // BTC: 5000 sats at $100k = $5 -> refused; 7000 sats = $7 -> ok
+  const vout = (v) => ({ status: { confirmed: true }, vout: [{ scriptpubkey_address: cfg.btcAddress, value: v }] });
+  assert.equal((await verifyBtc(TXID, cfg, btc(vout(5000)))).reason, 'below_minimum');
+  assert.equal((await verifyBtc(TXID, cfg, btc(vout(7000)))).status, 'ok');
+  PRICES = { ETH: 3000, BTC: 100000 };
+});
+await t('price feed down: fixed fallback minimum', async () => {
+  PRICES = null;
+  const r = await verifyEvm('ethereum', H, [ME], cfg, evmChain({ tx: goodTx, receipt: { status: '0x1' } }));
+  assert.deepEqual(r, { status: 'ok', amount: '0.0025 ETH', from: ME, usd: undefined });
+  PRICES = { ETH: 3000, BTC: 100000 };
+});
+await t('usdPrice falls back to CoinGecko', async () => {
+  const p = await usdPrice('BTC', async (url) => (url.includes('coinbase') ? { ok: false, status: 500 } : priceFeed(url)));
+  assert.equal(p, 100000);
 });
 console.log(`\n${n} tests passed`);

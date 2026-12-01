@@ -1,6 +1,6 @@
 // Wallet discovery + Sign in with Web3 (Ethereum / EVM and Solana).
-import { supabase } from './supabase.js?v=202612011616';
-import { SIGN_IN_STATEMENT } from './config.js?v=202612011616';
+import { supabase } from './supabase.js?v=202612011716';
+import { SIGN_IN_STATEMENT } from './config.js?v=202612011716';
 
 // ---------------------------------------------------------------------
 // EVM: EIP-6963 multi-wallet discovery (MetaMask, Rabby, Coinbase, Phantom EVM…)
