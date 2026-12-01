@@ -5,9 +5,11 @@ import { verifyShare, parseTweetUrl, syndicationToken } from '../../supabase/fun
 let n = 0;
 const t = async (name, fn) => { await fn(); n++; console.log(`  ✓ ${name}`); };
 const CODE = 'K7Q2MXA';
+const ME = { id: '777', username: 'hunter_01' };
 const URL = 'https://x.com/hunter_01/status/1863000000000000001';
 const res = (status, body) => ({ ok: status < 400, status, json: async () => body });
-const oembed = (html, author = 'hunter_01') => async (url) => (url.includes('publish.twitter.com')
+// oEmbed only (embed data down)
+const oembed = (html, author = 'Hunter_01') => async (url) => (url.includes('publish.twitter.com')
   ? res(200, { html, author_url: `https://twitter.com/${author}` }) : res(500, {}));
 
 await t('parses x.com, twitter.com and mobile links', async () => {
@@ -20,31 +22,38 @@ await t('parses x.com, twitter.com and mobile links', async () => {
 });
 await t('ok when the post contains the invite code (oEmbed)', async () => {
   const html = `<blockquote><p>Tracking my airdrops 🪂 <a href="https://t.co/x">easydropzone.com/r/${CODE}</a> code ${CODE}</p>&mdash; Hunter (@hunter_01)</blockquote>`;
-  assert.deepEqual(await verifyShare(URL, CODE, oembed(html)), { status: 'ok', tweetId: '1863000000000000001', author: 'hunter_01', url: 'https://x.com/hunter_01/status/1863000000000000001' });
+  assert.deepEqual(await verifyShare(URL, CODE, ME, oembed(html)), { status: 'ok', tweetId: '1863000000000000001', author: 'Hunter_01', url: 'https://x.com/hunter_01/status/1863000000000000001' });
 });
 await t('code is case-insensitive but must be a whole word', async () => {
-  assert.equal((await verifyShare(URL, CODE, oembed(`join ${CODE.toLowerCase()}`))).status, 'ok');
-  assert.equal((await verifyShare(URL, CODE, oembed(`join X${CODE}Y`))).reason, 'code_missing');
-  assert.equal((await verifyShare(URL, CODE, oembed('just a post'))).reason, 'code_missing');
+  assert.equal((await verifyShare(URL, CODE, ME, oembed(`join ${CODE.toLowerCase()}`))).status, 'ok');
+  assert.equal((await verifyShare(URL, CODE, ME, oembed(`join X${CODE}Y`))).reason, 'code_missing');
+  assert.equal((await verifyShare(URL, CODE, ME, oembed('just a post'))).reason, 'code_missing');
 });
 await t('deleted / private post', async () => {
   const gone = async () => res(404, {});
-  assert.equal((await verifyShare(URL, CODE, gone)).reason, 'post_not_found');
+  assert.equal((await verifyShare(URL, CODE, ME, gone)).reason, 'post_not_found');
   const tomb = async (url) => (url.includes('publish') ? res(404, {}) : res(200, { __typename: 'TweetTombstone' }));
-  assert.equal((await verifyShare(URL, CODE, tomb)).reason, 'post_not_found');
+  assert.equal((await verifyShare(URL, CODE, ME, tomb)).reason, 'post_not_found');
 });
-await t('falls back to the embed data when oEmbed is down', async () => {
+await t('uses the embed data first (author id), oEmbed as fallback', async () => {
   const fetchFn = async (url) => {
     if (url.includes('publish.twitter.com')) throw new Error('down');
     assert.ok(url.includes(`token=${syndicationToken('1863000000000000001')}`));
-    return res(200, { id_str: '1863000000000000001', text: 'Airdrops https://t.co/abc', user: { screen_name: 'hunter_01' },
+    return res(200, { id_str: '1863000000000000001', text: 'Airdrops https://t.co/abc', user: { screen_name: 'renamed_handle', id_str: '777' },
       entities: { urls: [{ expanded_url: `https://easydropzone.com/r/${CODE}` }] } });
   };
-  assert.equal((await verifyShare(URL, CODE, fetchFn)).status, 'ok');
+  // the author id matches even if the username changed
+  assert.equal((await verifyShare(URL, CODE, ME, fetchFn)).status, 'ok');
+});
+await t('post written by another X account is refused', async () => {
+  const other = async (url) => (url.includes('syndication')
+    ? res(200, { id_str: '1', text: `code ${CODE}`, user: { screen_name: 'someone_else', id_str: '555' } }) : res(500, {}));
+  assert.equal((await verifyShare(URL, CODE, ME, other)).reason, 'wrong_author');
+  assert.equal((await verifyShare(URL, CODE, ME, oembed(`code ${CODE}`, 'someone_else'))).reason, 'wrong_author');
 });
 await t('X unreachable is an error, not a rejection', async () => {
-  const r = await verifyShare(URL, CODE, async () => res(503, {}));
+  const r = await verifyShare(URL, CODE, ME, async () => res(503, {}));
   assert.equal(r.status, 'error');
-  assert.equal((await verifyShare('not a url', CODE, async () => res(200, {}))).reason, 'bad_url');
+  assert.equal((await verifyShare('not a url', CODE, ME, async () => res(200, {}))).reason, 'bad_url');
 });
 console.log(`\n${n} tests passed`);

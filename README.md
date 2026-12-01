@@ -30,6 +30,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261201g_manual_claims.sql` (claim manuale: bonus benvenuto +25 e bonus supporto +100)
    - `supabase/migrations/20261201h_donation_1000.sql` (bonus supporto portato a +1000; chi aveva già +100 può riscattare +900)
    - `supabase/migrations/20261201i_referrals_shares.sql` (link invito, referral +50/+50, post su X +10)
+   - `supabase/migrations/20261201j_x_account.sql` (account X collegato: +10, uno per dashboard; i post devono essere suoi)
 
    Oppure, in un colpo solo: `supabase/all_migrations.sql` (tutte, in ordine).
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
@@ -65,7 +66,8 @@ I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz
 
 - Ogni account ha un link invito `https://easydropzone.com/r/CODICE` (sezione "Invite & earn" della dashboard).
 - **Referral:** chi entra dal link ottiene **+50 $EDZ** e chi ha invitato **+50 $EDZ**, nel momento in cui il nuovo utente completa la sua prima scheda progetto (descrizione, link, wallet valido, task). Solo account nuovi (meno di 3 giorni), mai il proprio codice; max 10 bonus referral al giorno e 100 in totale per chi invita.
-- **Post su X:** "Post on X" apre X con un testo già pronto (link e codice). L'utente incolla il link del post e la Edge Function `verify-share` controlla, tramite gli endpoint pubblici di embed di X (oEmbed, nessuna API a pagamento), che il post sia pubblico e contenga il suo codice: **+10 $EDZ** per post, massimo 2 per account, ogni post vale una volta sola.
+- **Account X:** "Connect X" collega l'account X alla dashboard (Supabase `linkIdentity`, provider **X / Twitter (OAuth 2.0)**): **+10 $EDZ**, un solo account X per dashboard e un solo bonus per account X. Configurazione: X Developer Portal → app OAuth 2.0 con callback `https://hazsagekjopuvxknqoxa.supabase.co/auth/v1/callback`; Supabase → Authentication → Providers → X / Twitter (OAuth 2.0) con Client ID e Secret; Supabase → Authentication → abilitare **Allow manual linking**.
+- **Post su X:** "Post on X" apre X con un testo già pronto (link e codice). L'utente incolla il link del post e la Edge Function `verify-share` controlla, tramite gli endpoint pubblici di embed di X (oEmbed, nessuna API a pagamento), che il post sia pubblico, scritto dall'account X collegato e contenga il suo codice: **+10 $EDZ** per post, massimo 2 per account, ogni post vale una volta sola.
 - Deploy della funzione: `supabase functions deploy verify-share` oppure, dal pannello, Edge Functions → nuova funzione con nome esatto `verify-share` e il contenuto di `supabase/functions/verify-share/single-file.ts`.
 
 ## Donazioni (+1000 $EDZ)

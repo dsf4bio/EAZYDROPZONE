@@ -102,6 +102,16 @@ begin
   assert (select count(*) from public.edz_ledger where reason = 'referred' and ref = 'aaaaaaaa-0000-0000-0000-000000000004') = 11, 'friends always get their +50';
 end $$;
 
+-- posts on X need a connected X account
+set role service_role;
+do $$ begin
+  assert (public.edz_record_share('aaaaaaaa-0000-0000-0000-000000000001', '1111111111', 'https://x.com/a/status/1111111111', 'a'))->>'reason' = 'x_not_linked', 'share without X account';
+end $$;
+reset role;
+insert into auth.identities (user_id, provider, provider_id, identity_data) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'x', '9000001', '{"user_name":"Hunter_A"}'),
+  ('aaaaaaaa-0000-0000-0000-000000000002', 'x', '9000002', '{"preferred_username":"@friend_b"}');
+
 -- posts on X: +10 each, max 2, a post counts once
 set role service_role;
 do $$
@@ -122,5 +132,44 @@ reset role;
 do $$ begin
   assert (select sum(amount) from public.edz_ledger where user_id = 'aaaaaaaa-0000-0000-0000-000000000001' and reason = 'x_share') = 20, 'shares +20';
 end $$;
+
+-- X account: +10 once, one per dashboard, never twice for the same X account
+do $$ begin
+  assert (select username from public.x_accounts where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 'hunter_a', 'username stored lower-case';
+  assert (select username from public.x_accounts where user_id = 'aaaaaaaa-0000-0000-0000-000000000002') = 'friend_b', 'preferred_username without @';
+  assert (select count(*) from public.edz_ledger where reason = 'x_linked') = 2, 'x_linked +10 for both';
+  assert (select amount from public.edz_ledger where reason = 'x_linked' and user_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 10, 'x_linked is +10';
+end $$;
+-- a second X account on the same dashboard: kept the first, no new bonus
+insert into auth.identities (user_id, provider, provider_id, identity_data) values ('aaaaaaaa-0000-0000-0000-000000000001', 'x', '9000099', '{"user_name":"other"}');
+do $$ begin
+  assert (select x_id from public.x_accounts where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') = '9000001', 'first X account kept';
+  assert (select count(*) from public.edz_ledger where reason = 'x_linked' and user_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 1, 'no second bonus';
+end $$;
+-- username refreshed when the identity data changes
+update auth.identities set identity_data = '{"user_name":"Hunter_New"}' where provider_id = '9000001';
+do $$ begin
+  assert (select username from public.x_accounts where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 'hunter_new', 'username refreshed';
+end $$;
+-- unlink from one dashboard and link to another: no second bonus for that X account
+delete from auth.identities where provider_id = '9000002';
+insert into auth.identities (user_id, provider, provider_id, identity_data) values ('aaaaaaaa-0000-0000-0000-000000000004', 'x', '9000002', '{"user_name":"friend_b"}');
+do $$ begin
+  assert (select user_id from public.x_accounts where x_id = '9000002') = 'aaaaaaaa-0000-0000-0000-000000000004', 'moved to the new dashboard';
+  assert not exists (select 1 from public.edz_ledger where reason = 'x_linked' and user_id = 'aaaaaaaa-0000-0000-0000-000000000004'), 'same X account rewarded only once ever';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+do $$
+declare i jsonb := public.edz_referral_info();
+begin
+  assert (i->>'x_linked')::boolean and i->>'x_username' = 'hunter_new' and (i->>'x_bonus')::boolean, 'info shows the X account: ' || i::text;
+  begin
+    insert into public.x_accounts (user_id, x_id) values (auth.uid(), '1');
+    raise exception 'user wrote x_accounts';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
 
 select 'REFERRAL CHECKS PASSED' as result;

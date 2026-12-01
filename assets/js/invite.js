@@ -1,16 +1,20 @@
-// "Invite & earn": invite link, referrals and posts on X.
+// "Invite & earn": X account, invite link, referrals and posts on X.
+//   +10 $EDZ for connecting the X account (one X account per dashboard)
 //   +50 $EDZ to you and +50 to your friend when the friend completes a project card
 //   +10 $EDZ per post on X with your invite link, verified (max 2)
 // Everything is checked on the server (edz_apply_referral, edz_referral_info,
 // Edge Function verify-share).
-import { supabase } from './supabase.js?v=202612011903';
-import { el, icon, toast, copyText, setChildren } from './ui.js?v=202612011903';
+import { supabase } from './supabase.js?v=202612011915';
+import { el, icon, toast, copyText, setChildren } from './ui.js?v=202612011915';
 
 const SITE = 'https://easydropzone.com';
 const REF_KEY = 'edz:ref';
 const SHARE_FN = 'verify-share';
 export const REFERRAL_BONUS = 50;
 export const SHARE_BONUS = 10;
+export const X_LINK_BONUS = 10;
+const X_PROVIDER = 'x'; // Supabase "X / Twitter (OAuth 2.0)"
+const X_LINKING = 'edz:x-linking';
 
 const inviteLink = (code) => `${SITE}/r/${code}`;
 const shareText = (code) => [
@@ -27,6 +31,8 @@ const SHARE_REASONS = {
   post_not_found: 'Post not found. Is it public? Wait a few seconds after posting and try again.',
   code_missing: 'This post does not contain your invite link or code. Post the suggested text.',
   post_already_used: 'This post was already used by another account.',
+  wrong_author: 'This post was written by another X account. Post it from the account connected here.',
+  x_not_linked: 'Connect your X account first.',
   max_shares: `You already have the maximum of 2 verified posts.`,
   no_code: 'Your invite code is not ready yet. Reload the page and try again.',
   x_unreachable: 'X is not answering right now. Try again in a minute.',
@@ -67,11 +73,54 @@ async function applyPendingReferral() {
   }
 }
 
+/** Error coming back from the X authorization page (in the query or the hash). */
+function readOAuthReturn() {
+  const q = new URLSearchParams(window.location.search);
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const code = q.get('error_code') || h.get('error_code');
+  const desc = q.get('error_description') || h.get('error_description');
+  if (!code && !desc && !q.get('error')) return;
+  try { sessionStorage.removeItem(X_LINKING); } catch { /* ignore */ }
+  window.history.replaceState(null, '', window.location.pathname);
+  if (code === 'identity_already_exists' || /already linked|already exists/i.test(desc || '')) {
+    toast('This X account is already connected to another dashboard. Each X account can be connected to one dashboard only.', 'error', 9000);
+  } else if (/access_denied/i.test(q.get('error') || h.get('error') || '')) {
+    toast('X connection cancelled.', 'info', 5000);
+  } else {
+    toast(`X connection failed: ${desc || code}`, 'error', 8000);
+  }
+}
+
+async function connectX() {
+  try { sessionStorage.setItem(X_LINKING, '1'); } catch { /* ignore */ }
+  const { error } = await supabase.auth.linkIdentity({
+    provider: X_PROVIDER,
+    options: { redirectTo: `${window.location.origin}${window.location.pathname}` },
+  });
+  if (!error) return; // the browser goes to X and comes back here
+  try { sessionStorage.removeItem(X_LINKING); } catch { /* ignore */ }
+  const msg = String(error.message || error);
+  if (/manual linking/i.test(msg)) {
+    toast('Connecting X is not enabled yet (Supabase → Authentication → Allow manual linking).', 'error', 9000);
+  } else if (/provider is not enabled|unsupported provider|not enabled/i.test(msg)) {
+    toast('X login is not enabled yet (Supabase → Authentication → Providers → X / Twitter (OAuth 2.0)).', 'error', 9000);
+  } else {
+    toast(`X connection failed: ${msg}`, 'error', 8000);
+  }
+}
+
 export async function initInvite(container, { onPointsChanged } = {}) {
   root = container;
   onPoints = onPointsChanged || (() => {});
+  readOAuthReturn();
   await applyPendingReferral();
   await refreshInvite();
+  let linking = false;
+  try { linking = sessionStorage.getItem(X_LINKING) === '1'; sessionStorage.removeItem(X_LINKING); } catch { /* ignore */ }
+  if (linking && info?.x_linked) {
+    toast(info.x_bonus ? `X connected: @${info.x_username} · +${X_LINK_BONUS} $EDZ` : `X connected: @${info.x_username}`, 'success', 7000);
+    onPoints();
+  }
   // points changed (e.g. a card completed): the pending invite bonus may be unlocked now
   document.addEventListener('edz:update', () => {
     if (info?.referred && !info.referred_verified) refreshInvite();
@@ -107,6 +156,13 @@ function render() {
         `You were invited: complete your first project card to unlock +${REFERRAL_BONUS} $EDZ (for you and your friend).`)
       : null,
 
+    info.x_linked
+      ? el('div', { class: 'x-account linked' }, xLogo(), el('span', { class: 'x-name' }, info.x_username ? `@${info.x_username}` : 'X account'),
+        el('span', { class: 'x-ok' }, icon('check', 13), 'connected'))
+      : el('div', { class: 'x-account' },
+        el('button', { class: 'btn btn-sm share-x connect-x', type: 'button', onclick: connectX }, xLogo(), `Connect X · +${X_LINK_BONUS}`),
+        el('span', { class: 'x-hint' }, 'One X account per dashboard. Needed to verify your posts.')),
+
     el('div', { class: 'invite-link' },
       el('span', { class: 'mono', title: link }, link.replace('https://', '')),
       el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Copy invite link', onclick: () => copyText(link) }, icon('copy', 15))),
@@ -118,7 +174,8 @@ function render() {
 
     el('div', { class: 'share-row' },
       el('button', {
-        class: 'btn btn-sm share-x', type: 'button', disabled: sharesLeft === 0,
+        class: 'btn btn-sm share-x', type: 'button', disabled: sharesLeft === 0 || !info.x_linked,
+        title: info.x_linked ? '' : 'Connect your X account first',
         onclick: () => {
           window.open(`https://x.com/intent/post?text=${encodeURIComponent(shareText(info.code))}`, '_blank', 'noopener');
           verifyBox.hidden = false;
@@ -126,13 +183,13 @@ function render() {
         },
       }, xLogo(), sharesLeft ? `Post on X · +${SHARE_BONUS}` : 'Posts verified'),
       el('span', { class: 'share-count', title: 'Verified posts (max 2)' }, `${info.shares}/${info.shares_max}`),
-      sharesLeft ? el('button', { class: 'link-btn', type: 'button', onclick: () => { verifyBox.hidden = !verifyBox.hidden; } }, 'Already posted?') : ''),
+      sharesLeft && info.x_linked ? el('button', { class: 'link-btn', type: 'button', onclick: () => { verifyBox.hidden = !verifyBox.hidden; } }, 'Already posted?') : ''),
 
-    sharesLeft ? fillVerify(verifyBox) : null,
+    sharesLeft && info.x_linked ? fillVerify(verifyBox) : null,
 
     el('p', { class: 'invite-rules' },
-      `Friends get +${REFERRAL_BONUS} and you get +${REFERRAL_BONUS} when they complete their first project card. `
-      + `+${SHARE_BONUS} per verified post on X (max 2). New accounts only.`),
+      `Friends get +${REFERRAL_BONUS} and you get +${REFERRAL_BONUS} when they complete their first project card (new accounts only). `
+      + `+${X_LINK_BONUS} for connecting X, +${SHARE_BONUS} per verified post from that account (max 2).`),
   );
 }
 
