@@ -226,3 +226,10 @@ body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hid
 .w-chains { display: inline-flex; gap: .3rem; }
 .wallet-list { display: flex; flex-direction: column; gap: .5rem; }
 .switch-hint { margin: .2rem 0 0; font-size: .82rem; }
+
+/* wallet setup guide */
+.setup-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+.setup-head img { border-radius: 12px; flex: none; }
+.setup-head p { margin: 0; }
+.setup-steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .5rem; color: #cfd8ee; font-size: .92rem; }
+.landing-foot ~ .overlay .right, .modal .right { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; }
