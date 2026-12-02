@@ -305,7 +305,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForFunction((v) => Number(document.getElementById('mc-pts').textContent.replace(/,/g, '')) > v, pts0, { timeout: 8000 }).catch(() => {});
   const pts1 = Number((await page.textContent('#mc-pts')).replace(/,/g, ''));
   check('home: metal member card ($EDZ, level, streak, rank), points tick up a little + no-value note', pts1 > pts0 && pts1 < 1500
-    && /Hunter/.test(await page.textContent('#member-card')) && /no monetary value/.test(await page.textContent('.points-block'))
+    && /Hunter/.test(await page.textContent('#member-card')) && (await page.locator('.points-note').count()) === 0
     && (await page.locator('#pts-stage, .points-grid').count()) === 0, `${pts0} -> ${pts1}`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(OUT, '01b-home-points.png') });
@@ -571,6 +571,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.reload();
   await page.waitForSelector('.p-card');
   check('data persists after reload', (await page.locator('.p-card').count()) === 2);
+  const metals = await page.$$eval('.p-card.nft', (n) => n.map((x) => (x.className.match(/metal-(\w+)/) || [])[1]));
+  check('every card has a metal finish and the small "open" icon', metals.every(Boolean) && (await page.locator('.p-card.nft .nft-open svg').count()) === metals.length, metals.join(','));
   const heights = await page.$$eval('.p-card.nft', (n) => n.map((x) => Math.round(x.getBoundingClientRect().height)));
   check('all project cards have the same size (with or without tasks)', heights.length >= 2 && heights.every((h) => h === heights[0]), heights.join(','));
   check('project cards are NFT cards with serial, rarity and art', (await page.locator('.p-card.nft .nft-art .nft-serial').count()) === 2

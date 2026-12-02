@@ -796,3 +796,45 @@ body { background: transparent; }
 .p-card.nft:hover .nft-foil, .p-card.nft:focus-visible .nft-foil,
 .p-card.r-epic:hover .nft-foil, .p-card.r-legendary:hover .nft-foil { opacity: 0; }
 @media (hover: none) { .p-card.nft .nft-foil { opacity: 0; animation: none; } }
+
+/* =====================================================================
+   Metal finishes: every card gets one (chosen from the project's name).
+   --m1 light, --m2 mid, --m3 highlight, --m4 dark, --m5 soft, --mt text on metal
+   ===================================================================== */
+.p-card.nft { --m1: #ffffff; --m2: #9aa3b2; --m3: #f2f4f8; --m4: #6d7686; --m5: #c9ced8; --mt: #2a2f3a; --mglow: rgba(220, 230, 245, .35); }
+.p-card.metal-gold      { --m1: #fff6d5; --m2: #c9932a; --m3: #ffe9a8; --m4: #8a5a12; --m5: #e8bd5c; --mt: #4a3000; --mglow: rgba(255, 200, 80, .4); }
+.p-card.metal-rose      { --m1: #fff0ec; --m2: #d38f86; --m3: #ffd9d2; --m4: #9b5850; --m5: #e9b2a9; --mt: #4d211c; --mglow: rgba(255, 170, 160, .38); }
+.p-card.metal-copper    { --m1: #ffe3cc; --m2: #c4743b; --m3: #ffc9a0; --m4: #7e4119; --m5: #e09a63; --mt: #3f1d06; --mglow: rgba(240, 150, 90, .38); }
+.p-card.metal-titanium  { --m1: #eaf6ff; --m2: #6f9fc8; --m3: #cfe8ff; --m4: #3c6489; --m5: #a5c6e4; --mt: #10283f; --mglow: rgba(120, 180, 240, .4); }
+.p-card.metal-emerald   { --m1: #e4fff3; --m2: #3fae86; --m3: #b9f5dc; --m4: #1d6b4f; --m5: #84d6b5; --mt: #06301f; --mglow: rgba(80, 220, 160, .36); }
+.p-card.metal-amethyst  { --m1: #f6ecff; --m2: #9a76d1; --m3: #e2d0ff; --m4: #5b3d8f; --m5: #c3a8ec; --mt: #2a1450; --mglow: rgba(180, 140, 255, .4); }
+.p-card.metal-graphite  { --m1: #d9dde4; --m2: #5c6370; --m3: #b9bfc9; --m4: #2f343d; --m5: #868e9b; --mt: #f2f4f7; --mglow: rgba(180, 190, 205, .28); }
+.p-card.metal-champagne { --m1: #fffaf0; --m2: #cdb48a; --m3: #f6e7c8; --m4: #8f7550; --m5: #e3cfa8; --mt: #3f2f14; --mglow: rgba(240, 215, 160, .36); }
+.p-card.metal-cobalt    { --m1: #e6ecff; --m2: #5470d6; --m3: #c4d1ff; --m4: #2a3c8f; --m5: #8ea3ee; --mt: #0d1747; --mglow: rgba(110, 140, 255, .4); }
+
+.p-card.nft { --chrome: linear-gradient(135deg, var(--m1), var(--m2) 18%, var(--m3) 34%, var(--m4) 52%, var(--m3) 70%, var(--m2) 86%, var(--m1)); }
+.p-card.nft:hover .nft-inner, .p-card.nft:focus-visible .nft-inner {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 28px 52px -16px rgba(0,0,0,.95), 0 0 38px -8px var(--mglow);
+}
+.p-card.nft .nft-art {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, var(--m3), var(--m2) 30%, var(--m1) 48%, var(--m4) 70%, var(--m5));
+}
+.p-card.nft .nft-logo .logo { color: var(--mt); background: linear-gradient(145deg, var(--m1), var(--m5) 45%, var(--m3) 60%, var(--m2)); }
+.p-card.nft .p-name { background: linear-gradient(90deg, #ffffff, var(--m5) 55%, var(--m1)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.p-card.nft .progress > span { background: linear-gradient(90deg, var(--m4), var(--m1), var(--m2)); box-shadow: 0 0 8px var(--mglow); }
+.p-card.nft .nft-inner {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--m4) 22%, #1b1f27), #0c0e13 70%);
+}
+
+/* small "open" icon, bottom right: the card expands */
+.nft-open {
+  position: absolute; right: 10px; bottom: 10px; z-index: 4; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--mt);
+  background: linear-gradient(145deg, var(--m1), var(--m2) 55%, var(--m3));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 4px 10px rgba(0,0,0,.5);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.p-card.nft:hover .nft-open, .p-card.nft:focus-visible .nft-open { transform: scale(1.15); box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 0 14px var(--mglow); }
+.p-card.nft .p-foot { padding-right: 30px; }

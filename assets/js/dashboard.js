@@ -1,18 +1,18 @@
-import { supabase } from './supabase.js?v=202612022113';
-import { LOGIN_PAGE } from './config.js?v=202612022113';
+import { supabase } from './supabase.js?v=202612022123';
+import { LOGIN_PAGE } from './config.js?v=202612022123';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612022113';
-import * as db from './data.js?v=202612022113';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612022113';
-import { initInvite } from './invite.js?v=202612022113';
-import { renderGuide, openTodayHelp } from './guide.js?v=202612022113';
-import { initSupport } from './support.js?v=202612022113';
+} from './ui.js?v=202612022123';
+import * as db from './data.js?v=202612022123';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612022123';
+import { initInvite } from './invite.js?v=202612022123';
+import { renderGuide, openTodayHelp } from './guide.js?v=202612022123';
+import { initSupport } from './support.js?v=202612022123';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612022113';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612022113';
+} from './tasks.js?v=202612022123';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612022123';
 
 // ---------------------------------------------------------------------
 // Config
@@ -391,6 +391,8 @@ function rarityOf(p) {
   return RARITIES[0];
 }
 
+const METALS = ['silver', 'gold', 'rose', 'copper', 'titanium', 'emerald', 'amethyst', 'graphite', 'champagne', 'cobalt'];
+
 function hueOf(text) {
   let h = 0;
   for (const ch of String(text || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
@@ -436,11 +438,14 @@ function projectCard(p) {
         el('span', {}, p.season ? `Season: ${p.season}` : ''),
         p.reward_usd || p.cost_usd ? el('span', {}, formatMoney(p.reward_usd - p.cost_usd)) : null)),
     el('span', { class: 'nft-foil', 'aria-hidden': 'true' }),
-    el('span', { class: 'nft-glare', 'aria-hidden': 'true' })),
+    el('span', { class: 'nft-glare', 'aria-hidden': 'true' }),
+    el('span', { class: 'nft-open', 'aria-hidden': 'true', title: 'Open' }, icon('expand', 13))),
   );
   // CSS custom properties must be set explicitly
   card.style.setProperty('--card-accent', st.color);
   card.style.setProperty('--hue', String(hueOf(p.project_name)));
+  // a metal finish per project, picked from its name (always the same for that project)
+  card.classList.add(`metal-${METALS[hueOf(`${p.project_name}|${p.id}`) % METALS.length]}`);
   tilt(card);
   return card;
 }
