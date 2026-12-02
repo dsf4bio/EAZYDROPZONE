@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612021646';
-import { DASHBOARD_PAGE } from './config.js?v=202612021646';
-import { el, icon, toast, friendlyError, openModal, shortAddress, setChildren } from './ui.js?v=202612021646';
+import { supabase } from './supabase.js?v=202612021714';
+import { DASHBOARD_PAGE } from './config.js?v=202612021714';
+import { el, icon, toast, friendlyError, openModal, shortAddress, setChildren } from './ui.js?v=202612021714';
 import {
   getAllWallets, KNOWN_WALLETS, onWalletsChanged, signInWithWallet,
   isMobile, mobileDeepLinks, loginWalletOf, chooseEvmAccount, rememberLoginWallet,
-} from './wallets.js?v=202612021646';
+} from './wallets.js?v=202612021714';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -101,7 +101,7 @@ function openConnect(startWith) {
     try {
       if (current) {
         // switching account: let the wallet show its account picker, then start a clean session
-        if (wallet.chain === 'evm') await chooseEvmAccount(wallet.provider);
+        if (wallet.chain === 'evm') await chooseEvmAccount(wallet.provider, wallet);
         await supabase.auth.signOut({ scope: 'local' });
         current = null;
       }
