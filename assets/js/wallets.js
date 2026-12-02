@@ -1,6 +1,6 @@
 // Wallet discovery + Sign in with Web3 (Ethereum / EVM and Solana).
-import { supabase } from './supabase.js?v=202612021646';
-import { SIGN_IN_STATEMENT } from './config.js?v=202612021646';
+import { supabase } from './supabase.js?v=202612021714';
+import { SIGN_IN_STATEMENT } from './config.js?v=202612021714';
 
 // ---------------------------------------------------------------------
 // EVM: EIP-6963 multi-wallet discovery (MetaMask, Rabby, Coinbase, Phantom EVM…)
@@ -147,12 +147,24 @@ export function missingPopular(network, installed) {
 /** Signs a free off-chain message (EIP-4361 / SIWS). No transaction, no gas. */
 export async function signInWithWallet(wallet) {
   if (wallet.chain === 'evm') {
-    const { data, error } = await supabase.auth.signInWithWeb3({
-      chain: 'ethereum',
-      statement: SIGN_IN_STATEMENT,
-      wallet: wallet.provider,
-    });
-    if (error) throw error;
+    // Ask for the account ourselves: supabase-js hides the wallet's real error
+    // behind "eth_requestAccounts is missing or invalid", and some wallets
+    // (Phantom) refuse a second eth_requestAccounts in the same flow. The
+    // wrapper gives supabase-js the accounts we already have.
+    let accounts;
+    try {
+      accounts = await wallet.provider.request({ method: 'eth_requestAccounts' });
+    } catch (err) {
+      throw walletError(wallet, err);
+    }
+    if (!Array.isArray(accounts) || !accounts.length) throw walletError(wallet, new Error('No account shared'));
+    const provider = {
+      request: ({ method, params }) => (method === 'eth_requestAccounts' || method === 'eth_accounts'
+        ? Promise.resolve(accounts)
+        : wallet.provider.request({ method, params })),
+    };
+    const { data, error } = await supabase.auth.signInWithWeb3({ chain: 'ethereum', statement: SIGN_IN_STATEMENT, wallet: provider });
+    if (error) throw isUserRejection(error) ? walletError(wallet, error) : error;
     return data;
   }
 
@@ -176,14 +188,55 @@ export async function signInWithWallet(wallet) {
     statement: SIGN_IN_STATEMENT,
     uri: `${window.location.origin}/`,
   });
-  const out = await provider.signMessage(new TextEncoder().encode(message), 'utf8');
-  let signature = out instanceof Uint8Array ? out : out?.signature;
-  if (signature && !(signature instanceof Uint8Array) && typeof signature === 'object' && 'length' in signature) signature = Uint8Array.from(signature);
-  if (!(signature instanceof Uint8Array)) throw new Error('The Solana wallet returned an unexpected signature.');
+  let signed;
+  try {
+    signed = { message, signature: toBytes(await provider.signMessage(new TextEncoder().encode(message), 'utf8')) };
+  } catch (err) {
+    if (isUserRejection(err) || typeof provider.signIn !== 'function') throw walletError(wallet, err);
+    // Plan B: the wallet's own Sign-In-With-Solana (it writes the message itself)
+    try {
+      const out = await provider.signIn({
+        domain: window.location.host,
+        statement: SIGN_IN_STATEMENT,
+        uri: `${window.location.origin}/`,
+        version: '1',
+        nonce: randomNonce(),
+        issuedAt: new Date().toISOString(),
+      });
+      const res = Array.isArray(out) ? out[0] : out;
+      const text = typeof res?.signedMessage === 'string' ? res.signedMessage : new TextDecoder().decode(res?.signedMessage);
+      signed = { message: text, signature: toBytes(res) };
+    } catch (err2) {
+      throw walletError(wallet, err2);
+    }
+  }
 
-  const { data, error } = await supabase.auth.signInWithWeb3({ chain: 'solana', message, signature });
-  if (error) throw error;
+  const { data, error } = await supabase.auth.signInWithWeb3({ chain: 'solana', message: signed.message, signature: signed.signature });
+  if (error) throw error; // server answer (e.g. URL not allowed): shown as is
   return data;
+}
+
+/** Signature bytes from the different wallet return shapes. */
+function toBytes(out) {
+  let sig = out instanceof Uint8Array ? out : out?.signature;
+  if (sig && !(sig instanceof Uint8Array) && typeof sig === 'object' && 'length' in sig) sig = Uint8Array.from(sig);
+  if (!(sig instanceof Uint8Array)) throw new Error('The wallet returned an unexpected signature.');
+  return sig;
+}
+
+const isUserRejection = (err) => err?.code === 4001 || /reject|denied|cancel/i.test(err?.message || '');
+
+/** Clear message with the wallet's name and its real error. */
+function walletError(wallet, err) {
+  const name = wallet.brandName || wallet.name || 'Wallet';
+  const msg = String(err?.message || err || '');
+  if (isUserRejection(err)) return Object.assign(new Error('Request cancelled in the wallet.'), { code: 4001 });
+  if (err?.code === -32002 || /already pending/i.test(msg)) return new Error(`${name} already has a request open: open the ${name} extension and finish or close it, then try again.`);
+  if (err?.code === -32603 || /unexpected error|missing or invalid|internal/i.test(msg)) {
+    const net = wallet.chain === 'evm' ? 'Ethereum' : 'Solana';
+    return new Error(`${name} could not complete the request. Unlock ${name}, check that ${net} is enabled in its settings, close other pending requests and try again.`);
+  }
+  return err instanceof Error ? err : new Error(msg || `${name}: unknown error`);
 }
 
 /** Sign-In-With-Solana message text, standard field order (Phantom's spec). */
@@ -265,7 +318,11 @@ export function rememberLoginWallet(address, walletId) {
 }
 
 /** Lets the user pick the account in the wallet (MetaMask & co.). Ignored if unsupported. */
-export async function chooseEvmAccount(provider) {
+export async function chooseEvmAccount(provider, wallet = null) {
+  // Only wallets that support it (MetaMask, Rabby): Phantom answers
+  // wallet_requestPermissions with "Unexpected error".
+  const rdns = String(wallet?.id || '');
+  if (wallet && !/io\.metamask|io\.rabby/.test(rdns)) return;
   try {
     await provider.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
   } catch (err) {

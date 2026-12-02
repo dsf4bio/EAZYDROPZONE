@@ -78,7 +78,21 @@ const FAKE_WALLETS = `
     const svg = (c) => 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"%3E%3Crect width="10" height="10" fill="%23' + c + '"/%3E%3C/svg%3E';
     const others = [
       { info: { uuid: 'rabby-uuid', name: 'Rabby Wallet', rdns: 'io.rabby', icon: svg('7084ff') }, provider: { request: evm.request } },
-      { info: { uuid: 'phantom-evm-uuid', name: 'Phantom', rdns: 'app.phantom', icon: svg('ab9ff2') }, provider: { request: evm.request } },
+      // Phantom EVM like the real one: no wallet_requestPermissions ("Unexpected error"),
+      // and a second eth_requestAccounts in the same flow fails too.
+      { info: { uuid: 'phantom-evm-uuid', name: 'Phantom', rdns: 'app.phantom', icon: svg('ab9ff2') }, provider: { request: (() => {
+        let lastOk = 0;
+        const unexpected = () => Object.assign(new Error('Unexpected error'), { code: -32603 });
+        return async (args) => {
+          sessionStorage.setItem('phantomCalls', (sessionStorage.getItem('phantomCalls') || '') + args.method + ',');
+          if (args.method === 'wallet_requestPermissions') throw unexpected();
+          if (args.method === 'eth_requestAccounts') {
+            if (window.__phantomEvmOff || Date.now() - lastOk < 3000) throw unexpected();
+            lastOk = Date.now();
+          }
+          return evm.request(args);
+        };
+      })() } },
     ];
     const announce = () => {
       window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info, provider: evm }) }));
@@ -89,10 +103,18 @@ const FAKE_WALLETS = `
     const phantom = {
       isPhantom: true, isConnected: false, publicKey: null,
       async connect() { this.isConnected = true; this.publicKey = pk; return { publicKey: pk }; },
-      async signIn() { throw new Error('signIn should not be used'); },
+      // plan B only: Phantom's own SIWS (standard order, no Chain ID)
+      async signIn(input) {
+        sessionStorage.setItem('phantomSignIn', '1');
+        const text = input.domain + ' wants you to sign in with your Solana account:' + String.fromCharCode(10) + pk.toBase58()
+          + String.fromCharCode(10, 10) + input.statement + String.fromCharCode(10, 10)
+          + ['URI: ' + input.uri, 'Version: ' + input.version, 'Nonce: ' + input.nonce, 'Issued At: ' + input.issuedAt].join(String.fromCharCode(10));
+        return { account: { address: pk.toBase58() }, signedMessage: new TextEncoder().encode(text), signature: new Uint8Array(64) };
+      },
       // Like the real Phantom: a message that looks like Sign-In-With-Solana must
       // follow the standard field order, for this site's domain, or it is refused.
       async signMessage(bytes) {
+        if (window.__phantomSignMessageFails) throw Object.assign(new Error('Unexpected error'), { code: -32603 });
         const text = new TextDecoder().decode(bytes);
         sessionStorage.setItem('siws', text);
         const lines = text.split(String.fromCharCode(10));
@@ -221,6 +243,40 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('wallet and token logos are served (SVG files)', logosOk);
   await nw.screenshot({ path: path.join(OUT, '02b-connect-install.png') });
   await noWal.close();
+  // Phantom: EVM login, errors explained, Solana plan B
+  const ph = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  await ph.route('https://esm.sh/@supabase/supabase-js@2', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
+  await ph.route(/fonts\.|jsdelivr/, (r) => r.abort());
+  await ph.addInitScript(FAKE_WALLETS);
+  const pp = await ph.newPage();
+  await pp.goto(`${base}/`);
+  await pp.evaluate(() => { window.__phantomEvmOff = true; });
+  await pp.click('#btn-connect');
+  await pp.click('.wallet-btn[data-wallet="evm:app.phantom"]');
+  await pp.waitForSelector('.toast.error', { timeout: 5000 });
+  check('Phantom EVM error explained (not "eth_requestAccounts is missing or invalid")', /Phantom could not complete the request.*Ethereum is enabled/.test(await pp.textContent('.toast.error')), await pp.textContent('.toast.error'));
+  await pp.evaluate(() => { window.__phantomEvmOff = false; });
+  await pp.click('.wallet-btn[data-wallet="evm:app.phantom"]');
+  await pp.waitForURL('**/dashboard', { timeout: 8000 }).catch(() => {});
+  check('Phantom EVM login works (one eth_requestAccounts only)', pp.url().endsWith('/dashboard')
+    && ((await pp.evaluate(() => sessionStorage.getItem('phantomCalls') || '')).match(/eth_requestAccounts/g) || []).length === 2, await pp.evaluate(() => sessionStorage.getItem('phantomCalls')));
+  // switching account with Phantom EVM: no wallet_requestPermissions
+  await pp.goto(`${base}/`);
+  await pp.evaluate(() => sessionStorage.setItem('phantomCalls', ''));
+  await pp.click('#btn-connect');
+  await pp.click('.wallet-btn[data-wallet="evm:app.phantom"]');
+  await pp.waitForURL('**/dashboard', { timeout: 8000 }).catch(() => {});
+  check('switching account with Phantom: no wallet_requestPermissions', pp.url().endsWith('/dashboard') && !/wallet_requestPermissions/.test(await pp.evaluate(() => sessionStorage.getItem('phantomCalls') || '')));
+  // Solana: if signMessage fails, Phantom's own signIn() is used
+  await pp.goto(`${base}/`);
+  await pp.evaluate(() => { window.__phantomSignMessageFails = true; });
+  await pp.click('#btn-connect');
+  await pp.click('.wallet-btn[data-wallet="solana:phantom"]');
+  await pp.waitForURL('**/dashboard', { timeout: 8000 }).catch(() => {});
+  check('Phantom Solana: plan B with the wallet\'s own Sign-In-With-Solana', pp.url().endsWith('/dashboard') && (await pp.evaluate(() => sessionStorage.getItem('phantomSignIn'))) === '1'
+    && (await pp.textContent('#account')).includes('Solana'));
+  await ph.close();
+
   const deCtx = await browser.newContext({ locale: 'de-DE' });
   await deCtx.route('https://esm.sh/@supabase/supabase-js@2', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
   await deCtx.route(/fonts\.|jsdelivr/, (r) => r.abort());
