@@ -10,6 +10,8 @@
 // lets the user claim +1000 $EDZ once per account (public.edz_claim).
 //
 // Deploy:  supabase functions deploy verify-donation
+// Proof of ownership: sent from the user's verified (login) wallet, or with the
+// exact amount of one of their donation intents (public.donation_intents).
 // Minimum: ~7 USD (live ETH/BTC price; 10% tolerance for price moves).
 // Optional secrets: DONATION_BTC, DONATION_EVM, MIN_DONATION_USD, MIN_DONATION_WEI,
 //   MIN_DONATION_SATS (fallbacks if no price), RPC_ETHEREUM, RPC_BASE, RPC_ARBITRUM, RPC_OPTIMISM, MEMPOOL_API
@@ -19,9 +21,26 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 // can be tested outside Deno: see tests/functions/verify.test.mjs.
 
 type Result =
-  | { status: 'ok'; amount: string; from?: string; usd?: number }
+  | { status: 'ok'; amount: string; from?: string; usd?: number; intentId?: number | string | null }
   | { status: 'pending' }
   | { status: 'invalid'; reason: string };
+
+/** Open donation intent of the user: exact amount (wei or sats) and validity window. */
+type Intent = { id: number | string; amount: string; created_at: string; expires_at: string };
+/** Who may count a donation: the user's VERIFIED wallets (login) and open intents. */
+type Proof = { verifiedWallets: string[]; intents: Intent[] };
+
+// a block can be timestamped slightly before the server clock
+const CLOCK_SLACK_MS = 2 * 60 * 1000;
+
+/** Intent with exactly this amount whose window contains the block time. */
+function matchIntent(intents: Intent[], amount: bigint, blockTimeMs: number | null): { intent: Intent | null; reason?: string } {
+  const same = intents.filter((i) => BigInt(String(i.amount).split('.')[0]) === amount);
+  if (!same.length) return { intent: null, reason: 'amount_mismatch' };
+  if (blockTimeMs == null) return { intent: null, reason: 'time_unknown' }; // never accept without the block time
+  const ok = same.find((i) => blockTimeMs >= Date.parse(i.created_at) - CLOCK_SLACK_MS && blockTimeMs <= Date.parse(i.expires_at));
+  return ok ? { intent: ok } : { intent: null, reason: 'tx_before_intent' };
+}
 
 type Config = {
   btcAddress: string;
@@ -109,9 +128,15 @@ async function rpc(fetchFn: typeof fetch, url: string, method: string, params: u
  * and sent FROM one of the user's linked wallets (so nobody can claim
  * someone else's transaction).
  */
+/**
+ * Native ETH to the donation address, successful, worth at least ~$7, from a
+ * verified wallet of the user OR with the exact amount of one of their intents
+ * (mined after the intent was created).
+ */
 async function verifyEvm(
-  chain: string, hash: string, userWallets: string[], cfg: Config, fetchFn: typeof fetch = fetch,
+  chain: string, hash: string, proof: Proof | string[], cfg: Config, fetchFn: typeof fetch = fetch,
 ): Promise<Result> {
+  const { verifiedWallets, intents } = Array.isArray(proof) ? { verifiedWallets: proof, intents: [] } : proof;
   if (!(EVM_CHAINS as readonly string[]).includes(chain)) return { status: 'invalid', reason: 'unsupported_chain' };
   if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) return { status: 'invalid', reason: 'bad_tx_hash' };
   const url = cfg.rpc[chain];
@@ -127,15 +152,31 @@ async function verifyEvm(
   const min = belowMinimum(value, 18, cfg.minWei, await usdPrice('ETH', fetchFn), cfg);
   if (min.below) return { status: 'invalid', reason: 'below_minimum' };
   const from = (tx.from || '').toLowerCase();
-  if (!userWallets.map((w) => w.toLowerCase()).includes(from)) return { status: 'invalid', reason: 'sender_not_linked' };
+  const verifiedSender = verifiedWallets.map((w) => w.toLowerCase()).includes(from);
+  if (!verifiedSender && !intents.some((i) => BigInt(String(i.amount).split('.')[0]) === value)) {
+    return { status: 'invalid', reason: 'amount_mismatch' };
+  }
   const receipt = await rpc(fetchFn, url, 'eth_getTransactionReceipt', [hash]);
   if (!receipt) return { status: 'pending' };
   if (receipt.status !== '0x1') return { status: 'invalid', reason: 'tx_failed' };
-  return { status: 'ok', amount: withUsd(`${formatUnits(value, 18)} ETH`, min.usd), from, usd: min.usd };
+  let intentId: number | string | null = null;
+  if (!verifiedSender) {
+    const block = await rpc(fetchFn, url, 'eth_getBlockByNumber', [receipt.blockNumber, false]);
+    const blockTimeMs = block?.timestamp ? Number(BigInt(block.timestamp)) * 1000 : null;
+    const m = matchIntent(intents, value, blockTimeMs);
+    if (m.reason === 'time_unknown') return { status: 'pending' };
+    if (!m.intent) return { status: 'invalid', reason: m.reason || 'amount_mismatch' };
+    intentId = m.intent.id;
+  }
+  return { status: 'ok', amount: withUsd(`${formatUnits(value, 18)} ETH`, min.usd), from, usd: min.usd, intentId };
 }
 
-/** Bitcoin sent to the donation address, confirmed, above the minimum. */
-async function verifyBtc(txid: string, cfg: Config, fetchFn: typeof fetch = fetch): Promise<Result> {
+/**
+ * Bitcoin sent to the donation address, confirmed, above the minimum, with the
+ * exact amount of one of the user's intents (Bitcoin senders cannot be linked
+ * to an account, so the amount is the proof).
+ */
+async function verifyBtc(txid: string, intents: Intent[], cfg: Config, fetchFn: typeof fetch = fetch): Promise<Result> {
   if (!/^[0-9a-fA-F]{64}$/.test(txid)) return { status: 'invalid', reason: 'bad_tx_hash' };
   // Bitcoin mainnet only: no testnet / signet / regtest API or tb1… address
   if (BTC_TESTNET_API.test(cfg.mempool) || !BTC_MAINNET_ADDRESS.test(cfg.btcAddress)) return { status: 'invalid', reason: 'wrong_network' };
@@ -149,8 +190,12 @@ async function verifyBtc(txid: string, cfg: Config, fetchFn: typeof fetch = fetc
   if (!sats) return { status: 'invalid', reason: 'wrong_recipient' };
   const min = belowMinimum(BigInt(sats), 8, BigInt(cfg.minSats), await usdPrice('BTC', fetchFn), cfg);
   if (min.below) return { status: 'invalid', reason: 'below_minimum' };
+  if (!intents.some((i) => BigInt(String(i.amount).split('.')[0]) === BigInt(sats))) return { status: 'invalid', reason: 'amount_mismatch' };
   if (!tx.status?.confirmed) return { status: 'pending' };
-  return { status: 'ok', amount: withUsd(`${formatUnits(BigInt(sats), 8)} BTC`, min.usd), usd: min.usd };
+  const m = matchIntent(intents, BigInt(sats), tx.status.block_time ? Number(tx.status.block_time) * 1000 : null);
+  if (m.reason === 'time_unknown') return { status: 'pending' };
+  if (!m.intent) return { status: 'invalid', reason: m.reason || 'amount_mismatch' };
+  return { status: 'ok', amount: withUsd(`${formatUnits(BigInt(sats), 8)} BTC`, min.usd), usd: min.usd, intentId: m.intent.id };
 }
 
 
@@ -186,11 +231,19 @@ Deno.serve(async (req) => {
 
   let result;
   try {
+    // open donation intents of the user (exact amounts with identifying digits)
+    const { data: intents } = await admin.from('donation_intents')
+      .select('id, amount, created_at, expires_at')
+      .eq('user_id', user.id).eq('chain', chain === 'bitcoin' ? 'btc' : 'evm').is('used_tx', null)
+      .gte('created_at', new Date(Date.now() - 7 * 86400000).toISOString());
+    const open = (intents ?? []).map((i) => ({ ...i, amount: String(i.amount) }));
     if (chain === 'bitcoin') {
-      result = await verifyBtc(tx, cfg);
+      result = await verifyBtc(tx, open, cfg);
     } else {
-      const { data: wallets } = await admin.from('user_wallets').select('address').eq('user_id', user.id).eq('chain', 'evm');
-      result = await verifyEvm(chain, tx, (wallets ?? []).map((w) => w.address), cfg);
+      // only wallets PROVEN to be the user's (login signature), never "watch" wallets
+      const { data: wallets } = await admin.from('user_wallets').select('address')
+        .eq('user_id', user.id).eq('chain', 'evm').eq('verified', true);
+      result = await verifyEvm(chain, tx, { verifiedWallets: (wallets ?? []).map((w) => w.address), intents: open }, cfg);
     }
   } catch (err) {
     return json({ status: 'error', reason: 'chain_unreachable', detail: String(err) }, 502);
@@ -199,7 +252,7 @@ Deno.serve(async (req) => {
   if (result.status !== 'ok') return json(result, result.status === 'pending' ? 202 : 422);
 
   const { data, error } = await admin.rpc('edz_record_donation', {
-    p_user: user.id, p_chain: chain, p_tx: tx, p_amount: result.amount,
+    p_user: user.id, p_chain: chain, p_tx: tx, p_amount: result.amount, p_intent: result.intentId ?? null,
   });
   if (error) return json({ status: 'error', reason: 'db', detail: error.message }, 500);
   if (!data?.ok) return json({ status: 'invalid', reason: data?.reason ?? 'rejected' }, 409);

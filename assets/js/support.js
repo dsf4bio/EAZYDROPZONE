@@ -1,8 +1,8 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +1000 $EDZ once.
-import { supabase } from './supabase.js?v=202612021538';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021538';
-import { claimableOf, openClaim } from './edz.js?v=202612021538';
+import { supabase } from './supabase.js?v=202612021622';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021622';
+import { claimableOf, openClaim } from './edz.js?v=202612021622';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -24,7 +24,10 @@ const NETWORKS = {
 };
 
 const REASONS = {
-  sender_not_linked: 'This transaction was sent from a wallet that is not linked to your account. Add it in Wallets and try again.',
+  sender_not_linked: 'This transaction was sent from a wallet that is not linked to your account.',
+  amount_mismatch: 'This transaction does not match your donation: send the exact amount shown after "Get my exact amount" (its last digits identify you), or send ETH from your login wallet.',
+  tx_before_intent: 'This transaction was sent before you asked for your exact amount, so it cannot be linked to you.',
+  intent_used: 'This donation amount was already used for another transaction. Ask for a new exact amount.',
   wrong_recipient: 'This transaction was not sent to the EasyDropZone donation address.',
   below_minimum: `The amount is below the minimum for the bonus (about ${fmtUsd(DONATION.minUsd)} in ETH or BTC).`,
   tx_not_found: 'Transaction not found on this mainnet. Check the network and the hash (testnet transactions are not accepted).',
@@ -318,121 +321,151 @@ function amountField(asset, onChange) {
 }
 
 // ---------------------------------------------------------------------
-// ETH: address / QR, the user sends from their own wallet, then pastes the
-// transaction hash. The site never asks the wallet for a transaction or a
-// network switch: the only wallet request of EasyDropZone is the login
-// signature (wallet security scanners treat "switch chain + send to a fixed
-// address" as a drainer pattern).
+// Exact donation amount (intent): the server adds random final digits that
+// identify the user (valid 48 h). A copied transaction hash of somebody else
+// cannot match it. The site never asks the wallet for a transaction: the user
+// sends from any wallet they like, then pastes the hash.
 // ---------------------------------------------------------------------
+const DECIMALS = { ETH: 18, BTC: 8 };
+
+function unitsToString(units, decimals) {
+  const v = BigInt(units);
+  const f = 10n ** BigInt(decimals);
+  const frac = (v % f).toString().padStart(decimals, '0').replace(/0+$/, '');
+  return frac ? `${v / f}.${frac}` : `${v / f}`;
+}
+
+const INTENT_ERRORS = {
+  limit_intents: 'You asked for too many donation amounts today. Try again tomorrow.',
+  intent_busy: 'Busy, try again in a moment.',
+  intent_bad_amount: 'Enter a valid amount.',
+};
+
+/**
+ * Donation dialog body shared by ETH and BTC:
+ * amount -> "Get my exact amount" -> exact amount + address + QR -> paste hash -> Verify.
+ */
+function donationFlow({ asset, address, qrUri, verifyChain, extraTop = [], sendSuffix = () => '' }) {
+  const chain = asset === 'ETH' ? 'evm' : 'btc';
+  let locked = null; // { amount: '0.002341234', expires_at }
+  let busy = false;
+  const status = el('p', { class: 'donate-status', role: 'status' });
+  const step1 = el('div', { class: 'donate-step' });
+  const step2 = el('div', { class: 'donate-step' });
+  const hashIn = el('input', {
+    class: 'input mono', spellcheck: 'false', 'aria-label': 'Transaction hash',
+    placeholder: asset === 'ETH' ? '0x… transaction hash' : 'Bitcoin transaction ID (64 characters)',
+  });
+
+  const getBtn = el('button', { class: 'btn btn-primary donate-get', type: 'button' }, icon('lock', 15), 'Get my exact amount');
+  const amount = amountField(asset, (a) => { getBtn.disabled = !a.valid; });
+
+  const drawLocked = () => {
+    const uri = qrUri(locked.amount);
+    const hours = Math.max(1, Math.round((Date.parse(locked.expires_at) - Date.now()) / 3600000));
+    step2.replaceChildren(
+      el('div', { class: 'exact-amount' },
+        el('span', { class: 'tile-label' }, 'Send exactly'),
+        el('b', { class: 'mono' }, `${locked.amount} ${asset}`),
+        el('span', { class: 'tile-label' }, sendSuffix()),
+        el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Copy amount', onclick: () => copyText(locked.amount) }, icon('copy', 14))),
+      el('p', { class: 'hint exact-hint' },
+        `The last digits identify your donation: send this exact amount from any wallet. Valid ${hours} h. `,
+        el('button', { class: 'link-btn', type: 'button', onclick: unlock }, 'Change amount')),
+      el('div', { class: 'btc-pay' },
+        el('div', { class: 'qr-box' }, qr(uri, 164)),
+        el('div', { class: 'btc-info' },
+          el('div', { class: 'donate-to' }, coin(asset === 'ETH' ? 'eth' : 'btc'), el('span', { class: 'tile-label' }, asset === 'ETH' ? 'Donation address (Ethereum & L2s)' : 'Bitcoin address')),
+          el('span', { class: 'mono addr-full' }, address),
+          el('div', { class: 'tile-actions' },
+            el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(address) }, icon('copy', 14), 'Copy address'),
+            asset === 'BTC' ? el('a', { class: 'btn btn-sm btn-ghost', href: uri }, icon('ext', 14), 'Open in wallet') : null))),
+    );
+    step1.hidden = true;
+    step2.hidden = false;
+  };
+  function unlock() {
+    locked = null;
+    step1.hidden = false;
+    step2.hidden = true;
+  }
+
+  getBtn.addEventListener('click', async () => {
+    const a = amount.get();
+    if (!a.valid || busy) return;
+    busy = true;
+    getBtn.disabled = true;
+    status.textContent = '';
+    const { data, error } = await supabase.rpc('edz_donation_intent', { p_chain: chain, p_amount: toUnits(a.crypto, DECIMALS[asset]).toString() });
+    busy = false;
+    getBtn.disabled = false;
+    if (error) {
+      const key = Object.keys(INTENT_ERRORS).find((k) => (error.message || '').includes(k));
+      status.textContent = key ? INTENT_ERRORS[key] : `Could not prepare the donation: ${error.message}`;
+      return;
+    }
+    locked = { amount: unitsToString(data.amount, DECIMALS[asset]), expires_at: data.expires_at };
+    drawLocked();
+  });
+
+  step1.replaceChildren(...extraTop, amount.node, getBtn);
+  step2.hidden = true;
+
+  const verifyBtn = el('button', {
+    class: 'btn btn-primary donate-verify', type: 'button',
+    onclick: async () => {
+      if (busy) return;
+      busy = true;
+      status.textContent = 'Checking the transaction…';
+      const r = await verifyLoop(verifyChain(), hashIn.value.trim(), (t) => { status.textContent = t; });
+      busy = false;
+      if (!(await finish(r, closeRef.close))) status.textContent = '';
+    },
+  }, 'Verify donation');
+  const closeRef = { close: () => {} };
+
+  return {
+    closeRef,
+    body: [
+      step1,
+      step2,
+      el('div', { class: 'field' }, el('label', {}, 'After sending, paste the transaction hash'), hashIn,
+        el('span', { class: 'hint' }, asset === 'ETH'
+          ? 'Mainnet only. From your login wallet any amount counts; from other wallets use your exact amount.'
+          : 'Bitcoin mainnet only (no testnet/signet). Verified after 1 confirmation.')),
+      status,
+    ],
+    footer: el('div', { class: 'right' }, verifyBtn),
+  };
+}
+
 function openEth() {
   let network = 'base';
-  let busy = false;
-
-  const status = el('p', { class: 'donate-status', role: 'status' });
   const netRow = el('div', { class: 'chips' });
-  const sendLine = el('div', { class: 'btc-send' });
-  const qrBox = el('div', { class: 'qr-box' }, qr(DONATION.evm, 164));
-  const hashIn = el('input', { class: 'input mono', placeholder: '0x… transaction hash', spellcheck: 'false', 'aria-label': 'Transaction hash' });
-  let amount = null;
-
-  const drawSend = () => {
-    const a = amount ? amount.get() : { valid: false };
-    sendLine.replaceChildren(...(a.valid ? [
-      el('span', { class: 'tile-label' }, 'Send exactly'),
-      el('b', { class: 'mono' }, `${a.crypto} ETH`),
-      el('span', { class: 'tile-label' }, `on ${NETWORKS[network].label}`),
-      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Copy amount', onclick: () => copyText(a.crypto) }, icon('copy', 14)),
-    ] : []));
-  };
-  amount = amountField('ETH', () => drawSend());
-
   const drawChips = () => {
     netRow.replaceChildren(...Object.entries(NETWORKS).map(([id, n]) => el('button', {
       class: 'chip', type: 'button', 'aria-selected': String(network === id), onclick: () => { network = id; drawChips(); },
     }, n.label)));
-    drawSend();
   };
   drawChips();
-
-  const close = openModal({
-    title: 'Donate ETH',
-    body: [
-      el('div', { class: 'field' }, el('label', {}, 'Network'), netRow,
-        el('span', { class: 'hint' }, 'Mainnet only (no testnets). Base, Arbitrum and Optimism have the lowest fees.')),
-      amount.node,
-      el('div', { class: 'btc-pay' },
-        qrBox,
-        el('div', { class: 'btc-info' },
-          el('div', { class: 'donate-to' }, coin('eth'), el('span', { class: 'tile-label' }, 'Donation address (Ethereum & L2s)')),
-          el('span', { class: 'mono addr-full' }, DONATION.evm),
-          sendLine,
-          el('div', { class: 'tile-actions' },
-            el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(DONATION.evm) }, icon('copy', 14), 'Copy address')))),
-      el('div', { class: 'field' }, el('label', {}, 'After sending, paste the transaction hash'), hashIn,
-        el('span', { class: 'hint' }, 'Send it from a wallet linked to your account (your login wallet is). Verified on-chain.')),
-      status,
-    ],
-    footer: el('div', { class: 'right' }, el('button', {
-      class: 'btn btn-primary donate-verify', type: 'button',
-      onclick: async () => {
-        if (busy) return;
-        busy = true;
-        status.textContent = 'Checking the transaction…';
-        const r = await verifyLoop(network, hashIn.value.trim(), (t) => { status.textContent = t; });
-        busy = false;
-        if (!(await finish(r, close))) status.textContent = '';
-      },
-    }, 'Verify donation')),
+  const flow = donationFlow({
+    asset: 'ETH',
+    address: DONATION.evm,
+    qrUri: () => DONATION.evm,
+    verifyChain: () => network,
+    sendSuffix: () => `on ${NETWORKS[network].label}`,
+    extraTop: [el('div', { class: 'field' }, el('label', {}, 'Network'), netRow,
+      el('span', { class: 'hint' }, 'Mainnet only (no testnets). Base, Arbitrum and Optimism have the lowest fees.'))],
   });
+  flow.closeRef.close = openModal({ title: 'Donate ETH', body: flow.body, footer: flow.footer });
 }
 
-// ---------------------------------------------------------------------
-// BTC: QR / address, then paste the transaction id
-// ---------------------------------------------------------------------
 function openBtc() {
-  let busy = false;
-  const status = el('p', { class: 'donate-status', role: 'status' });
-  const txIn = el('input', { class: 'input mono', placeholder: 'Bitcoin transaction ID (64 characters)', spellcheck: 'false' });
-  const qrBox = el('div', { class: 'qr-box' });
-  const sendLine = el('div', { class: 'btc-send' });
-  const openLink = el('a', { class: 'btn btn-sm btn-ghost', href: `bitcoin:${DONATION.btc}` }, icon('ext', 14), 'Open in wallet');
-  let lastUri = '';
-  const amount = amountField('BTC', (a) => {
-    const uri = a.valid ? `bitcoin:${DONATION.btc}?amount=${a.crypto}` : `bitcoin:${DONATION.btc}`;
-    if (uri !== lastUri) { lastUri = uri; qrBox.replaceChildren(qr(uri, 164)); openLink.href = uri; }
-    sendLine.replaceChildren(...(a.valid ? [
-      el('span', { class: 'tile-label' }, 'Send exactly'),
-      el('b', { class: 'mono' }, `${a.crypto} BTC`),
-      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Copy amount', onclick: () => copyText(a.crypto) }, icon('copy', 14)),
-    ] : []));
+  const flow = donationFlow({
+    asset: 'BTC',
+    address: DONATION.btc,
+    qrUri: (amt) => `bitcoin:${DONATION.btc}?amount=${amt}`,
+    verifyChain: () => 'bitcoin',
   });
-  const close = openModal({
-    title: 'Donate BTC',
-    body: [
-      amount.node,
-      el('div', { class: 'btc-pay' },
-        qrBox,
-        el('div', { class: 'btc-info' },
-          el('div', { class: 'donate-to' }, coin('btc'), el('span', { class: 'tile-label' }, 'Bitcoin address')),
-          el('span', { class: 'mono addr-full' }, DONATION.btc),
-          sendLine,
-          el('div', { class: 'tile-actions' },
-            el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(DONATION.btc) }, icon('copy', 14), 'Copy address'),
-            openLink))),
-      el('div', { class: 'field' }, el('label', {}, 'After sending, paste the transaction ID'), txIn,
-        el('span', { class: 'hint' }, 'Bitcoin mainnet only (no testnet/signet). Verified after 1 confirmation.')),
-      status,
-    ],
-    footer: el('div', { class: 'right' }, el('button', {
-      class: 'btn btn-primary', type: 'button',
-      onclick: async () => {
-        if (busy) return;
-        busy = true;
-        status.textContent = 'Checking the transaction…';
-        const r = await verifyLoop('bitcoin', txIn.value.trim(), (t) => { status.textContent = t; });
-        busy = false;
-        if (!(await finish(r, close))) status.textContent = '';
-      },
-    }, 'Verify donation')),
-  });
+  flow.closeRef.close = openModal({ title: 'Donate BTC', body: flow.body, footer: flow.footer });
 }

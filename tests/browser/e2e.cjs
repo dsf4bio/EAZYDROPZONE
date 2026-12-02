@@ -395,23 +395,25 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.evaluate(() => sessionStorage.setItem('calls', ''));
   await page.getByRole('button', { name: 'Donate ETH' }).click();
   await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
-  check('ETH form: default $25 converted at the live price, "Send exactly 0.008334 ETH on Base"', /0\.008334 ETH/.test(await page.textContent('.modal .amount-info'))
-    && /Send exactly\s*0\.008334 ETH\s*on Base/.test(await page.textContent('.modal .btc-send')), await page.textContent('.modal .btc-send'));
-  check('ETH form: address and QR to send from your own wallet', (await page.textContent('.modal .addr-full')) === '0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b'
-    && (await page.locator('.modal .qr-box svg').count()) === 1);
+  check('ETH form: default $25 converted at the live price', /0\.008334 ETH/.test(await page.textContent('.modal .amount-info')), await page.textContent('.modal .amount-info'));
   await page.fill('.modal .amount-input', '5');
-  check('below $7 is refused', /Minimum \$7/.test(await page.textContent('.modal .amount-info')) && (await page.textContent('.modal .btc-send')) === '');
+  check('below $7 is refused', /Minimum \$7/.test(await page.textContent('.modal .amount-info')) && await page.locator('.modal .donate-get').isDisabled());
   await page.fill('.modal .amount-input', '250000');
   check('support note shows the limits in ETH and BTC, not USD', /from 0\.0024 to 66 ETH, or 0\.00007 to 2 BTC/.test(await page.textContent('#support .support-note'))
     && !/\$/.test((await page.textContent('#support .support-note')).replace('$EDZ', '')), await page.textContent('#support .support-note'));
-  check('above $200,000 is refused', /Maximum \$200,000/.test(await page.textContent('.modal .amount-info')));
+  check('above $200,000 is refused', /Maximum \$200,000/.test(await page.textContent('.modal .amount-info')) && await page.locator('.modal .donate-get').isDisabled());
   await page.locator('.modal .seg-btn', { hasText: 'ETH' }).click();
   await page.fill('.modal .amount-input', '0.01');
   check('amount typed in ETH shows the USD value', /\$30/.test(await page.textContent('.modal .amount-info')));
   await page.locator('.modal .seg-btn', { hasText: 'USD' }).click();
   await page.fill('.modal .amount-input', '7');
   await page.locator('.modal .chip', { hasText: 'Arbitrum' }).click();
-  check('$7 = 0.002334 ETH (rounded up) on the chosen network', /0\.002334 ETH\s*on Arbitrum/.test(await page.textContent('.modal .btc-send')));
+  await page.click('.modal .donate-get');
+  await page.waitForSelector('.modal .exact-amount');
+  check('exact amount with identifying digits: $7 = 0.002334 ETH -> "Send exactly 0.002341234 ETH on Arbitrum"', /Send exactly\s*0\.002341234 ETH\s*on Arbitrum/.test(await page.textContent('.modal .exact-amount')),
+    await page.textContent('.modal .exact-amount'));
+  check('exact amount: address, QR and validity shown', (await page.textContent('.modal .addr-full')) === '0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b'
+    && (await page.locator('.modal .qr-box svg').count()) === 1 && /any wallet\. Valid 48 h/.test(await page.textContent('.modal .exact-hint')));
   await page.screenshot({ path: path.join(OUT, '06d-donate-eth.png') });
   await page.fill('.modal input.mono', '0x' + 'cd'.repeat(32));
   await page.click('.modal .donate-verify');
@@ -435,11 +437,15 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.evaluate(() => { window.__mockFunctionMissing = false; });
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'I sent BTC' }).click();
-  await page.waitForSelector('.modal .btc-send b');
+  await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
   await page.fill('.modal .amount-input', '100');
-  await page.waitForTimeout(100);
-  check('BTC form: $100 = 0.001 BTC, shown and in the QR link', (await page.textContent('.modal .btc-send b')) === '0.001 BTC'
-    && (await page.getAttribute('.modal .btc-info a.btn', 'href')) === 'bitcoin:bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8?amount=0.001');
+  await page.click('.modal .donate-get');
+  await page.waitForSelector('.modal .exact-amount');
+  check('BTC: $100 = 100,000 sats -> exact 0.00100417 BTC, in the QR link too', /0\.00100417 BTC/.test(await page.textContent('.modal .exact-amount'))
+    && (await page.getAttribute('.modal .btc-info a.btn', 'href')) === 'bitcoin:bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8?amount=0.00100417',
+    await page.textContent('.modal .exact-amount'));
+  await page.click('.modal .exact-hint .link-btn');
+  check('"Change amount" goes back to the amount field', await page.locator('.modal .amount-input').isVisible() && !(await page.locator('.modal .exact-amount').isVisible()));
   await page.screenshot({ path: path.join(OUT, '06e-donate-btc.png') });
   await page.fill('.modal input.mono', 'nope');
   await page.getByRole('button', { name: 'Verify donation' }).click();

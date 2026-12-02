@@ -716,3 +716,11 @@ body { background: transparent; }
 .invite-code { margin: 0 0 .7rem; }
 .invite-code summary { font-size: .8rem; }
 .invite-code .input { text-transform: uppercase; letter-spacing: .08em; }
+
+/* exact donation amount (intent) */
+.donate-step[hidden] { display: none; }
+.donate-get { width: 100%; justify-content: center; margin-top: .4rem; }
+.exact-amount { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; padding: .75rem .9rem; border-radius: 14px; background: rgba(255, 215, 106, .07); border: 1px solid rgba(255, 215, 106, .35); }
+.exact-amount b { font-size: 1.15rem; color: #ffd76a; letter-spacing: .02em; }
+.exact-hint { margin: .45rem 0 .8rem; }
+.exact-hint .link-btn { font-size: inherit; }
