@@ -127,105 +127,52 @@
   if (!reduced) setInterval(() => { if (!document.hidden) tickNext(); }, 2600);
 
   // ---------------------------------------------------------------
-  // $EDZ points scene: the actions around the coin send their +N into it,
-  // the counter grows, the ring fills and "Level up!" pops. Decorative,
-  // small numbers, loops.
+  // $EDZ member card: points tick up a little (+1, +2, +10…), the streak
+  // and the rank move now and then. Decorative, small numbers, loops,
+  // runs only when visible.
   // ---------------------------------------------------------------
-  const stage = document.getElementById('pts-stage');
-  if (stage) {
-    const LEVELS = [[0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'], [1000, 'Pro'], [2500, 'Whale']];
-    const coinEl = document.getElementById('pts-coin');
-    const totalEl = document.getElementById('pts-total');
-    const levelEl = document.getElementById('pts-level');
-    const barEl = document.getElementById('pts-bar');
-    const fx = document.getElementById('pts-fx');
-    const sats = Array.from(stage.querySelectorAll('.pts-sat'));
-    const START = 930;
-    const CIRC = 339.3;
-    let total = START;
-    let lastLevel = null;
-
-    const levelOf = (v) => {
-      let i = 0;
-      while (i + 1 < LEVELS.length && v >= LEVELS[i + 1][0]) i++;
-      return i;
+  const card = document.getElementById('member-card');
+  if (card) {
+    const ptsEl = document.getElementById('mc-pts');
+    const plusEl = document.getElementById('mc-plus');
+    const streakEl = document.getElementById('mc-streak');
+    const rankEl = document.getElementById('mc-rank');
+    const GAINS = [1, 1, 2, 2, 10, 1, 5];
+    const START = { pts: 1248, streak: 12, rank: 128 };
+    let st = { ...START };
+    let step = 0;
+    const bump = (node, text) => {
+      node.textContent = text;
+      node.classList.add('bump');
+      setTimeout(() => node.classList.remove('bump'), 900);
     };
-    const paintPts = (fromLevelUp = false) => {
-      const i = levelOf(total);
-      const [from, name] = LEVELS[i];
-      const to = LEVELS[i + 1]?.[0] ?? from + 1000;
-      totalEl.textContent = total.toLocaleString('en-US');
-      levelEl.textContent = name;
-      barEl.style.strokeDashoffset = String(CIRC * (1 - (total - from) / (to - from)));
-      if (lastLevel !== null && i > lastLevel && !fromLevelUp) {
-        const pop = document.createElement('span');
-        pop.className = 'pts-levelup';
-        pop.textContent = `Level up! ${LEVELS[lastLevel][1]} → ${name}`;
-        pop.addEventListener('animationend', () => pop.remove());
-        fx.appendChild(pop);
-      }
-      lastLevel = i;
-    };
-
-    const sparks = (x, y) => {
-      for (let k = 0; k < 10; k++) {
-        const sp = document.createElement('span');
-        sp.className = 'pts-spark';
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 40 + Math.random() * 50;
-        sp.style.left = `${x - 4}px`;
-        sp.style.top = `${y - 4}px`;
-        sp.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
-        sp.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
-        sp.addEventListener('animationend', () => sp.remove());
-        fx.appendChild(sp);
+    const tick = () => {
+      const g = GAINS[step % GAINS.length];
+      step += 1;
+      st.pts += g;
+      ptsEl.textContent = st.pts.toLocaleString('en-US');
+      plusEl.textContent = `+${g}`;
+      plusEl.classList.remove('show');
+      void plusEl.offsetWidth;
+      plusEl.classList.add('show');
+      if (step % 4 === 0 && st.rank > 100) bump(rankEl, `#${(st.rank -= 1 + Math.floor(Math.random() * 3))}`);
+      if (step % 9 === 0) bump(streakEl, `${(st.streak += 1)} days`);
+      if (step >= 36) { // loop quietly
+        st = { ...START };
+        step = 0;
+        ptsEl.textContent = st.pts.toLocaleString('en-US');
+        rankEl.textContent = `#${st.rank}`;
+        streakEl.textContent = `${st.streak} days`;
       }
     };
-
-    const fire = () => {
-      const sat = sats[Math.floor(Math.random() * sats.length)];
-      const amt = Number(sat.dataset.amt);
-      const sr = stage.getBoundingClientRect();
-      const a = sat.getBoundingClientRect();
-      const c = coinEl.getBoundingClientRect();
-      const x0 = a.left + a.width / 2 - sr.left;
-      const y0 = a.top + a.height / 2 - sr.top;
-      const x1 = c.left + c.width / 2 - sr.left;
-      const y1 = c.top + c.height / 2 - sr.top;
-      sat.classList.add('fire');
-      setTimeout(() => sat.classList.remove('fire'), 500);
-      const chip = document.createElement('span');
-      chip.className = 'pts-fly';
-      chip.textContent = `+${amt}`;
-      chip.style.transform = `translate(${x0}px, ${y0}px) translate(-50%, -50%) scale(.8)`;
-      fx.appendChild(chip);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        chip.style.transform = `translate(${x1}px, ${y1}px) translate(-50%, -50%) scale(.4)`;
-        chip.style.opacity = '0.2';
-      }));
-      setTimeout(() => {
-        chip.remove();
-        total += amt;
-        coinEl.classList.remove('hit');
-        void coinEl.offsetWidth;
-        coinEl.classList.add('hit');
-        sparks(x1, y1);
-        paintPts();
-        if (total > 1180) { // loop: back to the start, quietly
-          setTimeout(() => { total = START; lastLevel = null; paintPts(true); }, 2400);
-        }
-      }, 900);
-    };
-
-    paintPts(true);
     if (!reduced) {
       let timer = null;
       const run = (on) => {
-        if (on && !timer) timer = setInterval(() => { if (!document.hidden) fire(); }, 1100);
+        if (on && !timer) timer = setInterval(() => { if (!document.hidden) tick(); }, 1600);
         if (!on && timer) { clearInterval(timer); timer = null; }
       };
       if ('IntersectionObserver' in window) {
-        new IntersectionObserver((entries) => run(entries.some((e) => e.isIntersecting)), { threshold: 0.2 }).observe(stage);
+        new IntersectionObserver((entries) => run(entries.some((e) => e.isIntersecting)), { threshold: 0.2 }).observe(card);
       } else run(true);
     }
   }

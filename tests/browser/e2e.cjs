@@ -300,14 +300,15 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
     && (await page.locator('#bc-tasks li.done').count()) >= 2);
   const homeText = (await page.textContent('body')).toLowerCase();
   const claimButtons = await page.$$eval('button, a, .btn, [class*="claim"]', (n) => n.filter((x) => /claim/i.test(x.textContent + x.className)).length);
-  await page.locator('#pts-stage').scrollIntoViewIfNeeded();
-  const pts0 = Number((await page.textContent('#pts-total')).replace(/,/g, ''));
-  await page.waitForFunction((v) => Number(document.getElementById('pts-total').textContent.replace(/,/g, '')) > v, pts0, { timeout: 8000 }).catch(() => {});
-  const pts1 = Number((await page.textContent('#pts-total')).replace(/,/g, ''));
-  check('home: animated $EDZ scene (6 actions orbit the coin, the counter grows) + no-value note', (await page.locator('#pts-stage .pts-sat').count()) === 6
-    && pts1 > pts0 && pts1 < 2000 && /no monetary value/.test(await page.textContent('.points-block')) && (await page.locator('.points-grid').count()) === 0, `${pts0} -> ${pts1}`);
-  await page.waitForTimeout(1200);
-  await page.locator('#pts-stage').screenshot({ path: path.join(OUT, '01b-home-points.png') });
+  await page.evaluate(() => document.getElementById('mc-stage').scrollIntoView({ block: 'center' }));
+  const pts0 = Number((await page.textContent('#mc-pts')).replace(/,/g, ''));
+  await page.waitForFunction((v) => Number(document.getElementById('mc-pts').textContent.replace(/,/g, '')) > v, pts0, { timeout: 8000 }).catch(() => {});
+  const pts1 = Number((await page.textContent('#mc-pts')).replace(/,/g, ''));
+  check('home: metal member card ($EDZ, level, streak, rank), points tick up a little + no-value note', pts1 > pts0 && pts1 < 1500
+    && /Hunter/.test(await page.textContent('#member-card')) && /no monetary value/.test(await page.textContent('.points-block'))
+    && (await page.locator('#pts-stage, .points-grid').count()) === 0, `${pts0} -> ${pts1}`);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(OUT, '01b-home-points.png') });
   await page.evaluate(() => window.scrollTo(0, 0));
   check('home has no "Claim" buttons, no big token amount, and a trust line', claimButtons === 0
     && !/73,687/.test(homeText) && /no transactions, no token approvals/.test(homeText), `claim elements: ${claimButtons}`);
