@@ -67,9 +67,10 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const COIN_STYLES = {
     drop: { sym: 'E', base: ['#fff3c4', '#f5c542', '#b07a10'], ink: '#7a4f00' },
-    eth: { sym: 'Ξ', base: ['#f1f4ff', '#a9b4d6', '#5b6488'], ink: '#2b3366' },
-    sol: { sym: '◎', base: ['#e6fff6', '#7de8c8', '#7b4be0'], ink: '#2a0f63' },
-    btc: { sym: '₿', base: ['#fff0d6', '#f7a52b', '#b5610a'], ink: '#5a2c00' },
+    // real token logos (assets/img/tokens) on the faces
+    eth: { sym: 'Ξ', img: '/assets/img/tokens/eth.svg', base: ['#f1f4ff', '#a9b4d6', '#5b6488'], ink: '#2b3366' },
+    sol: { sym: '◎', img: '/assets/img/tokens/sol.svg', base: ['#3a3d4a', '#1d1f29', '#0b0c12'], ink: '#2a0f63' },
+    btc: { sym: '₿', img: '/assets/img/tokens/btc.svg', base: ['#fff0d6', '#f7a52b', '#b5610a'], ink: '#5a2c00' },
   };
 
   function faceMaps(style) {
@@ -100,6 +101,7 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         ctx.fillStyle = forBump ? '#e0e0e0' : 'rgba(255,255,255,0.4)';
         ctx.beginPath(); ctx.arc(r + Math.cos(a) * r * 0.93, r + Math.sin(a) * r * 0.93, n * 0.007, 0, Math.PI * 2); ctx.fill();
       }
+      if (s.img) return; // the logo is drawn when the image has loaded
       // raised symbol
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -114,10 +116,28 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         ctx.fillText(s.sym, r + n * 0.004, r * 1.04 + n * 0.004);
       }
     };
-    return {
-      map: canvasTexture(512, (ctx, n) => draw(ctx, n, false)),
-      bump: canvasTexture(512, (ctx, n) => draw(ctx, n, true), false),
-    };
+    const map = canvasTexture(512, (ctx, n) => draw(ctx, n, false));
+    const bump = canvasTexture(512, (ctx, n) => draw(ctx, n, true), false);
+    if (s.img) {
+      const img = new Image();
+      img.onload = () => {
+        for (const [tex, forBump] of [[map, false], [bump, true]]) {
+          const c = tex.image;
+          const ctx = c.getContext('2d');
+          const n = c.width;
+          const d = n * 0.64;
+          if (forBump) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(n / 2, n / 2, d / 2, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.drawImage(img, (n - d) / 2, (n - d) / 2, d, d);
+          }
+          tex.needsUpdate = true;
+        }
+      };
+      img.src = s.img;
+    }
+    return { map, bump };
   }
 
   // fine vertical ridges for the coin edge

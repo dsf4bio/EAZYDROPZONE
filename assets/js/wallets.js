@@ -1,6 +1,6 @@
 // Wallet discovery + Sign in with Web3 (Ethereum / EVM and Solana).
-import { supabase } from './supabase.js?v=202612021622';
-import { SIGN_IN_STATEMENT } from './config.js?v=202612021622';
+import { supabase } from './supabase.js?v=202612021646';
+import { SIGN_IN_STATEMENT } from './config.js?v=202612021646';
 
 // ---------------------------------------------------------------------
 // EVM: EIP-6963 multi-wallet discovery (MetaMask, Rabby, Coinbase, Phantom EVM…)
@@ -77,6 +77,45 @@ export function mobileDeepLinks() {
   ];
 }
 
+// Original wallet logos (assets/img/wallets, see assets/img/CREDITS.md).
+const IMG = (name) => `/assets/img/wallets/${name}.svg`;
+/** Known wallets: order of the list, logo, install link. */
+export const KNOWN_WALLETS = [
+  { key: 'metamask', name: 'MetaMask', rdns: 'io.metamask', icon: IMG('metamask'), url: 'https://metamask.io/download/', chains: ['evm'] },
+  { key: 'phantom', name: 'Phantom', rdns: 'app.phantom', icon: IMG('phantom'), url: 'https://phantom.com/download', chains: ['solana', 'evm'] },
+  { key: 'rabby', name: 'Rabby', rdns: 'io.rabby', icon: IMG('rabby'), url: 'https://rabby.io/', chains: ['evm'] },
+  { key: 'solflare', name: 'Solflare', icon: IMG('solflare'), url: 'https://solflare.com/download', chains: ['solana'] },
+  { key: 'coinbase', name: 'Coinbase Wallet', rdns: 'com.coinbase.wallet', icon: IMG('coinbase'), url: 'https://www.coinbase.com/wallet/downloads', chains: ['evm'] },
+  { key: 'okx', name: 'OKX Wallet', rdns: 'com.okex.wallet', icon: IMG('okx'), url: 'https://www.okx.com/web3', chains: ['evm'] },
+  { key: 'backpack', name: 'Backpack', icon: IMG('backpack'), url: 'https://backpack.app/download', chains: ['solana'] },
+];
+
+/** Known wallet entry for an installed wallet (by rdns, id or name). */
+export function knownWallet(wallet) {
+  const id = String(wallet.id || '');
+  const name = String(wallet.name || '').toLowerCase();
+  return KNOWN_WALLETS.find((k) => (k.rdns && id === `evm:${k.rdns}`) || id === `solana:${k.key}` || name.startsWith(k.key)
+    || name === k.name.toLowerCase()) || null;
+}
+
+/**
+ * Every installed wallet, EVM and Solana, in one sorted list:
+ * known wallets first (MetaMask, Phantom, Rabby, …), then the others by name;
+ * the same wallet on two chains stays together. Original logos.
+ */
+export function getAllWallets() {
+  const all = [...getSolanaWallets(), ...getEvmWallets()].map((w) => {
+    const k = knownWallet(w);
+    return { ...w, brand: k?.key || w.name.toLowerCase(), brandName: k?.name || w.name, icon: w.icon || k?.icon || null };
+  });
+  const rank = (w) => {
+    const i = KNOWN_WALLETS.findIndex((k) => k.key === w.brand);
+    return i === -1 ? 100 : i;
+  };
+  const chainRank = (w) => (w.brand === 'phantom' ? (w.chain === 'solana' ? 0 : 1) : (w.chain === 'evm' ? 0 : 1));
+  return all.sort((a, b) => rank(a) - rank(b) || a.brandName.localeCompare(b.brandName) || chainRank(a) - chainRank(b));
+}
+
 /** Popular wallets, shown with an "Install" link when not detected. */
 export const POPULAR_WALLETS = {
   evm: [
@@ -117,43 +156,47 @@ export async function signInWithWallet(wallet) {
     return data;
   }
 
-  // Solana: we deliberately do NOT use the wallet's own `signIn()` (SIWS) method.
-  // Some wallets format that message differently (e.g. "Chain ID: mainnet"), and
-  // Supabase Auth only accepts "solana:mainnet", so the login fails.
-  // Instead: connect, then sign the exact message built by supabase-js.
-  const { data, error } = await supabase.auth.signInWithWeb3({
-    chain: 'solana',
+  // Solana: we build the Sign-In-With-Solana message ourselves, in the exact
+  // order of the SIWS standard (URI, Version, Nonce, Issued At). Wallets like
+  // Phantom parse SIWS messages and refuse them if the order differs ("The
+  // app's signature request cannot be shown due to invalid formatting"), and
+  // supabase-js' own fallback puts "Version" before "URI". We also do not use
+  // the wallet's signIn(): it adds "Chain ID: mainnet", while Supabase Auth only
+  // accepts "solana:mainnet". Chain ID is optional for both, so we omit it.
+  const { provider } = wallet;
+  let connected = null;
+  if (!provider.publicKey || provider.isConnected === false) connected = await provider.connect();
+  const publicKey = provider.publicKey || connected?.publicKey;
+  const address = publicKey?.toBase58?.() || (typeof publicKey === 'string' ? publicKey : null);
+  if (!address) throw new Error('The Solana wallet did not share an address. Unlock it and try again.');
+
+  const message = siwsMessage({
+    domain: window.location.host,
+    address,
     statement: SIGN_IN_STATEMENT,
-    wallet: await solanaMessageSigner(wallet.provider),
+    uri: `${window.location.origin}/`,
   });
+  const out = await provider.signMessage(new TextEncoder().encode(message), 'utf8');
+  let signature = out instanceof Uint8Array ? out : out?.signature;
+  if (signature && !(signature instanceof Uint8Array) && typeof signature === 'object' && 'length' in signature) signature = Uint8Array.from(signature);
+  if (!(signature instanceof Uint8Array)) throw new Error('The Solana wallet returned an unexpected signature.');
+
+  const { data, error } = await supabase.auth.signInWithWeb3({ chain: 'solana', message, signature });
   if (error) throw error;
   return data;
 }
 
-/**
- * Wraps an injected Solana wallet so supabase-js sees only
- * { publicKey, signMessage } and always gets a Uint8Array signature back
- * (Phantom returns { signature }, others a bare Uint8Array).
- */
-async function solanaMessageSigner(provider) {
-  let connected = null;
-  if (!provider.publicKey || provider.isConnected === false) {
-    connected = await provider.connect();
-  }
-  const publicKey = provider.publicKey || connected?.publicKey;
-  if (!publicKey || typeof publicKey.toBase58 !== 'function') {
-    throw new Error('The Solana wallet did not share an address. Unlock it and try again.');
-  }
-  return {
-    publicKey,
-    async signMessage(message, encoding) {
-      const out = await provider.signMessage(message, encoding);
-      const sig = out instanceof Uint8Array ? out : out?.signature;
-      if (sig instanceof Uint8Array) return sig;
-      if (sig && typeof sig === 'object' && 'length' in sig) return Uint8Array.from(sig);
-      throw new Error('The Solana wallet returned an unexpected signature.');
-    },
-  };
+/** Sign-In-With-Solana message text, standard field order (Phantom's spec). */
+export function siwsMessage({ domain, address, statement, uri, nonce = randomNonce(), issuedAt = new Date().toISOString() }) {
+  let text = `${domain} wants you to sign in with your Solana account:\n${address}`;
+  if (statement) text += `\n\n${statement}`;
+  const fields = [`URI: ${uri}`, 'Version: 1', `Nonce: ${nonce}`, `Issued At: ${issuedAt}`];
+  return `${text}\n\n${fields.join('\n')}`;
+}
+
+function randomNonce() {
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** True if the EVM wallet already authorised this site (then only the signature popup appears). */

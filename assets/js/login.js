@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612021622';
-import { DASHBOARD_PAGE } from './config.js?v=202612021622';
-import { el, icon, toast, friendlyError, openModal, shortAddress } from './ui.js?v=202612021622';
+import { supabase } from './supabase.js?v=202612021646';
+import { DASHBOARD_PAGE } from './config.js?v=202612021646';
+import { el, icon, toast, friendlyError, openModal, shortAddress, setChildren } from './ui.js?v=202612021646';
 import {
-  getEvmWallets, getSolanaWallets, onWalletsChanged, signInWithWallet,
-  isMobile, mobileDeepLinks, missingPopular, loginWalletOf, chooseEvmAccount, rememberLoginWallet,
-} from './wallets.js?v=202612021622';
+  getAllWallets, KNOWN_WALLETS, onWalletsChanged, signInWithWallet,
+  isMobile, mobileDeepLinks, loginWalletOf, chooseEvmAccount, rememberLoginWallet,
+} from './wallets.js?v=202612021646';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -34,62 +34,62 @@ supabase.auth.getSession().then(({ data }) => {
 });
 
 // ---------------------------------------------------------------------
-// Connect wallet: 1) EVM or Solana  2) wallets installed in this browser
+// Connect wallet: ONE list with every wallet installed in this browser, EVM
+// and Solana together, sorted, with the wallets' original logos. If there is
+// none: a short list of popular wallets to install.
 // ---------------------------------------------------------------------
-const NETWORKS = {
-  evm: { label: 'EVM', sub: 'Ethereum · Base · Arbitrum · BNB…', glyph: 'Ξ', list: getEvmWallets },
-  solana: { label: 'Solana', sub: 'Phantom · Solflare · Backpack', glyph: '◎', list: getSolanaWallets },
+const CHAIN = {
+  evm: { label: 'Ethereum', ticker: 'EVM', token: '/assets/img/tokens/eth.svg' },
+  solana: { label: 'Solana', ticker: 'SOL', token: '/assets/img/tokens/sol.svg' },
 };
+
+const chainBadge = (chain) => el('span', { class: `w-chain chain-${chain}`, title: CHAIN[chain].label },
+  el('img', { src: CHAIN[chain].token, alt: '', width: '14', height: '14' }), CHAIN[chain].label);
+
+const walletIcon = (src, fallbackChain) => el('span', { class: 'w-icon' },
+  el('img', { src: src || CHAIN[fallbackChain].token, alt: '', width: '30', height: '30' }));
 
 function openConnect(startWith) {
   const body = el('div', { class: 'connect' });
-  let network = null;
   let busy = false;
   const signedIn = current ? loginWalletOf(current.user) : null;
 
-  const showNetworks = () => {
-    network = null;
-    body.replaceChildren(
-      signedIn ? el('button', { class: 'wallet-btn continue-btn', type: 'button', onclick: goToDashboard },
-        el('span', { class: 'w-icon' }, NETWORKS[signedIn.chain].glyph),
-        el('span', { class: 'w-name' }, `Continue as ${shortAddress(signedIn.address)}`),
-        icon('chevron', 16)) : null,
-      signedIn ? el('p', { class: 'muted switch-hint' }, 'Or connect another account:') : null,
-      el('div', { class: 'net-choice' },
-      Object.entries(NETWORKS).map(([id, n]) => el('button', {
-        class: 'net-btn', type: 'button', dataset: { network: id },
-        onclick: () => showWallets(id),
-      },
-      el('span', { class: 'net-glyph' }, n.glyph),
-      el('span', { class: 'net-text' }, el('strong', {}, n.label), el('small', {}, n.sub)),
-      icon('chevron', 18)))));
-  };
-
   const walletButton = (wallet) => {
-    const btn = el('button', { class: 'wallet-btn', type: 'button', dataset: { wallet: wallet.id } },
-      el('span', { class: 'w-icon' }, wallet.icon ? el('img', { src: wallet.icon, alt: '' }) : NETWORKS[wallet.chain].glyph),
-      el('span', { class: 'w-name' }, wallet.name));
+    const btn = el('button', { class: 'wallet-btn', type: 'button', dataset: { wallet: wallet.id, chain: wallet.chain } },
+      walletIcon(wallet.icon, wallet.chain),
+      el('span', { class: 'w-name' }, wallet.brandName),
+      chainBadge(wallet.chain));
     btn.addEventListener('click', () => connect(wallet, btn));
     return btn;
   };
 
-  const showWallets = (id) => {
-    network = id;
-    const installed = NETWORKS[id].list();
-    const missing = isMobile() ? [] : missingPopular(id, installed);
-    body.replaceChildren(
-      el('button', { class: 'back-btn', type: 'button', onclick: showNetworks }, icon('back', 16), NETWORKS[id].label),
-      el('div', { class: 'wallet-list' },
-        installed.map(walletButton),
-        !installed.length && isMobile()
-          ? mobileDeepLinks().map((l) => el('a', { class: 'wallet-btn', href: l.url }, el('span', { class: 'w-name' }, l.name)))
-          : null,
-        !installed.length && !isMobile() ? el('p', { class: 'muted none' }, 'No wallet found in this browser.') : null),
-      missing.length ? el('div', { class: 'wallet-list missing' },
-        missing.map((w) => el('a', { class: 'wallet-btn ghost', href: w.url, target: '_blank', rel: 'noopener noreferrer' },
-          el('span', { class: 'w-icon' }, NETWORKS[id].glyph),
-          el('span', { class: 'w-name' }, w.name),
-          el('span', { class: 'w-hint' }, 'Install')))) : null,
+  const render = () => {
+    let installed = getAllWallets();
+    if (startWith === 'evm' || startWith === 'solana') {
+      installed = [...installed.filter((w) => w.chain === startWith), ...installed.filter((w) => w.chain !== startWith)];
+    }
+    const none = !installed.length;
+    setChildren(body,
+      signedIn ? el('button', { class: 'wallet-btn continue-btn', type: 'button', onclick: goToDashboard },
+        walletIcon(CHAIN[signedIn.chain].token, signedIn.chain),
+        el('span', { class: 'w-name' }, `Continue as ${shortAddress(signedIn.address)}`),
+        icon('chevron', 16)) : null,
+      signedIn ? el('p', { class: 'muted switch-hint' }, 'Or connect another account:') : null,
+      installed.length ? el('div', { class: 'wallet-list' }, installed.map(walletButton)) : null,
+      none && isMobile()
+        ? el('div', { class: 'wallet-list' }, mobileDeepLinks().map((l) => el('a', { class: 'wallet-btn', href: l.url },
+          walletIcon(/phantom/i.test(l.name) ? '/assets/img/wallets/phantom.svg' : '/assets/img/wallets/metamask.svg', 'evm'),
+          el('span', { class: 'w-name' }, l.name))))
+        : null,
+      none && !isMobile() ? el('p', { class: 'muted none' }, 'No wallet found in this browser. Install one:') : null,
+      none && !isMobile() ? el('div', { class: 'wallet-list missing' },
+        KNOWN_WALLETS.filter((k) => ['metamask', 'phantom', 'rabby', 'solflare'].includes(k.key)).map((k) => el('a', {
+          class: 'wallet-btn ghost', href: k.url, target: '_blank', rel: 'noopener noreferrer',
+        },
+        walletIcon(k.icon, k.chains[0]),
+        el('span', { class: 'w-name' }, k.name),
+        el('span', { class: 'w-chains' }, k.chains.map(chainBadge)),
+        el('span', { class: 'w-hint' }, 'Install')))) : null,
     );
   };
 
@@ -116,12 +116,12 @@ function openConnect(startWith) {
       console.error(err);
       toast(friendlyError(err), 'error', 8000);
       busy = false;
-      showWallets(wallet.chain);
+      render();
     }
   }
 
-  if (startWith === 'evm' || startWith === 'solana') showWallets(startWith); else showNetworks();
-  const stop = onWalletsChanged(() => { if (!busy && network) showWallets(network); });
+  render();
+  const stop = onWalletsChanged(() => { if (!busy) render(); });
   openModal({ title: 'Connect wallet', size: 'sm', body, onClose: () => stop() });
 }
 

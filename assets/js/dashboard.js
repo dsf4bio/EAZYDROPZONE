@@ -1,18 +1,18 @@
-import { supabase } from './supabase.js?v=202612021622';
-import { LOGIN_PAGE } from './config.js?v=202612021622';
+import { supabase } from './supabase.js?v=202612021646';
+import { LOGIN_PAGE } from './config.js?v=202612021646';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612021622';
-import * as db from './data.js?v=202612021622';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612021622';
-import { initInvite } from './invite.js?v=202612021622';
-import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612021622';
-import { initSupport } from './support.js?v=202612021622';
+} from './ui.js?v=202612021646';
+import * as db from './data.js?v=202612021646';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612021646';
+import { initInvite } from './invite.js?v=202612021646';
+import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612021646';
+import { initSupport } from './support.js?v=202612021646';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612021622';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612021622';
+} from './tasks.js?v=202612021646';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612021646';
 
 // ---------------------------------------------------------------------
 // Config
@@ -87,6 +87,14 @@ async function boot() {
 
 // The wallet switched to another account: each account has its own data, so
 // offer to log in with the new one instead of silently showing the old one.
+/** Chain badge with the real token logo (ETH for EVM, SOL for Solana). */
+const CHAIN_TOKEN = { evm: 'eth', solana: 'sol' };
+function chainBadge(chain) {
+  return el('span', { class: `badge chain-badge ${chain}` },
+    CHAIN_TOKEN[chain] ? el('img', { src: `/assets/img/tokens/${CHAIN_TOKEN[chain]}.svg`, alt: '', width: '13', height: '13' }) : null,
+    CHAIN_LABEL[chain] || chain);
+}
+
 let accountPrompt = null;
 let switchingAccount = false;
 async function onWalletAccountChanged(address) {
@@ -120,7 +128,7 @@ function setupChrome() {
   setChildren($('account'),
     avatar(who),
     el('span', { class: 'addr-text mono' }, state.loginWallet ? shortAddress(who) : who),
-    state.loginWallet ? el('span', { class: `badge ${state.loginWallet.chain}` }, CHAIN_LABEL[state.loginWallet.chain]) : null,
+    state.loginWallet ? chainBadge(state.loginWallet.chain) : null,
   );
   $('account').title = who;
 
@@ -673,7 +681,7 @@ function addressItem(address) {
   const chain = detectChain(address);
   const known = state.wallets.find((w) => w.address.toLowerCase() === String(address).toLowerCase());
   return el('li', {},
-    chain ? el('span', { class: `badge ${chain}` }, CHAIN_LABEL[chain]) : el('span', { class: 'badge' }, 'Other'),
+    chain ? chainBadge(chain) : el('span', { class: 'badge' }, 'Other'),
     el('span', { class: 'grow mono', title: address }, known?.label ? `${known.label} · ${shortAddress(address)}` : address),
     el('button', { class: 'icon-btn', type: 'button', title: 'Copy', 'aria-label': 'Copy address', onclick: () => copyText(address) }, icon('copy', 15)),
     chain ? el('a', { class: 'icon-btn', href: explorerUrl(chain, address), target: '_blank', rel: 'noopener noreferrer', title: 'Open in explorer', 'aria-label': 'Open in explorer' }, icon('ext', 15)) : null,
@@ -930,7 +938,7 @@ function openWallets() {
       el('div', { class: 'grow' },
         el('span', { class: 'lbl' }, w.label || (w.kind === 'login' ? 'Login wallet' : 'Wallet')),
         el('span', { class: 'addr', title: w.address }, w.address)),
-      el('span', { class: `badge ${w.chain}` }, CHAIN_LABEL[w.chain]),
+      chainBadge(w.chain),
       w.verified
         ? el('span', { class: 'badge ok', title: 'Ownership proven by signature' }, icon('shield', 12), 'Verified')
         : el('span', { class: 'badge', title: 'Added manually, tracked read-only' }, icon('eye', 12), 'Watch'),

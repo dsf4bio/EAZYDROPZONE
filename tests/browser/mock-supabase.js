@@ -209,13 +209,19 @@ export function createClient() {
           await wallet.request({ method: 'personal_sign', params: ['0x00', address] });
           return signInUser(load(), { chain, address });
         }
-        // like supabase-js: uses signIn() if present, else signMessage() + publicKey, and
-        // insists on a Uint8Array signature
-        if (wallet.signIn) throw new Error('test: app should not use the wallet signIn() method');
-        const sig = await wallet.signMessage(new TextEncoder().encode('message'), 'utf8');
-        if (!(sig instanceof Uint8Array)) throw new Error('@supabase/auth-js: Wallet signMessage() API returned an recognized value');
-        const address = wallet.publicKey.toBase58();
-        return signInUser(load(), { chain, address });
+        // Solana: the app signs its own SIWS message and passes { message, signature }.
+        // Checks like Supabase Auth (internal/utilities/siws/parser.go).
+        if (wallet) throw new Error('test: the app should pass a signed message, not the wallet');
+        const { message, signature } = arguments[0];
+        if (!(signature instanceof Uint8Array) || signature.length !== 64) throw new Error('signature must be 64 bytes');
+        const lines = String(message).split('\n');
+        const field = (k) => (lines.find((l) => l.startsWith(`${k}: `)) || '').slice(k.length + 2);
+        const domain = lines[0].replace(' wants you to sign in with your Solana account:', '');
+        if (!lines[0].endsWith(' wants you to sign in with your Solana account:') || lines[2] !== '') throw new Error('siws: invalid header');
+        if (field('Version') !== '1' || !field('Issued At') || new URL(field('URI')).host !== domain) throw new Error('siws: invalid message');
+        if (field('Chain ID') && !/^solana:(main|dev|test|local)net$/.test(field('Chain ID'))) throw new Error('siws: Chain ID is not valid');
+        window.__lastStatement = lines[3];
+        return signInUser(load(), { chain, address: lines[1] });
       },
       async signInWithPassword({ email }) { return signInUser(load(), { email }); },
       async signUp() { return { data: {}, error: null }; },
