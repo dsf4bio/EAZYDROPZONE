@@ -113,6 +113,10 @@ function page(lang) {
     .map((c) => `  <meta property="og:locale:alternate" content="${languages[c].locale}" />`).join('\n');
   const steps = t.steps.map(([title, text], i) => `          <li class="step"><span class="step-n">${i + 1}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></li>`).join('\n');
   const features = t.features.map(([title, text], i) => `          <article class="feature"><span class="f-icon">${svg(ICONS[i % ICONS.length])}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></article>`).join('\n');
+  // $EDZ points: small fixed amounts, never "claim", never big numbers
+  const POINTS = ['+25', '+2', '+10', '+2/day', '+1', '+50'];
+  const PT_ICONS = ['🎁', '🃏', '✨', '📅', '✅', '🤝'];
+  const pointsItems = t.pointsItems.map((label, i) => `          <li class="pt"><span class="pt-ico" aria-hidden="true">${PT_ICONS[i]}</span><span class="pt-label">${esc(label)}</span><span class="pt-amt">${POINTS[i]}</span></li>`).join('\n');
   const faq = t.faq.map(([q, a]) => `          <details class="qa"><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('\n');
   const langLinks = codes.map((c) => (c === lang
     ? `      <span class="lang current" lang="${languages[c].hreflang}" aria-current="page">${esc(languages[c].name)}</span>`
@@ -125,6 +129,7 @@ function page(lang) {
     howTitle: esc(t.howTitle), steps, featuresTitle: esc(t.featuresTitle), features, faqTitle: esc(t.faqTitle), faq,
     ctaTitle: esc(t.ctaTitle), ctaText: esc(t.ctaText), disclaimer: esc(t.disclaimer), langLabel: esc(t.langLabel), langLinks,
     trust: esc(t.trust), openSource: esc(t.openSource),
+    pointsTitle: esc(t.pointsTitle), pointsLead: esc(t.pointsLead), pointsNote: esc(t.pointsNote), pointsItems,
   };
   return template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
     if (!(key in values)) throw new Error(`Missing value for {{${key}}} (${lang})`);

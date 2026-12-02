@@ -732,3 +732,53 @@ body { background: transparent; }
 .chain-chip img { border-radius: 50%; }
 .chain-badge { display: inline-flex; align-items: center; gap: .3rem; }
 .chain-badge img { border-radius: 50%; }
+
+/* =====================================================================
+   Brighter project cards: saturated colors from the project's hue,
+   animated iridescent frame, glow, gradient title
+   ===================================================================== */
+.p-card.nft .nft-inner {
+  background:
+    radial-gradient(120% 70% at 0% 100%, hsl(calc(var(--hue) + 40) 90% 45% / .28), transparent 60%),
+    radial-gradient(120% 70% at 100% 100%, hsl(calc(var(--hue) + 160) 90% 50% / .22), transparent 60%),
+    linear-gradient(165deg, hsl(var(--hue) 55% 17%), #0b0e1a 75%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 18px 40px -16px rgba(0,0,0,.9), 0 0 34px -6px hsl(var(--hue) 95% 58% / .45);
+}
+.p-card.nft:hover .nft-inner, .p-card.nft:focus-visible .nft-inner {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12) inset, 0 28px 52px -18px rgba(0,0,0,.95), 0 0 56px -4px hsl(var(--hue) 95% 60% / .65);
+}
+/* iridescent frame, slowly moving */
+.p-card.nft .nft-inner::before {
+  padding: 2px;
+  background: linear-gradient(120deg,
+    hsl(var(--hue) 95% 65%), hsl(calc(var(--hue) + 60) 95% 62%), hsl(calc(var(--hue) + 140) 95% 62%),
+    hsl(calc(var(--hue) + 220) 95% 65%), hsl(var(--hue) 95% 65%));
+  background-size: 300% 300%;
+  animation: frame-flow 8s linear infinite;
+}
+@keyframes frame-flow { to { background-position: 300% 0; } }
+.p-card.nft .nft-art {
+  background:
+    radial-gradient(110% 90% at 25% 0%, hsl(var(--hue) 100% 62% / .85), transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, hsl(calc(var(--hue) + 120) 100% 58% / .75), transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, hsl(calc(var(--hue) + 220) 100% 60% / .55), transparent 65%),
+    linear-gradient(160deg, hsl(var(--hue) 70% 22%), #090b17);
+}
+.p-card.nft .nft-art::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.55) 45%, transparent 60%);
+  background-size: 250% 100%; animation: art-shine 5.5s ease-in-out infinite;
+}
+@keyframes art-shine { 0%, 30% { background-position: 150% 0; } 70%, 100% { background-position: -100% 0; } }
+.p-card.nft .nft-orb { background: radial-gradient(circle at 35% 30%, #fff 0, hsl(var(--hue) 100% 70% / .95) 18%, hsl(var(--hue) 90% 45% / .3) 60%, transparent 72%); filter: blur(4px); }
+.p-card.nft .nft-logo .logo { box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 10px 30px hsl(var(--hue) 100% 50% / .6); }
+.p-card.nft .p-name {
+  background: linear-gradient(90deg, #fff, hsl(var(--hue) 100% 80%) 60%, hsl(calc(var(--hue) + 60) 100% 78%));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.p-card.nft .progress > span { background: linear-gradient(90deg, hsl(var(--hue) 100% 60%), hsl(calc(var(--hue) + 80) 100% 62%)); box-shadow: 0 0 10px hsl(var(--hue) 100% 60% / .6); }
+.p-card.nft .nft-foil { opacity: .18; animation: nft-shimmer 10s linear infinite; }
+.p-card.nft:hover .nft-foil { opacity: .7; }
+@media (prefers-reduced-motion: reduce) {
+  .p-card.nft .nft-inner::before, .p-card.nft .nft-art::after, .p-card.nft .nft-foil { animation: none; }
+}

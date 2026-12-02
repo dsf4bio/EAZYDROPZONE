@@ -1,8 +1,8 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +1000 $EDZ once.
-import { supabase } from './supabase.js?v=202612021720';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021720';
-import { claimableOf, openClaim } from './edz.js?v=202612021720';
+import { supabase } from './supabase.js?v=202612021956';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021956';
+import { claimableOf, openClaim } from './edz.js?v=202612021956';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -12,7 +12,7 @@ export const DONATION = {
   minEth: 0.001, // fallback minimums when no live price is available
   minBtc: 0.00005,
 };
-const USD_PRESETS = [7, 25, 100, 500];
+const USD_PRESETS = [10, 25, 50, 100];
 export const SUPPORT_BONUS = 1000; // $EDZ, once per account (public.edz_claim)
 const fmtUsd = (n) => `$${Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 1000 ? 2 : 0 })}`;
 
@@ -29,7 +29,7 @@ const REASONS = {
   tx_before_intent: 'This transaction was sent before you asked for your exact amount, so it cannot be linked to you.',
   intent_used: 'This donation amount was already used for another transaction. Ask for a new exact amount.',
   wrong_recipient: 'This transaction was not sent to the EasyDropZone donation address.',
-  below_minimum: `The amount is below the minimum for the bonus (about ${fmtUsd(DONATION.minUsd)} in ETH or BTC).`,
+  below_minimum: 'This donation is too small for the bonus. Thank you anyway!',
   tx_not_found: 'Transaction not found on this mainnet. Check the network and the hash (testnet transactions are not accepted).',
   wrong_network: 'Only mainnet donations count: Ethereum, Base, Arbitrum, Optimism or Bitcoin. Testnets (Sepolia, Holesky, Base Sepolia, Bitcoin testnet/signet…) are not accepted.',
   tx_failed: 'This transaction failed on-chain.',
@@ -118,26 +118,12 @@ function renderCard(container, summary) {
   );
 }
 
-// Round to 2 significant digits: up for a minimum, down for a maximum.
-function sig2(v, up) {
-  if (!(v > 0)) return '0';
-  const p = 10 ** (Math.floor(Math.log10(v)) - 1);
-  const r = (up ? Math.ceil(v / p) : Math.floor(v / p)) * p;
-  return Number(r.toPrecision(2)).toLocaleString('en-US', { maximumFractionDigits: 8 });
-}
 
-/** Limits shown in ETH and BTC (live price), not in USD. */
+/** Short, friendly note: no amounts, the user decides how much to give. */
 function supportNote() {
-  const note = el('p', { class: 'support-note' });
-  const write = (eth, btc) => {
-    const range = eth && btc
-      ? `from ${sig2(DONATION.minUsd / eth, true)} to ${sig2(DONATION.maxUsd / eth, false)} ETH, or ${sig2(DONATION.minUsd / btc, true)} to ${sig2(DONATION.maxUsd / btc, false)} BTC`
-      : `min ${DONATION.minEth} ETH or ${DONATION.minBtc} BTC`;
-    note.textContent = `Bonus once per account after on-chain verification (${range}). Donations are voluntary; $EDZ have no monetary value.`;
-  };
-  write(null, null);
-  Promise.all([fetchUsdPrice('ETH'), fetchUsdPrice('BTC')]).then(([eth, btc]) => write(eth, btc)).catch(() => {});
-  return note;
+  return el('p', { class: 'support-note' },
+    `Every donation helps keep EasyDropZone free. Your first verified donation unlocks +${SUPPORT_BONUS.toLocaleString('en-US')} $EDZ. `
+    + 'Donations are voluntary; $EDZ are points with no monetary value.');
 }
 
 // ---------------------------------------------------------------------
@@ -265,14 +251,15 @@ function amountField(asset, onChange) {
     if (!price) {
       const crypto = cryptoString(v, decimals);
       return Number(crypto) >= fallbackMin
-        ? { valid: true, crypto, usd: null, message: `Live price unavailable. Minimum ${fallbackMin} ${asset}.` }
-        : { valid: false, crypto, message: `Minimum ${fallbackMin} ${asset}.` };
+        ? { valid: true, crypto, usd: null, message: 'Live price unavailable.' }
+        : { valid: false, crypto, message: 'This amount is too small for the bonus: try a little more.' };
     }
     const usd = unit === 'usd' ? v : v * price;
     const crypto = unit === 'usd' ? cryptoString(v / price, decimals) : cryptoString(v, decimals);
     const rate = `1 ${asset} = ${fmtUsd(Math.round(price))}`;
-    if (usd < DONATION.minUsd) return { valid: false, crypto, usd, message: `Minimum ${fmtUsd(DONATION.minUsd)} (${cryptoString(DONATION.minUsd / price, decimals)} ${asset}) · ${rate}` };
-    if (usd > DONATION.maxUsd) return { valid: false, crypto, usd, message: `Maximum ${fmtUsd(DONATION.maxUsd)} · ${rate}` };
+    // limits are checked but never shown as numbers
+    if (usd < DONATION.minUsd) return { valid: false, crypto, usd, message: 'This amount is too small for the bonus: try a little more.' };
+    if (usd > DONATION.maxUsd) return { valid: false, crypto, usd, message: 'This amount is too large for this form.' };
     return {
       valid: true, crypto, usd,
       message: unit === 'usd' ? `≈ ${crypto} ${asset} · ${rate}` : `≈ ${fmtUsd(Math.round(usd * 100) / 100)} · ${rate}`,
@@ -318,7 +305,7 @@ function amountField(asset, onChange) {
       el('div', { class: 'amount-row' }, input, unitRow),
       presets,
       info,
-      el('span', { class: 'hint' }, `From ${fmtUsd(DONATION.minUsd)} to ${fmtUsd(DONATION.maxUsd)}. Type any amount or pick one.`)),
+      el('span', { class: 'hint' }, 'You decide how much: type any amount or pick one.')),
     get: () => current,
   };
 }

@@ -1,18 +1,18 @@
-import { supabase } from './supabase.js?v=202612021720';
-import { LOGIN_PAGE } from './config.js?v=202612021720';
+import { supabase } from './supabase.js?v=202612021956';
+import { LOGIN_PAGE } from './config.js?v=202612021956';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612021720';
-import * as db from './data.js?v=202612021720';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612021720';
-import { initInvite } from './invite.js?v=202612021720';
-import { renderGuide, openTodayHelp, calendarButton } from './guide.js?v=202612021720';
-import { initSupport } from './support.js?v=202612021720';
+} from './ui.js?v=202612021956';
+import * as db from './data.js?v=202612021956';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612021956';
+import { initInvite } from './invite.js?v=202612021956';
+import { renderGuide, openTodayHelp } from './guide.js?v=202612021956';
+import { initSupport } from './support.js?v=202612021956';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612021720';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612021720';
+} from './tasks.js?v=202612021956';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612021956';
 
 // ---------------------------------------------------------------------
 // Config
@@ -119,7 +119,6 @@ function setupChrome() {
   $('btn-support').addEventListener('click', scrollToSupport);
   $('foot-support').addEventListener('click', scrollToSupport);
   $('today-help').addEventListener('click', openTodayHelp);
-  $('cal-slot').appendChild(calendarButton(state, () => toast('No deadlines yet. Add a date in a project (Edit, More details).', 'info', 5000)));
   $('btn-new').append(icon('plus', 16), 'New project');
   document.querySelectorAll('[data-icon]').forEach((n) => n.appendChild(icon(n.dataset.icon, 16)));
   $('btn-logout').appendChild(icon('logout'));
@@ -206,27 +205,6 @@ function renderGuidePanel() {
 const tasksOf = (projectId) => state.tasks.filter((t) => String(t.project_id) === String(projectId));
 const projectById = (id) => state.projects.find((p) => String(p.id) === String(id));
 
-function upcomingItems(days = 30) {
-  const now = Date.now();
-  const limit = now + days * 86400000;
-  const items = [];
-  for (const p of state.projects) {
-    if (p.next_deadline && ACTIVE.has(p.status)) {
-      const t = new Date(p.next_deadline).getTime();
-      if (t >= now - 86400000 && t <= limit) {
-        items.push({ when: p.next_deadline, title: p.deadline_label || 'Deadline', project: p });
-      }
-    }
-  }
-  for (const t of state.tasks) {
-    if (t.recurrence === 'once' && t.due_at && !t.last_done_at) {
-      const time = new Date(t.due_at).getTime();
-      const p = projectById(t.project_id);
-      if (p && time <= limit) items.push({ when: t.due_at, title: t.title, project: p, task: t });
-    }
-  }
-  return items.sort((a, b) => new Date(a.when) - new Date(b.when));
-}
 
 function todayTasks() {
   return state.tasks
@@ -254,7 +232,6 @@ function renderAll() {
   renderGuidePanel();
   renderStats();
   renderToday();
-  renderUpcoming();
   renderFilters();
   renderProjects();
 }
@@ -276,7 +253,6 @@ function renderStats() {
   const weekly = all.filter((t) => t.recurrence === 'weekly');
   const done = today.filter((t) => isDone(t)).length;
   const weekDone = weekly.filter((t) => isDone(t)).length;
-  const next = upcomingItems(365).find((i) => new Date(i.when) >= new Date());
   const cost = state.projects.reduce((s, p) => s + p.cost_usd, 0);
   const reward = state.projects.reduce((s, p) => s + p.reward_usd, 0);
   const net = reward - cost;
@@ -287,7 +263,7 @@ function renderStats() {
       [today.length ? (done === today.length ? 'All done, nice!' : `${today.length - done} left`) : 'Nothing due today',
         weekly.length ? `${weekDone}/${weekly.length} this week` : null].filter(Boolean).join(' · '),
       { progress: today.length ? done / today.length : 0 }),
-    stat('Next deadline', next ? relativeTime(next.when) : 'None', next ? `${next.title} · ${next.project.project_name}` : 'Nothing scheduled'),
+    stat('Tasks', state.tasks.length, `${state.tasks.filter((t) => t.recurrence === 'daily').length} daily · ${state.tasks.filter((t) => t.recurrence === 'weekly').length} weekly`),
     stat('Net result', formatMoney(net), `${formatMoney(reward)} rewards − ${formatMoney(cost)} costs`, { valueClass: net > 0 ? 'pos' : net < 0 ? 'neg' : '' }),
   );
 }
@@ -339,23 +315,6 @@ function renderToday() {
     week);
 }
 
-function renderUpcoming() {
-  const items = upcomingItems(30);
-  const box = $('upcoming-list');
-  if (!items.length) {
-    setChildren(box, el('div', { class: 'empty' }, 'No snapshots, TGEs or claim windows in the next 30 days.'));
-    return;
-  }
-  const soon = Date.now() + 3 * 86400000;
-  setChildren(box, ...items.slice(0, 8).map((i) => el('button', {
-    class: 'up-row', type: 'button', onclick: () => openProject(i.project),
-  },
-  el('span', { class: `up-when${new Date(i.when).getTime() < soon ? ' soon' : ''}` }, relativeTime(i.when)),
-  el('span', { class: 'up-main' },
-    el('span', { class: 't1' }, i.title),
-    el('span', { class: 't2' }, `${i.project.project_name} · ${formatDate(i.when, true)}`)),
-  )));
-}
 
 function renderFilters() {
   const counts = { active: 0, all: state.projects.length };
@@ -411,14 +370,6 @@ function renderProjects() {
   setChildren(grid, ...list.map(projectCard));
 }
 
-function deadlineInfo(p) {
-  if (!p.next_deadline) return null;
-  const t = new Date(p.next_deadline).getTime();
-  const now = Date.now();
-  const cls = t < now ? 'past' : t < now + 3 * 86400000 ? 'soon' : '';
-  return el('span', { class: `p-deadline ${cls}`, title: formatDate(p.next_deadline, true) },
-    icon('clock', 13), `${p.deadline_label || 'Deadline'} ${relativeTime(p.next_deadline)}`);
-}
 
 // Project card: a collectible "NFT" card with 3D tilt, holographic foil and a
 // rarity that grows as the card gets complete.
@@ -481,7 +432,7 @@ function projectCard(p) {
         el('span', { class: 'progress' }, el('span', { style: { width: `${(done / total) * 100}%` } })),
         el('span', {}, `${done}/${total} tasks`)) : null,
       el('span', { class: 'p-foot' },
-        deadlineInfo(p) || el('span', {}, p.season ? `Season: ${p.season}` : ''),
+        el('span', {}, p.season ? `Season: ${p.season}` : ''),
         p.reward_usd || p.cost_usd ? el('span', {}, formatMoney(p.reward_usd - p.cost_usd)) : null)),
     el('span', { class: 'nft-foil', 'aria-hidden': 'true' }),
     el('span', { class: 'nft-glare', 'aria-hidden': 'true' })),
@@ -556,7 +507,6 @@ async function toggleTask(task, after) {
 function rerenderTaskViews(after) {
   renderStats();
   renderToday();
-  renderUpcoming();
   renderProjects();
   after?.();
 }
@@ -630,7 +580,6 @@ function openProject(project) {
     const done = tasks.filter((t) => isDone(t)).length;
     const links = (p.links || []).map((l) => safeUrl(l)).filter(Boolean);
     const facts = [
-      p.next_deadline ? [p.deadline_label || 'Next deadline', `${formatDate(p.next_deadline, true)} · ${relativeTime(p.next_deadline)}`] : null,
       p.chain ? ['Chain', p.chain] : null,
       p.category ? ['Category', p.category] : null,
       p.points != null && p.points !== '' ? ['Points', Number(p.points).toLocaleString()] : null,
@@ -777,8 +726,6 @@ function openProjectForm(project = null) {
 
   const more = {
     status: el('select', { class: 'input' }, STATUSES.map((s) => el('option', { value: s.id, selected: (p.status || 'farming') === s.id }, s.label))),
-    deadline: el('input', { type: 'datetime-local', class: 'input', value: toLocalInput(p.next_deadline) }),
-    deadlineLabel: el('input', { type: 'text', class: 'input', maxlength: '40', list: 'deadline-labels', value: v(p.deadline_label), placeholder: 'Snapshot, TGE, Claim ends…' }),
     chain: el('input', { type: 'text', class: 'input', maxlength: '40', list: 'chain-options', value: v(p.chain), placeholder: 'Ethereum, Solana, Base…' }),
     category: el('input', { type: 'text', class: 'input', maxlength: '40', list: 'category-options', value: v(p.category), placeholder: 'Perp DEX, L2, Lending…' }),
     points: el('input', { type: 'number', class: 'input', min: '0', step: 'any', value: v(p.points), placeholder: '0' }),
@@ -791,21 +738,17 @@ function openProjectForm(project = null) {
 
   const field = (label, input) => el('div', { class: 'field' }, el('label', {}, label), input);
   const block = (title, ...content) => el('section', { class: 'form-sec' }, el('h4', {}, title), ...content);
-  const deadlineLabels = el('datalist', { id: 'deadline-labels' },
-    ['Snapshot', 'TGE', 'Claim opens', 'Claim ends', 'Season ends', 'Testnet ends'].map((x) => el('option', { value: x })));
 
   const form = el('form', { class: 'project-form', novalidate: true },
-    deadlineLabels,
     field('Project name *', name),
     field('Short description', description),
     block('Tasks', tasks.node),
     block('Links', links.node),
     block('Wallets', myWallets ? el('div', { class: 'preset-label' }, 'Your wallets') : null, myWallets, wallets.node),
     el('details', { class: 'more' },
-      el('summary', {}, 'More details', el('span', { class: 'muted' }, ' · status, deadline, chain, points, costs, notes')),
+      el('summary', {}, 'More details', el('span', { class: 'muted' }, ' · status, chain, points, costs, notes')),
       el('div', { class: 'more-body' },
-        el('div', { class: 'grid-3' }, field('Status', more.status), field('Next deadline', more.deadline), field('Deadline type', more.deadlineLabel)),
-        el('div', { class: 'grid-2' }, field('Chain', more.chain), field('Category', more.category)),
+        el('div', { class: 'grid-3' }, field('Status', more.status), field('Chain', more.chain), field('Category', more.category)),
         el('div', { class: 'grid-2' }, field('Points', more.points), field('Season', more.season)),
         el('div', { class: 'grid-2' }, field('Costs (USD)', more.cost), field('Rewards (USD)', more.reward)),
         field('Tags', more.tags),
@@ -868,8 +811,6 @@ function openProjectForm(project = null) {
       links: linkValues.map((l) => safeUrl(l)),
       wallets: [...new Set(walletValues)],
       status: more.status.value,
-      next_deadline: fromLocalInput(more.deadline.value),
-      deadline_label: more.deadlineLabel.value.trim() || null,
       chain: more.chain.value.trim() || null,
       category: more.category.value.trim() || null,
       points: num(more.points),
@@ -1031,7 +972,7 @@ function openExport() {
       el('button', {
         class: 'btn', type: 'button',
         onclick: () => {
-          const cols = ['project_name', 'status', 'chain', 'category', 'points', 'season', 'deadline_label', 'next_deadline', 'cost_usd', 'reward_usd', 'tags', 'links', 'wallets', 'project_description', 'notes', 'created_at'];
+          const cols = ['project_name', 'status', 'chain', 'category', 'points', 'season', 'cost_usd', 'reward_usd', 'tags', 'links', 'wallets', 'project_description', 'notes', 'created_at'];
           const rows = [cols.join(','), ...state.projects.map((p) => cols.map((c) => csvCell(p[c])).join(','))];
           download(`easydropzone-projects-${stamp}.csv`, rows.join('\n'), 'text/csv');
           close();
