@@ -64,8 +64,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=202612021720" />
-  <link rel="stylesheet" href="/assets/css/landing.css?v=202612021720" />
+  <link rel="stylesheet" href="/assets/css/app.css?v=202612022012" />
+  <link rel="stylesheet" href="/assets/css/landing.css?v=202612022012" />
   <script type="importmap">
     {
       "imports": {
@@ -336,15 +336,28 @@
 
       <section class="block reveal points-block" aria-labelledby="points-title">
         <h2 id="points-title">Earn $EDZ points as you go</h2>
-        <p class="block-lead">Every useful action in your dashboard adds points. Level up from Rookie to Mythic.</p>
-        <ul class="points-grid">
-          <li class="pt"><span class="pt-ico" aria-hidden="true">🎁</span><span class="pt-label">Welcome bonus</span><span class="pt-amt">+25</span></li>
-          <li class="pt"><span class="pt-ico" aria-hidden="true">🃏</span><span class="pt-label">New project card</span><span class="pt-amt">+2</span></li>
-          <li class="pt"><span class="pt-ico" aria-hidden="true">✨</span><span class="pt-label">Complete project card</span><span class="pt-amt">+10</span></li>
-          <li class="pt"><span class="pt-ico" aria-hidden="true">📅</span><span class="pt-label">Daily check-in</span><span class="pt-amt">+2/day</span></li>
-          <li class="pt"><span class="pt-ico" aria-hidden="true">✅</span><span class="pt-label">Task done</span><span class="pt-amt">+1</span></li>
-          <li class="pt"><span class="pt-ico" aria-hidden="true">🤝</span><span class="pt-label">Invite a friend</span><span class="pt-amt">+50</span></li>
-        </ul>
+        <div class="pts-stage" id="pts-stage" aria-hidden="true">
+          <div class="pts-center">
+          <div class="pts-glow"></div>
+          <div class="pts-orbit" id="pts-orbit">
+            <span class="pts-sat" style="--a:0deg" data-amt="25">🎁</span>
+            <span class="pts-sat" style="--a:60deg" data-amt="2">🃏</span>
+            <span class="pts-sat" style="--a:120deg" data-amt="10">✨</span>
+            <span class="pts-sat" style="--a:180deg" data-amt="2">📅</span>
+            <span class="pts-sat" style="--a:240deg" data-amt="1">✅</span>
+            <span class="pts-sat" style="--a:300deg" data-amt="50">🤝</span>
+          </div>
+          <div class="pts-core">
+            <svg class="pts-ring" viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" id="pts-bar" cx="60" cy="60" r="54"/></svg>
+            <div class="pts-coin" id="pts-coin"><span>E</span></div>
+          </div>
+          </div>
+          <div class="pts-readout">
+            <span class="pts-level" id="pts-level">Hunter</span>
+            <b class="pts-total"><span id="pts-total">930</span> <i>$EDZ</i></b>
+          </div>
+          <div class="pts-fx" id="pts-fx"></div>
+        </div>
         <p class="points-note">$EDZ are points with no monetary value: nothing to buy, nothing to sell.</p>
       </section>
 
@@ -409,9 +422,9 @@
 
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/assets/js/login.js?v=202612021720"></script>
-  <script src="/assets/js/landing-fx.js?v=202612021720" defer></script>
-  <script type="module" src="/assets/js/landing-3d.js?v=202612021720"></script>
-  <script type="module" src="/assets/js/lang.js?v=202612021720"></script>
+  <script type="module" src="/assets/js/login.js?v=202612022012"></script>
+  <script src="/assets/js/landing-fx.js?v=202612022012" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js?v=202612022012"></script>
+  <script type="module" src="/assets/js/lang.js?v=202612022012"></script>
 </body>
 </html>

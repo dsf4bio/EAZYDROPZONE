@@ -1,18 +1,18 @@
-import { supabase } from './supabase.js?v=202612021956';
-import { LOGIN_PAGE } from './config.js?v=202612021956';
+import { supabase } from './supabase.js?v=202612022014';
+import { LOGIN_PAGE } from './config.js?v=202612022014';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612021956';
-import * as db from './data.js?v=202612021956';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612021956';
-import { initInvite } from './invite.js?v=202612021956';
-import { renderGuide, openTodayHelp } from './guide.js?v=202612021956';
-import { initSupport } from './support.js?v=202612021956';
+} from './ui.js?v=202612022014';
+import * as db from './data.js?v=202612022014';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612022014';
+import { initInvite } from './invite.js?v=202612022014';
+import { renderGuide, openTodayHelp } from './guide.js?v=202612022014';
+import { initSupport } from './support.js?v=202612022014';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612021956';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612021956';
+} from './tasks.js?v=202612022014';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612022014';
 
 // ---------------------------------------------------------------------
 // Config
@@ -428,9 +428,10 @@ function projectCard(p) {
         p.category ? el('span', {}, p.category) : null,
         p.points != null && p.points !== '' ? el('span', { class: 'badge' }, `${Number(p.points).toLocaleString()} pts`) : null,
         !p.category && (p.points == null || p.points === '') ? el('span', {}, `Minted ${formatDate(p.created_at)}`) : null),
-      total ? el('span', { class: 'p-progress' },
-        el('span', { class: 'progress' }, el('span', { style: { width: `${(done / total) * 100}%` } })),
-        el('span', {}, `${done}/${total} tasks`)) : null,
+      // always present, so every card has the same size
+      el('span', { class: `p-progress${total ? '' : ' empty'}` },
+        el('span', { class: 'progress' }, el('span', { style: { width: total ? `${(done / total) * 100}%` : '0%' } })),
+        el('span', {}, total ? `${done}/${total} tasks` : 'No tasks')),
       el('span', { class: 'p-foot' },
         el('span', {}, p.season ? `Season: ${p.season}` : ''),
         p.reward_usd || p.cost_usd ? el('span', {}, formatMoney(p.reward_usd - p.cost_usd)) : null)),
