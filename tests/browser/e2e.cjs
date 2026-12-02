@@ -253,10 +253,14 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await pp.evaluate(() => { window.__phantomEvmOff = true; });
   await pp.click('#btn-connect');
   await pp.click('.wallet-btn[data-wallet="evm:app.phantom"]');
-  await pp.waitForSelector('.toast.error', { timeout: 5000 });
-  check('Phantom EVM error explained (not "eth_requestAccounts is missing or invalid")', /Phantom could not complete the request.*Ethereum is enabled/.test(await pp.textContent('.toast.error')), await pp.textContent('.toast.error'));
+  await pp.waitForSelector('.modal .setup', { timeout: 5000 }).catch(() => {});
+  const setupText = await pp.textContent('.modal .setup').catch(() => '');
+  check('Phantom installed but no wallet: setup guide instead of an error', /Phantom is installed in this browser, but it did not share a wallet account/.test(setupText)
+    && /Create a new wallet/.test(setupText) && (await pp.getAttribute('.modal a.btn[href*="phantom.com"]', 'href')) === 'https://phantom.com/download', setupText.slice(0, 120));
+  await pp.screenshot({ path: path.join(OUT, '02c-wallet-setup.png') });
   await pp.evaluate(() => { window.__phantomEvmOff = false; });
-  await pp.click('.wallet-btn[data-wallet="evm:app.phantom"]');
+  await new Promise((r) => setTimeout(r, 3100));
+  await pp.getByRole('button', { name: 'Try again' }).click();
   await pp.waitForURL('**/dashboard', { timeout: 8000 }).catch(() => {});
   check('Phantom EVM login works (one eth_requestAccounts only)', pp.url().endsWith('/dashboard')
     && ((await pp.evaluate(() => sessionStorage.getItem('phantomCalls') || '')).match(/eth_requestAccounts/g) || []).length === 2, await pp.evaluate(() => sessionStorage.getItem('phantomCalls')));

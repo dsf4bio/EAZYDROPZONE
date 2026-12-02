@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612021714';
-import { DASHBOARD_PAGE } from './config.js?v=202612021714';
-import { el, icon, toast, friendlyError, openModal, shortAddress, setChildren } from './ui.js?v=202612021714';
+import { supabase } from './supabase.js?v=202612021720';
+import { DASHBOARD_PAGE } from './config.js?v=202612021720';
+import { el, icon, toast, friendlyError, openModal, shortAddress, setChildren } from './ui.js?v=202612021720';
 import {
-  getAllWallets, KNOWN_WALLETS, onWalletsChanged, signInWithWallet,
+  getAllWallets, KNOWN_WALLETS, knownWallet, onWalletsChanged, signInWithWallet,
   isMobile, mobileDeepLinks, loginWalletOf, chooseEvmAccount, rememberLoginWallet,
-} from './wallets.js?v=202612021714';
+} from './wallets.js?v=202612021720';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -114,15 +114,44 @@ function openConnect(startWith) {
       goToDashboard();
     } catch (err) {
       console.error(err);
-      toast(friendlyError(err), 'error', 8000);
       busy = false;
       render();
+      if (err?.needsSetup) openSetup(wallet, () => { const b = body.querySelector(`[data-wallet="${wallet.id}"]`); if (b) connect(wallet, b); });
+      else toast(friendlyError(err), 'error', 8000);
     }
   }
 
   render();
   const stop = onWalletsChanged(() => { if (!busy) render(); });
   openModal({ title: 'Connect wallet', size: 'sm', body, onClose: () => stop() });
+}
+
+/**
+ * The wallet extension is installed but did not give an account: usually no
+ * wallet has been created in it yet (or it is locked / the network is off).
+ * Browsers do not let a website open an extension's own pages, so we guide
+ * the user to open it from the toolbar, plus the wallet's official page.
+ */
+function openSetup(wallet, retry) {
+  const k = knownWallet(wallet);
+  const name = wallet.brandName || k?.name || wallet.name;
+  const net = wallet.chain === 'evm' ? 'Ethereum' : 'Solana';
+  const close = openModal({
+    title: `Set up ${name}`,
+    size: 'sm',
+    body: el('div', { class: 'setup' },
+      el('div', { class: 'setup-head' },
+        el('img', { src: wallet.icon || k?.icon || '/assets/img/tokens/eth.svg', alt: '', width: '44', height: '44' }),
+        el('p', {}, `${name} is installed in this browser, but it did not share a wallet account.`)),
+      el('ol', { class: 'setup-steps' },
+        el('li', {}, `Click the ${name} icon in the browser toolbar (inside the puzzle-piece Extensions menu if you don't see it).`),
+        el('li', {}, 'Choose “Create a new wallet” (or import an existing one) and finish the setup. If you already have a wallet, unlock it.'),
+        el('li', {}, `Make sure ${net} is enabled in ${name}'s settings.`),
+        el('li', {}, 'Come back here and press “Try again”.'))),
+    footer: el('div', { class: 'right' },
+      k?.url ? el('a', { class: 'btn', href: k.url, target: '_blank', rel: 'noopener noreferrer' }, icon('ext', 14), `${name} website`) : null,
+      el('button', { class: 'btn btn-primary', type: 'button', onclick: () => { close(); retry(); } }, 'Try again')),
+  });
 }
 
 document.querySelectorAll('[data-connect]').forEach((b) => b.addEventListener('click', () => openConnect()));

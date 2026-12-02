@@ -1,6 +1,6 @@
 // Wallet discovery + Sign in with Web3 (Ethereum / EVM and Solana).
-import { supabase } from './supabase.js?v=202612021714';
-import { SIGN_IN_STATEMENT } from './config.js?v=202612021714';
+import { supabase } from './supabase.js?v=202612021720';
+import { SIGN_IN_STATEMENT } from './config.js?v=202612021720';
 
 // ---------------------------------------------------------------------
 // EVM: EIP-6963 multi-wallet discovery (MetaMask, Rabby, Coinbase, Phantom EVM…)
@@ -177,10 +177,16 @@ export async function signInWithWallet(wallet) {
   // accepts "solana:mainnet". Chain ID is optional for both, so we omit it.
   const { provider } = wallet;
   let connected = null;
-  if (!provider.publicKey || provider.isConnected === false) connected = await provider.connect();
+  if (!provider.publicKey || provider.isConnected === false) {
+    try {
+      connected = await provider.connect();
+    } catch (err) {
+      throw walletError(wallet, err);
+    }
+  }
   const publicKey = provider.publicKey || connected?.publicKey;
   const address = publicKey?.toBase58?.() || (typeof publicKey === 'string' ? publicKey : null);
-  if (!address) throw new Error('The Solana wallet did not share an address. Unlock it and try again.');
+  if (!address) throw walletError(wallet, new Error('No account shared'));
 
   const message = siwsMessage({
     domain: window.location.host,
@@ -232,9 +238,11 @@ function walletError(wallet, err) {
   const msg = String(err?.message || err || '');
   if (isUserRejection(err)) return Object.assign(new Error('Request cancelled in the wallet.'), { code: 4001 });
   if (err?.code === -32002 || /already pending/i.test(msg)) return new Error(`${name} already has a request open: open the ${name} extension and finish or close it, then try again.`);
-  if (err?.code === -32603 || /unexpected error|missing or invalid|internal/i.test(msg)) {
+  if (err?.code === -32603 || err?.code === 4100 || /unexpected error|missing or invalid|internal|no account|unauthori[sz]ed|not (been )?authori[sz]ed|onboard|no wallet/i.test(msg)) {
+    // typical of a wallet extension that is installed but has no wallet yet
+    // (or is locked / has this network turned off): the app shows a setup guide
     const net = wallet.chain === 'evm' ? 'Ethereum' : 'Solana';
-    return new Error(`${name} could not complete the request. Unlock ${name}, check that ${net} is enabled in its settings, close other pending requests and try again.`);
+    return Object.assign(new Error(`${name} did not share an account. Create or unlock your wallet in ${name} (and enable ${net}), then try again.`), { needsSetup: true });
   }
   return err instanceof Error ? err : new Error(msg || `${name}: unknown error`);
 }
