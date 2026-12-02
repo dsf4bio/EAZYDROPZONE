@@ -290,6 +290,17 @@ export function createClient() {
         save(s);
         return { data: { ok: true, claimed: ok, amount: ok ? amount : 0, summary: summary(s, uid) }, error: null };
       }
+      if (name === 'edz_donation_intent') {
+        // same rounding as public.edz_donation_intent, with a fixed tag for the tests
+        const evm = args.p_chain === 'evm';
+        const step = evm ? 10n ** 13n : 1000n;
+        const units = BigInt(String(args.p_amount));
+        const base = ((units + step - 1n) / step) * step;
+        const amount = base + (evm ? 1234n * 10n ** 9n : 417n);
+        s.tables.donation_intents = (s.tables.donation_intents || []).concat({ user_id: uid, chain: args.p_chain, amount: amount.toString() });
+        save(s);
+        return { data: { id: s.tables.donation_intents.length, chain: args.p_chain, amount: amount.toString(), expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() }, error: null };
+      }
       if (name === 'edz_referral_info') { const d = referralInfo(s, uid); save(s); return { data: d, error: null }; }
       if (name === 'edz_apply_referral') {
         s.tables.referrals = s.tables.referrals || [];

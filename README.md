@@ -33,6 +33,7 @@ Il sito resta **statico** (HTML + JavaScript moderno, nessun build): si pubblica
    - `supabase/migrations/20261201j_x_account.sql` (account X collegato: +10, uno per dashboard; i post devono essere suoi)
    - `supabase/migrations/20261201k_x_optional.sql` (collegamento X facoltativo: i post si validano con il codice invito)
    - `supabase/migrations/20261201l_referral_on_create.sql` (bonus referral appena il nuovo utente crea la prima scheda, anche incompleta)
+   - `supabase/migrations/20261202m_donation_intents.sql` (importo esatto con cifre identificative: un hash copiato non vale)
 
    Oppure, in un colpo solo: `supabase/all_migrations.sql` (tutte, in ordine).
    Sono sicuri da rieseguire e mantengono utenti e progetti esistenti.
@@ -73,6 +74,9 @@ I punti sono calcolati **solo dal database** (`supabase/migrations/20261130c_edz
 - Deploy della funzione: `supabase functions deploy verify-share` oppure, dal pannello, Edge Functions → nuova funzione con nome esatto `verify-share` e il contenuto di `supabase/functions/verify-share/single-file.ts`.
 
 ## Donazioni (+1000 $EDZ)
+
+**Anti-furto di hash:** un hash di transazione è pubblico, quindi da solo non prova nulla. Prima di inviare, l'utente preme "Get my exact amount": il server gli assegna l'importo con cifre finali casuali (es. 0.002341234 ETH o 0.00100417 BTC), valido 48 ore. La donazione vale solo se arriva con quell'importo esatto e dopo la richiesta, oppure (solo ETH) se parte dal wallet di login verificato. I wallet "osservati" non contano come mittenti.
+
 
 Nella dashboard la sezione **Support EasyDropZone** mostra gli indirizzi BTC ed ETH con copia e QR code.
 - **ETH** (Ethereum, Base, Arbitrum, Optimism): dona con un clic dal wallet; la transazione viene verificata in automatico.

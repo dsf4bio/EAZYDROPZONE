@@ -6,6 +6,8 @@
 // lets the user claim +1000 $EDZ once per account (public.edz_claim).
 //
 // Deploy:  supabase functions deploy verify-donation
+// Proof of ownership: sent from the user's verified (login) wallet, or with the
+// exact amount of one of their donation intents (public.donation_intents).
 // Minimum: ~7 USD (live ETH/BTC price; 10% tolerance for price moves).
 // Optional secrets: DONATION_BTC, DONATION_EVM, MIN_DONATION_USD, MIN_DONATION_WEI,
 //   MIN_DONATION_SATS (fallbacks if no price), RPC_ETHEREUM, RPC_BASE, RPC_ARBITRUM, RPC_OPTIMISM, MEMPOOL_API
@@ -44,11 +46,19 @@ Deno.serve(async (req) => {
 
   let result;
   try {
+    // open donation intents of the user (exact amounts with identifying digits)
+    const { data: intents } = await admin.from('donation_intents')
+      .select('id, amount, created_at, expires_at')
+      .eq('user_id', user.id).eq('chain', chain === 'bitcoin' ? 'btc' : 'evm').is('used_tx', null)
+      .gte('created_at', new Date(Date.now() - 7 * 86400000).toISOString());
+    const open = (intents ?? []).map((i) => ({ ...i, amount: String(i.amount) }));
     if (chain === 'bitcoin') {
-      result = await verifyBtc(tx, cfg);
+      result = await verifyBtc(tx, open, cfg);
     } else {
-      const { data: wallets } = await admin.from('user_wallets').select('address').eq('user_id', user.id).eq('chain', 'evm');
-      result = await verifyEvm(chain, tx, (wallets ?? []).map((w) => w.address), cfg);
+      // only wallets PROVEN to be the user's (login signature), never "watch" wallets
+      const { data: wallets } = await admin.from('user_wallets').select('address')
+        .eq('user_id', user.id).eq('chain', 'evm').eq('verified', true);
+      result = await verifyEvm(chain, tx, { verifiedWallets: (wallets ?? []).map((w) => w.address), intents: open }, cfg);
     }
   } catch (err) {
     return json({ status: 'error', reason: 'chain_unreachable', detail: String(err) }, 502);
@@ -57,7 +67,7 @@ Deno.serve(async (req) => {
   if (result.status !== 'ok') return json(result, result.status === 'pending' ? 202 : 422);
 
   const { data, error } = await admin.rpc('edz_record_donation', {
-    p_user: user.id, p_chain: chain, p_tx: tx, p_amount: result.amount,
+    p_user: user.id, p_chain: chain, p_tx: tx, p_amount: result.amount, p_intent: result.intentId ?? null,
   });
   if (error) return json({ status: 'error', reason: 'db', detail: error.message }, 500);
   if (!data?.ok) return json({ status: 'invalid', reason: data?.reason ?? 'rejected' }, 409);
