@@ -4,9 +4,9 @@
 //   +10 $EDZ per post on X with your invite link, verified (max 2)
 // Everything is checked on the server (edz_apply_referral, edz_referral_info,
 // Edge Function verify-share).
-import { supabase } from './supabase.js?v=202612012001';
-import { el, icon, toast, copyText, setChildren } from './ui.js?v=202612012001';
-import { X_CONNECT_ENABLED } from './config.js?v=202612012001';
+import { supabase } from './supabase.js?v=202612021525';
+import { el, icon, toast, copyText, setChildren } from './ui.js?v=202612021525';
+import { X_CONNECT_ENABLED } from './config.js?v=202612021525';
 
 const SITE = 'https://easydropzone.com';
 const REF_KEY = 'edz:ref';

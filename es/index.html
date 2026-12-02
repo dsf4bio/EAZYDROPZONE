@@ -64,8 +64,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=202612012001" />
-  <link rel="stylesheet" href="/assets/css/landing.css?v=202612012001" />
+  <link rel="stylesheet" href="/assets/css/app.css?v=202612021522" />
+  <link rel="stylesheet" href="/assets/css/landing.css?v=202612021522" />
   <script type="importmap">
     {
       "imports": {
@@ -169,7 +169,7 @@
         "@id": "https://easydropzone.com/es#app"
       },
       "primaryImageOfPage": "https://easydropzone.com/og-image.png",
-      "dateModified": "2026-12-01"
+      "dateModified": "2026-12-02"
     },
     {
       "@type": "FAQPage",
@@ -286,6 +286,7 @@
           <span class="btn-shine" aria-hidden="true"></span>
           <span class="btn-label">Conectar wallet</span>
         </button>
+        <p class="trust"><span aria-hidden="true">🔒</span> El acceso es una firma gratuita: sin transacciones ni aprobaciones de tokens.</p>
 
         <div class="chips">
           <span class="pill"><span class="coin-dot eth" aria-hidden="true">Ξ</span>EVM</span>
@@ -295,39 +296,27 @@
         </div>
       </section>
 
-      <!-- decorative live "claim" card -->
+      <!-- decorative preview of the dashboard (no real data) -->
       <section class="showcase" aria-hidden="true">
-        <div class="claim-card" id="claim-card">
-          <div class="cc-head">
-            <span class="cc-proj"><span class="cc-logo" id="cc-logo"></span>EDZ Season 1</span>
-            <span class="cc-live"><span class="live-dot"></span>Live</span>
+        <div class="board-card" id="board-card">
+          <div class="bc-head">
+            <span class="bc-title"><span class="cc-logo" id="cc-logo"></span>My airdrop board</span>
+            <span class="bc-today"><b id="bc-done">1</b>/5 today</span>
           </div>
 
-          <div class="cc-label">Your $EDZ points</div>
-          <div class="cc-amount"><span id="cc-counter">0.00</span><span class="cc-sym">$EDZ</span></div>
-          <div class="cc-usd">+<span id="cc-usd">0</span> today</div>
+          <div class="bc-progress"><span id="bc-bar"></span></div>
 
-          <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="#00ffe0" stop-opacity="0.45" />
-                <stop offset="100%" stop-color="#00ffe0" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <path class="spark-area" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6 L300 80 L0 80 Z" fill="url(#sg)" />
-            <path class="spark-line" d="M0 70 C25 66 40 60 60 62 S95 48 115 50 S150 30 170 36 S205 22 225 18 S265 14 300 6" fill="none" stroke="#00ffe0" stroke-width="2.5" />
-            <circle class="spark-dot" cx="300" cy="6" r="4" fill="#00ffe0" />
-          </svg>
+          <ul class="bc-tasks" id="bc-tasks">
+            <li class="done"><i></i><span><b>Daily swap</b><small>Lighter · daily</small></span><em class="tag">Daily</em></li>
+            <li><i></i><span><b>Bridge to Base</b><small>Base · once</small></span><em class="tag">Once</em></li>
+            <li><i></i><span><b>Vote on proposal</b><small>Jupiter · weekly</small></span><em class="tag">Weekly</em></li>
+            <li><i></i><span><b>Check in</b><small>Linea · daily</small></span><em class="tag">Daily</em></li>
+            <li><i></i><span><b>Follow on X</b><small>Monad · once</small></span><em class="tag">Once</em></li>
+          </ul>
 
-          <div class="cc-stats">
-            <div><small>Level</small><b>7 · Legend</b></div>
-            <div><small>Rank</small><b>Top 3%</b></div>
-            <div><small>Streak</small><b id="cc-countdown">42 days</b></div>
-          </div>
-
-          <div class="cc-claim">
-            <span class="claim-btn" id="claim-btn"><span class="btn-shine"></span><span class="claim-coin" aria-hidden="true">E</span>Earn $EDZ</span>
-            <span class="claim-ring"></span>
+          <div class="bc-foot">
+            <div class="bc-next"><small>Next deadline</small><b>Snapshot · Linea · in 2d</b></div>
+            <div class="bc-points"><small>Points</small><b><span id="bc-pts">1,248</span> <i>$EDZ</i></b></div>
           </div>
 
           <div class="feed" id="feed"></div>
@@ -400,14 +389,15 @@
     <div class="foot-row">
       <span>© <span id="year"></span> EasyDropZone</span>
       <span>No es asesoramiento financiero. Verifica siempre los enlaces de claim en los canales oficiales.</span>
+      <a href="https://github.com/dsf4bio/EAZYDROPZONE" rel="noopener" target="_blank">Código abierto</a>
     </div>
   </footer>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/assets/js/login.js?v=202612012001"></script>
-  <script src="/assets/js/landing-fx.js?v=202612012001" defer></script>
-  <script type="module" src="/assets/js/landing-3d.js?v=202612012001"></script>
-  <script type="module" src="/assets/js/lang.js?v=202612012001"></script>
+  <script type="module" src="/assets/js/login.js?v=202612021522"></script>
+  <script src="/assets/js/landing-fx.js?v=202612021522" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js?v=202612021522"></script>
+  <script type="module" src="/assets/js/lang.js?v=202612021522"></script>
 </body>
 </html>

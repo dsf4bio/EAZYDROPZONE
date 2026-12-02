@@ -1,5 +1,5 @@
-// Landing page 2D details: small parachute icons and the live claim card
-// (counter, earn bursts). The 3D scene is in landing-3d.js.
+// Landing page 2D details: small parachute icons and the dashboard preview
+// (tasks ticked one by one). The 3D scene is in landing-3d.js.
 // Purely decorative. All markup here is static (no user data).
 (function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,79 +85,46 @@
   if (ccLogo) ccLogo.innerHTML = chuteSVG('gift');
 
   // ---------------------------------------------------------------
-  // Claim card
+  // Dashboard preview: tasks get ticked one by one, progress and points
+  // grow a little. Decorative only.
   // ---------------------------------------------------------------
-  const counter = document.getElementById('cc-counter');
-  const usd = document.getElementById('cc-usd');
-  const points = document.getElementById('cc-points');
-  const claimBtn = document.getElementById('claim-btn');
+  const tasks = Array.from(document.querySelectorAll('#bc-tasks li'));
+  const doneEl = document.getElementById('bc-done');
+  const bar = document.getElementById('bc-bar');
+  const ptsEl = document.getElementById('bc-pts');
   const feed = document.getElementById('feed');
-  const TARGET = 73687.78;
-  const fmt = (n, d = 2) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-  let amount = 0;
-  let pts = 125400;
+  let pts = 1248;
 
-  function show() {
-    if (counter) counter.textContent = fmt(amount);
-    if (usd) usd.textContent = fmt(Math.min(amount, 248), 0);
+  function paint() {
+    const done = tasks.filter((t) => t.classList.contains('done')).length;
+    if (doneEl) doneEl.textContent = String(done);
+    if (bar) bar.style.width = `${(done / Math.max(1, tasks.length)) * 100}%`;
+    if (ptsEl) ptsEl.textContent = pts.toLocaleString('en-US');
   }
 
-  function countUp() {
-    const start = performance.now();
-    const ms = 2600;
-    const step = (t) => {
-      const k = Math.min(1, (t - start) / ms);
-      amount = TARGET * (1 - Math.pow(1 - k, 3));
-      show();
-      if (k < 1) requestAnimationFrame(step);
-      else { amount = TARGET; show(); afterCount(); }
-    };
-    requestAnimationFrame(step);
-  }
-
-  function afterCount() {
-    if (reduced) return;
-    setInterval(() => {
-      if (document.hidden) return;
-      amount += rand(0.4, 3.6);
-      pts += Math.round(rand(5, 60));
-      show();
-      if (points) points.textContent = pts.toLocaleString('en-US');
-    }, 2200);
-    setTimeout(claimPop, 900);
-    setInterval(() => { if (!document.hidden) claimPop(); }, 4800);
-  }
-
-  function claimPop() {
-    if (!claimBtn) return;
-    claimBtn.classList.remove('pop');
-    void claimBtn.offsetWidth;
-    claimBtn.classList.add('pop');
-    const box = claimBtn.parentElement;
-    for (let i = 0; i < 12; i++) {
-      const b = document.createElement('span');
-      b.className = 'burst';
-      const ang = rand(-Math.PI * 0.95, -Math.PI * 0.05);
-      const dist = rand(70, 150);
-      b.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
-      b.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
-      b.style.setProperty('--rot', `${rand(-360, 360)}deg`);
-      b.style.animationDelay = `${rand(0, 0.12)}s`;
-      const [sym, c] = pick([['E', 'drop'], ['E', 'drop'], ['E', 'drop'], ['Ξ', 'eth'], ['◎', 'sol']]);
-      b.innerHTML = `<i class="coin ${c}">${sym}</i>`;
-      b.addEventListener('animationend', () => b.remove());
-      box.appendChild(b);
+  function tickNext() {
+    const next = tasks.find((t) => !t.classList.contains('done'));
+    if (!next) {
+      // new day: start again
+      tasks.forEach((t, i) => t.classList.toggle('done', i === 0));
+      paint();
+      return;
     }
+    next.classList.add('done', 'just');
+    setTimeout(() => next.classList.remove('just'), 900);
+    pts += 1;
+    paint();
     if (feed) {
       const item = document.createElement('span');
       item.className = 'feed-item';
-      item.textContent = `+${pick([1, 2, 3, 10, 25])} $EDZ earned`;
+      item.textContent = `✓ ${next.querySelector('b')?.textContent || 'Task'} done`;
       item.addEventListener('animationend', () => item.remove());
       feed.appendChild(item);
     }
   }
 
-  if (reduced) { amount = TARGET; show(); } else setTimeout(countUp, 500);
+  paint();
+  if (!reduced) setInterval(() => { if (!document.hidden) tickNext(); }, 2600);
 
   // reveal sections on scroll
   const sections = document.querySelectorAll('.reveal');

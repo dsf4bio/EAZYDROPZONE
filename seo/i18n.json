@@ -100,7 +100,9 @@
       "disclaimer": "Not financial advice. Always verify claim links on official channels.",
       "langLabel": "Language",
       "bannerText": "This page is available in English.",
-      "bannerCta": "Switch to English"
+      "bannerCta": "Switch to English",
+      "trust": "Login is a free signature: no transactions, no token approvals.",
+      "openSource": "Open source"
     },
     "it": {
       "name": "Italiano",
@@ -193,7 +195,9 @@
       "disclaimer": "Non è un consiglio finanziario. Verifica sempre i link di claim sui canali ufficiali.",
       "langLabel": "Lingua",
       "bannerText": "Questa pagina è disponibile in italiano.",
-      "bannerCta": "Passa all'italiano"
+      "bannerCta": "Passa all'italiano",
+      "trust": "L'accesso è una firma gratuita: nessuna transazione, nessuna approvazione di token.",
+      "openSource": "Codice aperto"
     },
     "es": {
       "name": "Español",
@@ -286,7 +290,9 @@
       "disclaimer": "No es asesoramiento financiero. Verifica siempre los enlaces de claim en los canales oficiales.",
       "langLabel": "Idioma",
       "bannerText": "Esta página está disponible en español.",
-      "bannerCta": "Cambiar a español"
+      "bannerCta": "Cambiar a español",
+      "trust": "El acceso es una firma gratuita: sin transacciones ni aprobaciones de tokens.",
+      "openSource": "Código abierto"
     },
     "pt": {
       "name": "Português",
@@ -379,7 +385,9 @@
       "disclaimer": "Não é recomendação financeira. Confira sempre os links de claim nos canais oficiais.",
       "langLabel": "Idioma",
       "bannerText": "Esta página está disponível em português.",
-      "bannerCta": "Mudar para português"
+      "bannerCta": "Mudar para português",
+      "trust": "O login é uma assinatura gratuita: sem transações nem aprovações de tokens.",
+      "openSource": "Código aberto"
     },
     "fr": {
       "name": "Français",
@@ -472,7 +480,9 @@
       "disclaimer": "Ceci n'est pas un conseil financier. Vérifiez toujours les liens de claim sur les canaux officiels.",
       "langLabel": "Langue",
       "bannerText": "Cette page est disponible en français.",
-      "bannerCta": "Passer en français"
+      "bannerCta": "Passer en français",
+      "trust": "La connexion est une signature gratuite : aucune transaction, aucune approbation de jetons.",
+      "openSource": "Open source"
     },
     "de": {
       "name": "Deutsch",
@@ -565,7 +575,9 @@
       "disclaimer": "Keine Finanzberatung. Prüfe Claim Links immer über offizielle Kanäle.",
       "langLabel": "Sprache",
       "bannerText": "Diese Seite gibt es auch auf Deutsch.",
-      "bannerCta": "Auf Deutsch wechseln"
+      "bannerCta": "Auf Deutsch wechseln",
+      "trust": "Der Login ist eine kostenlose Signatur: keine Transaktionen, keine Token-Freigaben.",
+      "openSource": "Open Source"
     },
     "tr": {
       "name": "Türkçe",
@@ -658,7 +670,9 @@
       "disclaimer": "Yatırım tavsiyesi değildir. Claim linklerini her zaman resmi kanallardan doğrula.",
       "langLabel": "Dil",
       "bannerText": "Bu sayfa Türkçe olarak da mevcut.",
-      "bannerCta": "Türkçeye geç"
+      "bannerCta": "Türkçeye geç",
+      "trust": "Giriş ücretsiz bir imzadır: işlem yok, token onayı yok.",
+      "openSource": "Açık kaynak"
     },
     "ru": {
       "name": "Русский",
@@ -751,7 +765,9 @@
       "disclaimer": "Не является финансовым советом. Всегда проверяйте ссылки на клейм в официальных каналах.",
       "langLabel": "Язык",
       "bannerText": "Эта страница доступна на русском языке.",
-      "bannerCta": "Перейти на русский"
+      "bannerCta": "Перейти на русский",
+      "trust": "Вход — это бесплатная подпись: никаких транзакций и одобрений токенов.",
+      "openSource": "Открытый код"
     },
     "zh": {
       "name": "中文",
@@ -844,7 +860,9 @@
       "disclaimer": "不构成投资建议。请始终通过官方渠道核实领取链接。",
       "langLabel": "语言",
       "bannerText": "本页面提供中文版本。",
-      "bannerCta": "切换到中文"
+      "bannerCta": "切换到中文",
+      "trust": "登录只需一次免费签名：不发起交易，不授权代币。",
+      "openSource": "开源"
     },
     "ko": {
       "name": "한국어",
@@ -937,7 +955,9 @@
       "disclaimer": "투자 조언이 아닙니다. 클레임 링크는 항상 공식 채널에서 확인하세요.",
       "langLabel": "언어",
       "bannerText": "이 페이지는 한국어로도 제공됩니다.",
-      "bannerCta": "한국어로 보기"
+      "bannerCta": "한국어로 보기",
+      "trust": "로그인은 무료 서명일 뿐입니다: 거래도, 토큰 승인도 없습니다.",
+      "openSource": "오픈 소스"
     },
     "ja": {
       "name": "日本語",
@@ -1030,7 +1050,9 @@
       "disclaimer": "投資助言ではありません。クレームのリンクは必ず公式チャンネルで確認してください。",
       "langLabel": "言語",
       "bannerText": "このページは日本語でもご覧いただけます。",
-      "bannerCta": "日本語に切り替える"
+      "bannerCta": "日本語に切り替える",
+      "trust": "ログインは無料の署名だけ：取引もトークン承認もありません。",
+      "openSource": "オープンソース"
     },
     "vi": {
       "name": "Tiếng Việt",
@@ -1123,7 +1145,9 @@
       "disclaimer": "Không phải lời khuyên tài chính. Luôn kiểm tra liên kết claim trên kênh chính thức.",
       "langLabel": "Ngôn ngữ",
       "bannerText": "Trang này có phiên bản tiếng Việt.",
-      "bannerCta": "Chuyển sang tiếng Việt"
+      "bannerCta": "Chuyển sang tiếng Việt",
+      "trust": "Đăng nhập chỉ là một chữ ký miễn phí: không giao dịch, không phê duyệt token.",
+      "openSource": "Mã nguồn mở"
     },
     "id": {
       "name": "Bahasa Indonesia",
@@ -1216,7 +1240,9 @@
       "disclaimer": "Bukan nasihat keuangan. Selalu verifikasi tautan klaim di kanal resmi.",
       "langLabel": "Bahasa",
       "bannerText": "Halaman ini tersedia dalam Bahasa Indonesia.",
-      "bannerCta": "Ganti ke Bahasa Indonesia"
+      "bannerCta": "Ganti ke Bahasa Indonesia",
+      "trust": "Login hanya tanda tangan gratis: tanpa transaksi, tanpa persetujuan token.",
+      "openSource": "Sumber terbuka"
     }
   }
 }
