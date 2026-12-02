@@ -391,41 +391,30 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.locator('.tile-btc').getByRole('button', { name: 'QR code' }).click();
   check('QR code rendered', (await page.locator('.tile-btc .qr svg path').count()) === 1);
   await page.screenshot({ path: path.join(OUT, '06c-support.png'), fullPage: false });
-  // wallet stuck on a testnet (Sepolia): nothing is sent
-  await page.evaluate(() => { window.__stuckOnSepolia = true; sessionStorage.removeItem('lastTx'); });
-  await page.getByRole('button', { name: 'Donate ETH' }).click();
-  await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
-  await page.click('.donate-send');
-  await page.waitForSelector('.toast.error >> text=testnets', { timeout: 5000 }).catch(() => {});
-  check('testnet (Sepolia): donation blocked, no transaction sent', (await page.locator('.toast.error', { hasText: 'not on Base mainnet' }).count()) > 0
-    && !(await page.evaluate(() => sessionStorage.getItem('lastTx'))));
-  await page.evaluate(() => { window.__stuckOnSepolia = false; });
-  await page.keyboard.press('Escape');
   const beforeDonation = await edzValue();
+  await page.evaluate(() => sessionStorage.setItem('calls', ''));
   await page.getByRole('button', { name: 'Donate ETH' }).click();
   await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
-  check('ETH form: default $25 converted at the live price', /0\.008334 ETH/.test(await page.textContent('.modal .amount-info')) && /\$25/.test(await page.textContent('.donate-send')) === false
-    && (await page.textContent('.donate-send')).includes('0.008334 ETH'), await page.textContent('.modal .amount-info'));
-  check('donation uses the connected wallet: no wallet menu, "From MetaMask 0xAbCd…Ef01"', (await page.locator('.modal select[aria-label="Wallet"]').count()) === 0
-    && /MetaMask/.test(await page.textContent('.modal .donate-from')) && /0xAbCd…Ef01/i.test(await page.textContent('.modal .donate-from')),
-    await page.textContent('.modal .donate-from').catch(() => 'no From row'));
+  check('ETH form: default $25 converted at the live price, "Send exactly 0.008334 ETH on Base"', /0\.008334 ETH/.test(await page.textContent('.modal .amount-info'))
+    && /Send exactly\s*0\.008334 ETH\s*on Base/.test(await page.textContent('.modal .btc-send')), await page.textContent('.modal .btc-send'));
+  check('ETH form: address and QR to send from your own wallet', (await page.textContent('.modal .addr-full')) === '0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b'
+    && (await page.locator('.modal .qr-box svg').count()) === 1);
   await page.fill('.modal .amount-input', '5');
-  check('below $7 is refused', (await page.locator('.donate-send').isDisabled()) && /Minimum \$7/.test(await page.textContent('.modal .amount-info')));
+  check('below $7 is refused', /Minimum \$7/.test(await page.textContent('.modal .amount-info')) && (await page.textContent('.modal .btc-send')) === '');
   await page.fill('.modal .amount-input', '250000');
   check('support note shows the limits in ETH and BTC, not USD', /from 0\.0024 to 66 ETH, or 0\.00007 to 2 BTC/.test(await page.textContent('#support .support-note'))
     && !/\$/.test((await page.textContent('#support .support-note')).replace('$EDZ', '')), await page.textContent('#support .support-note'));
-  check('above $200,000 is refused', (await page.locator('.donate-send').isDisabled()) && /Maximum \$200,000/.test(await page.textContent('.modal .amount-info')));
+  check('above $200,000 is refused', /Maximum \$200,000/.test(await page.textContent('.modal .amount-info')));
   await page.locator('.modal .seg-btn', { hasText: 'ETH' }).click();
   await page.fill('.modal .amount-input', '0.01');
-  check('amount typed in ETH shows the USD value', /\$30/.test(await page.textContent('.modal .amount-info')) && !(await page.locator('.donate-send').isDisabled()));
+  check('amount typed in ETH shows the USD value', /\$30/.test(await page.textContent('.modal .amount-info')));
   await page.locator('.modal .seg-btn', { hasText: 'USD' }).click();
   await page.fill('.modal .amount-input', '7');
+  await page.locator('.modal .chip', { hasText: 'Arbitrum' }).click();
+  check('$7 = 0.002334 ETH (rounded up) on the chosen network', /0\.002334 ETH\s*on Arbitrum/.test(await page.textContent('.modal .btc-send')));
   await page.screenshot({ path: path.join(OUT, '06d-donate-eth.png') });
-  await page.click('.donate-send');
-  await page.waitForFunction(() => sessionStorage.getItem('lastTx'));
-  const sentTx = JSON.parse(await page.evaluate(() => sessionStorage.getItem('lastTx')));
-  check('$7 sends 0.002334 ETH (rounded up) from the login wallet to the donation address', BigInt(sentTx.value) === 2334000000000000n && sentTx.to === '0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b'
-    && sentTx.from.toLowerCase() === '0xabcdef0123456789abcdef0123456789abcdef01', JSON.stringify(sentTx));
+  await page.fill('.modal input.mono', '0x' + 'cd'.repeat(32));
+  await page.click('.modal .donate-verify');
   await page.waitForSelector('.modal .claim-box', { timeout: 8000 }).catch(() => {});
   check('donation verified: support claim dialog opens, points not yet added', (await page.locator('.modal .claim-box').count()) === 1 && (await edzValue()) === beforeDonation);
   await page.keyboard.press('Escape');
@@ -433,14 +422,14 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('#support .support-badge.claim');
   await page.click('.modal .claim-btn');
   await page.waitForSelector('.support-badge.done', { timeout: 8000 }).catch(() => {});
+  check('the site never asked the wallet for a transaction or a network switch', !/eth_sendTransaction|wallet_switchEthereumChain|wallet_addEthereumChain/.test(await page.evaluate(() => sessionStorage.getItem('calls') || '')));
   check('support claim: +1000 $EDZ and thank-you badge', await waitEdz(beforeDonation + 1000) && (await page.locator('.support-badge.done').count()) === 1, `${beforeDonation} -> ${await edzValue()}`);
   await page.waitForSelector('.claim-box', { state: 'detached', timeout: 5000 }).catch(() => {});
   // function missing on the server (e.g. deployed with another name) -> clear message
   await page.evaluate(() => { window.__mockFunctionMissing = true; });
   await page.getByRole('button', { name: 'Donate ETH' }).click();
-  await page.locator('.modal details.more summary').click();
   await page.fill('.modal input.mono', '0x' + 'ef'.repeat(32));
-  await page.locator('.modal').getByRole('button', { name: 'Verify', exact: true }).click();
+  await page.click('.modal .donate-verify');
   await page.waitForSelector('.toast.error >> text=verify-donation', { timeout: 5000 }).catch(() => {});
   check('missing Edge Function: message names "verify-donation"', (await page.locator('.toast.error', { hasText: 'named exactly "verify-donation"' }).count()) > 0);
   await page.evaluate(() => { window.__mockFunctionMissing = false; });
