@@ -1,6 +1,6 @@
 // Wallet discovery + Sign in with Web3 (Ethereum / EVM and Solana).
-import { supabase } from './supabase.js?v=202612021525';
-import { SIGN_IN_STATEMENT } from './config.js?v=202612021525';
+import { supabase } from './supabase.js?v=202612021538';
+import { SIGN_IN_STATEMENT } from './config.js?v=202612021538';
 
 // ---------------------------------------------------------------------
 // EVM: EIP-6963 multi-wallet discovery (MetaMask, Rabby, Coinbase, Phantom EVM…)
@@ -219,33 +219,6 @@ export async function watchAccountChanges(login, onChange) {
 const usedKey = (address) => `edz:login-wallet:${String(address).toLowerCase()}`;
 export function rememberLoginWallet(address, walletId) {
   try { localStorage.setItem(usedKey(address), walletId); } catch { /* private mode */ }
-}
-
-/**
- * The EVM wallet the dashboard is connected with: the injected wallet that
- * exposes the login address. Returns { wallet, address } or null.
- * interactive=true may open one popup in the wallet used to log in.
- */
-export async function findConnectedEvmWallet(address, { interactive = false } = {}) {
-  if (!address) return null;
-  const same = (a) => String(a || '').toLowerCase() === address.toLowerCase();
-  const wallets = getEvmWallets();
-  for (const w of wallets) {
-    try {
-      const accounts = await w.provider.request({ method: 'eth_accounts' });
-      if ((accounts || []).some(same)) return { wallet: w, address };
-    } catch { /* next */ }
-  }
-  if (!interactive) return null;
-  let id = null;
-  try { id = localStorage.getItem(usedKey(address)); } catch { /* private mode */ }
-  const w = wallets.find((x) => x.id === id) || (wallets.length === 1 ? wallets[0] : null);
-  if (!w) return null;
-  const accounts = await w.provider.request({ method: 'eth_requestAccounts' });
-  if (!(accounts || []).some(same)) {
-    throw new Error(`Switch ${w.name} to the account you are logged in with (${address.slice(0, 6)}…${address.slice(-4)}).`);
-  }
-  return { wallet: w, address };
 }
 
 /** Lets the user pick the account in the wallet (MetaMask & co.). Ignored if unsupported. */

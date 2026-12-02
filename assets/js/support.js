@@ -1,9 +1,8 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +1000 $EDZ once.
-import { supabase } from './supabase.js?v=202612021525';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021525';
-import { findConnectedEvmWallet } from './wallets.js?v=202612021525';
-import { claimableOf, openClaim } from './edz.js?v=202612021525';
+import { supabase } from './supabase.js?v=202612021538';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021538';
+import { claimableOf, openClaim } from './edz.js?v=202612021538';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -18,10 +17,10 @@ export const SUPPORT_BONUS = 1000; // $EDZ, once per account (public.edz_claim)
 const fmtUsd = (n) => `$${Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 1000 ? 2 : 0 })}`;
 
 const NETWORKS = {
-  ethereum: { label: 'Ethereum', chainId: '0x1' },
-  base: { label: 'Base', chainId: '0x2105', add: { chainName: 'Base', rpcUrls: ['https://mainnet.base.org'], blockExplorerUrls: ['https://basescan.org'] } },
-  arbitrum: { label: 'Arbitrum', chainId: '0xa4b1', add: { chainName: 'Arbitrum One', rpcUrls: ['https://arb1.arbitrum.io/rpc'], blockExplorerUrls: ['https://arbiscan.io'] } },
-  optimism: { label: 'Optimism', chainId: '0xa', add: { chainName: 'OP Mainnet', rpcUrls: ['https://mainnet.optimism.io'], blockExplorerUrls: ['https://optimistic.etherscan.io'] } },
+  base: { label: 'Base' },
+  ethereum: { label: 'Ethereum' },
+  arbitrum: { label: 'Arbitrum' },
+  optimism: { label: 'Optimism' },
 };
 
 const REASONS = {
@@ -319,34 +318,31 @@ function amountField(asset, onChange) {
 }
 
 // ---------------------------------------------------------------------
-// ETH: one click from the wallet (or paste a hash)
+// ETH: address / QR, the user sends from their own wallet, then pastes the
+// transaction hash. The site never asks the wallet for a transaction or a
+// network switch: the only wallet request of EasyDropZone is the login
+// signature (wallet security scanners treat "switch chain + send to a fixed
+// address" as a drainer pattern).
 // ---------------------------------------------------------------------
 function openEth() {
-  // the donation is sent from the wallet the dashboard is connected with
-  const login = ctx.getState().loginWallet;
-  const evmLogin = login?.chain === 'evm' ? login.address : null;
   let network = 'base';
   let busy = false;
 
   const status = el('p', { class: 'donate-status', role: 'status' });
   const netRow = el('div', { class: 'chips' });
-  const fromName = el('span', { class: 'from-name' }, evmLogin ? 'Connected wallet' : '');
-  const fromRow = evmLogin
-    ? el('div', { class: 'donate-from' },
-      el('span', { class: 'tile-label' }, 'From'),
-      icon('wallet', 14),
-      fromName,
-      el('span', { class: 'mono' }, shortAddress(evmLogin)))
-    : el('p', { class: 'muted' }, 'Your dashboard is connected with a Solana wallet: send ETH manually and verify the hash below, or donate BTC.');
-  if (evmLogin) {
-    findConnectedEvmWallet(evmLogin).then((f) => { if (f) fromName.textContent = f.wallet.name; }).catch(() => {});
-  }
-  const sendBtn = el('button', { class: 'btn btn-primary donate-send', type: 'button' });
+  const sendLine = el('div', { class: 'btc-send' });
+  const qrBox = el('div', { class: 'qr-box' }, qr(DONATION.evm, 164));
+  const hashIn = el('input', { class: 'input mono', placeholder: '0x… transaction hash', spellcheck: 'false', 'aria-label': 'Transaction hash' });
   let amount = null;
+
   const drawSend = () => {
     const a = amount ? amount.get() : { valid: false };
-    sendBtn.disabled = busy || !a.valid;
-    sendBtn.replaceChildren(icon('wallet', 16), a.valid ? `Donate ${a.crypto} ETH on ${NETWORKS[network].label}` : 'Donate');
+    sendLine.replaceChildren(...(a.valid ? [
+      el('span', { class: 'tile-label' }, 'Send exactly'),
+      el('b', { class: 'mono' }, `${a.crypto} ETH`),
+      el('span', { class: 'tile-label' }, `on ${NETWORKS[network].label}`),
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Copy amount', onclick: () => copyText(a.crypto) }, icon('copy', 14)),
+    ] : []));
   };
   amount = amountField('ETH', () => drawSend());
 
@@ -358,86 +354,35 @@ function openEth() {
   };
   drawChips();
 
-  const hashIn = el('input', { class: 'input mono', placeholder: '0x… transaction hash', spellcheck: 'false' });
-  const hashNet = el('select', { class: 'input', 'aria-label': 'Network' },
-    Object.entries(NETWORKS).map(([id, n]) => el('option', { value: id }, n.label)));
-
   const close = openModal({
     title: 'Donate ETH',
     body: [
-      el('div', { class: 'donate-to' }, coin('eth'), el('div', {},
-        el('span', { class: 'tile-label' }, 'To'), el('span', { class: 'mono' }, shortAddress(DONATION.evm)))),
-      el('div', { class: 'field' }, el('label', {}, 'Network'), netRow, el('span', { class: 'hint' }, 'Mainnet only (no testnets). Base, Arbitrum and Optimism have the lowest fees.')),
+      el('div', { class: 'field' }, el('label', {}, 'Network'), netRow,
+        el('span', { class: 'hint' }, 'Mainnet only (no testnets). Base, Arbitrum and Optimism have the lowest fees.')),
       amount.node,
-      fromRow,
-      evmLogin ? sendBtn : null,
+      el('div', { class: 'btc-pay' },
+        qrBox,
+        el('div', { class: 'btc-info' },
+          el('div', { class: 'donate-to' }, coin('eth'), el('span', { class: 'tile-label' }, 'Donation address (Ethereum & L2s)')),
+          el('span', { class: 'mono addr-full' }, DONATION.evm),
+          sendLine,
+          el('div', { class: 'tile-actions' },
+            el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(DONATION.evm) }, icon('copy', 14), 'Copy address')))),
+      el('div', { class: 'field' }, el('label', {}, 'After sending, paste the transaction hash'), hashIn,
+        el('span', { class: 'hint' }, 'Send it from a wallet linked to your account (your login wallet is). Verified on-chain.')),
       status,
-      el('details', { class: 'more' },
-        el('summary', {}, 'Already sent it? Verify a transaction'),
-        el('div', { class: 'more-body' },
-          el('div', { class: 'grid-2' }, hashNet, hashIn),
-          el('button', {
-            class: 'btn', type: 'button',
-            onclick: async () => {
-              if (busy) return;
-              busy = true;
-              status.textContent = 'Checking the transaction…';
-              const r = await verifyLoop(hashNet.value, hashIn.value.trim(), (t) => { status.textContent = t; });
-              busy = false;
-              if (!(await finish(r, close))) status.textContent = '';
-            },
-          }, 'Verify'))),
     ],
-  });
-
-  sendBtn.addEventListener('click', async () => {
-    const chosen = amount.get();
-    if (busy || !chosen.valid) return;
-    busy = true;
-    sendBtn.disabled = true;
-    try {
-      status.textContent = 'Confirm in your wallet…';
-      const found = await findConnectedEvmWallet(evmLogin, { interactive: true });
-      if (!found) throw new Error(`Open the wallet you logged in with (${shortAddress(evmLogin)}) and try again.`);
-      const { provider } = found.wallet;
-      const from = found.address;
-      fromName.textContent = found.wallet.name;
-      // the sender must be linked to the account for the bonus (the login wallet always is)
-      const st = ctx.getState();
-      if (!st.wallets.some((w) => w.chain === 'evm' && w.address.toLowerCase() === from.toLowerCase())) {
-        await ctx.addWallet({ chain: 'evm', address: from, label: 'Donation wallet' });
-      }
-      const net = NETWORKS[network];
-      try {
-        await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: net.chainId }] });
-      } catch (err) {
-        const code = err?.code ?? err?.data?.originalError?.code;
-        if ((code === 4902 || /unrecognized chain|not been added|unknown chain/i.test(err?.message || '')) && net.add) {
-          await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: net.chainId, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, ...net.add }] });
-        } else throw err;
-      }
-      // never send on a testnet: the wallet must really be on this mainnet now
-      const active = String(await provider.request({ method: 'eth_chainId' })).toLowerCase();
-      if (BigInt(active) !== BigInt(net.chainId)) {
-        throw new Error(`Your wallet is not on ${net.label} mainnet. Switch network in the wallet: testnets like Sepolia are not accepted.`);
-      }
-      const wei = toUnits(chosen.crypto, 18);
-      const hash = await provider.request({ method: 'eth_sendTransaction', params: [{ from, to: DONATION.evm, value: `0x${wei.toString(16)}` }] });
-      status.textContent = 'Sent! Verifying on-chain…';
-      const r = await verifyLoop(network, hash, (t) => { status.textContent = t; });
-      if (!(await finish(r, close))) {
-        status.textContent = `Transaction: ${shortAddress(hash)}. You can verify it again later from this window.`;
-        hashIn.value = hash;
-        hashNet.value = network;
-      }
-    } catch (err) {
-      console.warn(err);
-      status.textContent = '';
-      toast(friendlyError(err), 'error', 7000);
-    } finally {
-      busy = false;
-      drawSend();
-    }
+    footer: el('div', { class: 'right' }, el('button', {
+      class: 'btn btn-primary donate-verify', type: 'button',
+      onclick: async () => {
+        if (busy) return;
+        busy = true;
+        status.textContent = 'Checking the transaction…';
+        const r = await verifyLoop(network, hashIn.value.trim(), (t) => { status.textContent = t; });
+        busy = false;
+        if (!(await finish(r, close))) status.textContent = '';
+      },
+    }, 'Verify donation')),
   });
 }
 
