@@ -1,6 +1,6 @@
 // Getting started checklist, "how the to-do list works" help and calendar export.
-import { el, icon, openModal, setChildren } from './ui.js?v=202612022142';
-import { isDone } from './tasks.js?v=202612022142';
+import { el, icon, openModal, setChildren } from './ui.js?v=202612022152';
+import { isDone } from './tasks.js?v=202612022152';
 
 // Hide / Show only lasts until the page is reloaded: every time the dashboard
 // opens the guide is expanded again.

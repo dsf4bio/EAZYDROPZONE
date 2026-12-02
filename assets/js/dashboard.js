@@ -1,18 +1,18 @@
-import { supabase } from './supabase.js?v=202612022142';
-import { LOGIN_PAGE } from './config.js?v=202612022142';
+import { supabase } from './supabase.js?v=202612022152';
+import { LOGIN_PAGE } from './config.js?v=202612022152';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612022142';
-import * as db from './data.js?v=202612022142';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612022142';
-import { initInvite } from './invite.js?v=202612022142';
-import { renderGuide, openTodayHelp } from './guide.js?v=202612022142';
-import { initSupport } from './support.js?v=202612022142';
+} from './ui.js?v=202612022152';
+import * as db from './data.js?v=202612022152';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612022152';
+import { initInvite } from './invite.js?v=202612022152';
+import { renderGuide, openTodayHelp } from './guide.js?v=202612022152';
+import { initSupport } from './support.js?v=202612022152';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612022142';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612022142';
+} from './tasks.js?v=202612022152';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612022152';
 
 // ---------------------------------------------------------------------
 // Config
@@ -668,26 +668,75 @@ function dynamicList({ values, max, placeholder, type, datalistId, addLabel = 'A
 }
 
 function taskEditor(existing) {
+  // Added tasks are shown as compact lines (title + repeat). New tasks are typed
+  // in one "new task" field at the bottom: Enter or Add puts them in the list and
+  // empties the field for the next one.
   const list = el('div', { class: 'task-edit-list' });
   const chips = el('div', { class: 'preset-chips' });
+  const MAX = 50;
 
-  const titles = () => [...list.querySelectorAll('.task-edit input')].map((i) => i.value.trim().toLowerCase());
-  const refreshChips = () => {
+  const titles = () => [...list.querySelectorAll('.task-edit')].map((r) => r.dataset.title.toLowerCase());
+  const refresh = () => {
     const have = new Set(titles());
     chips.querySelectorAll('button').forEach((b) => { b.hidden = have.has(b.dataset.title.toLowerCase()); });
+    const full = list.children.length >= MAX;
+    composer.hidden = full;
   };
+  const recSelect = (value, label) => el('select', { class: 'input', 'aria-label': label },
+    ['daily', 'weekly', 'once'].map((r) => el('option', { value: r, selected: (value || 'daily') === r }, RECURRENCE_LABEL[r])));
 
   const addRow = (t = {}) => {
-    const title = el('input', { type: 'text', class: 'input', maxlength: '120', value: t.title || '', placeholder: 'What to do', list: 'task-suggestions', 'aria-label': 'Task' });
-    const rec = el('select', { class: 'input', 'aria-label': 'Repeat' },
-      ['daily', 'weekly', 'once'].map((r) => el('option', { value: r, selected: (t.recurrence || 'daily') === r }, RECURRENCE_LABEL[r])));
-    const row = el('div', { class: 'task-edit', dataset: { id: t.id || '' } }, title, rec,
-      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove task', title: 'Remove', onclick: () => { row.remove(); refreshChips(); } }, icon('x', 16)));
-    title.addEventListener('input', refreshChips);
+    const clean = String(t.title || '').trim();
+    if (!clean || list.children.length >= MAX) return null;
+    const dup = [...list.children].find((r) => r.dataset.title.toLowerCase() === clean.toLowerCase());
+    if (dup) { dup.classList.remove('flash'); void dup.offsetWidth; dup.classList.add('flash'); return null; }
+    const text = el('button', { class: 't-text', type: 'button', title: 'Rename' }, clean);
+    const rec = recSelect(t.recurrence, 'Repeat');
+    const row = el('div', { class: 'task-edit', dataset: { id: t.id || '', title: clean } });
+    const rename = () => {
+      const input = el('input', { type: 'text', class: 'input', maxlength: '120', value: row.dataset.title, 'aria-label': 'Task name' });
+      let finished = false;
+      const done = (keep) => {
+        if (finished) return;
+        finished = true;
+        const v = input.value.trim();
+        if (keep && v) { row.dataset.title = v; text.textContent = v; }
+        input.replaceWith(text);
+        refresh();
+      };
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); done(true); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+      });
+      input.addEventListener('blur', () => done(true));
+      text.replaceWith(input);
+      input.focus();
+      input.select();
+    };
+    text.addEventListener('click', rename);
+    row.append(
+      el('span', { class: 't-dot', 'aria-hidden': 'true' }),
+      text, rec,
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Rename task', title: 'Rename', onclick: rename }, icon('edit', 15)),
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove task', title: 'Remove', onclick: () => { row.remove(); refresh(); } }, icon('x', 16)));
     list.appendChild(row);
-    refreshChips();
-    return title;
+    refresh();
+    return row;
   };
+
+  // "new task" field
+  const newTitle = el('input', { type: 'text', class: 'input', maxlength: '120', placeholder: 'New task, e.g. Bridge to Base', list: 'task-suggestions', 'aria-label': 'New task' });
+  const newRec = recSelect('daily', 'Repeat for the new task');
+  const commit = () => {
+    if (!newTitle.value.trim()) { newTitle.focus(); return; }
+    addRow({ title: newTitle.value, recurrence: newRec.value });
+    newTitle.value = '';
+    newRec.value = 'daily';
+    newTitle.focus();
+  };
+  newTitle.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+  const composer = el('div', { class: 'task-new' }, newTitle, newRec,
+    el('button', { class: 'btn btn-sm', type: 'button', onclick: commit }, icon('plus', 14), 'Add'));
 
   TASK_PRESETS.forEach(([title, recurrence]) => chips.appendChild(el('button', {
     class: 'chip', type: 'button', dataset: { title },
@@ -695,19 +744,28 @@ function taskEditor(existing) {
   }, icon('plus', 12), title)));
 
   existing.forEach(addRow);
+  refresh();
 
   const node = el('div', { class: 'task-editor' },
     list,
-    el('div', {}, el('button', { class: 'btn btn-sm', type: 'button', onclick: () => addRow().focus() }, icon('plus', 14), 'Add a task')),
+    composer,
     el('div', { class: 'preset-label' }, 'Quick add'),
     chips);
 
-  const rows = () => [...list.children].map((r, i) => ({
-    id: r.dataset.id || null,
-    title: r.querySelector('input').value.trim(),
-    recurrence: r.querySelector('select').value,
-    position: i,
-  })).filter((t) => t.title);
+  // whatever is still typed in the "new task" field is saved too
+  const rows = () => {
+    const out = [...list.children].map((r, i) => ({
+      id: r.dataset.id || null,
+      title: r.dataset.title.trim(),
+      recurrence: r.querySelector('select').value,
+      position: i,
+    })).filter((t) => t.title);
+    const pending = newTitle.value.trim();
+    if (pending && !out.some((t) => t.title.toLowerCase() === pending.toLowerCase()) && out.length < MAX) {
+      out.push({ id: null, title: pending, recurrence: newRec.value, position: out.length });
+    }
+    return out;
+  };
 
   return { node, rows };
 }
