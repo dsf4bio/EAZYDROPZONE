@@ -184,14 +184,24 @@ body { min-height: 100vh; display: flex; flex-direction: column; background: rad
 .form-sec { display: flex; flex-direction: column; gap: 0.55rem; }
 .form-sec h4 { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .task-editor { display: flex; flex-direction: column; gap: 0.55rem; }
-.task-edit-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.task-edit-list { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.3rem; border-radius: 12px; background: rgba(5, 8, 18, 0.45); border: 1px solid rgba(255, 255, 255, 0.06); }
 .task-edit-list:empty { display: none; }
-.task-edit { display: grid; grid-template-columns: 1fr 120px 32px; gap: 0.4rem; align-items: center; }
+.task-edit { display: grid; grid-template-columns: 10px 1fr 104px 30px 30px; gap: 0.45rem; align-items: center; padding: 0.2rem 0.3rem 0.2rem 0.55rem; border-radius: 9px; }
+.task-edit:hover { background: rgba(255, 255, 255, 0.035); }
+.task-edit .t-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.task-edit .t-text { min-width: 0; text-align: left; background: none; border: 0; padding: 0.35rem 0; color: var(--text); font: inherit; font-size: 0.9rem; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-edit select.input { padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: 0.8rem; background-color: transparent; border-color: rgba(255, 255, 255, 0.08); }
+.task-edit .input[type="text"] { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+.task-edit.flash { animation: task-flash 0.7s ease; }
+@keyframes task-flash { 0%, 100% { background: transparent; } 30% { background: rgba(255, 215, 106, 0.18); } }
+.task-new { display: grid; grid-template-columns: 1fr 120px auto; gap: 0.4rem; align-items: center; }
+.task-new .input { border-style: dashed; }
 .preset-label { font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
 .preset-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .preset-chips .chip { display: inline-flex; align-items: center; gap: 0.25rem; }
 @media (max-width: 720px) {
-  .task-edit { grid-template-columns: 1fr 96px 32px; }
+  .task-edit { grid-template-columns: 8px 1fr 88px 28px 28px; gap: 0.3rem; }
+  .task-new { grid-template-columns: 1fr 96px auto; }
   .facts { grid-template-columns: 1fr; gap: 0.1rem; }
   .facts dd { margin-bottom: 0.5rem; }
 }

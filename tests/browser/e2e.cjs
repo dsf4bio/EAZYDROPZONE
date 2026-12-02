@@ -375,9 +375,23 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('.preset-chips .chip[data-title="Daily trade / swap"]');
   await page.click('.preset-chips .chip[data-title="Engage on X"]');
   check('picked preset disappears from quick add', await page.locator('.chip[data-title="Daily trade / swap"]').isHidden());
-  await page.getByRole('button', { name: 'Add a task' }).click();
-  await page.locator('.task-edit input').last().fill('Check leaderboard');
-  await page.locator('.task-edit select').last().selectOption('weekly');
+  await page.fill('.task-new input', 'Check leaderboard');
+  await page.selectOption('.task-new select', 'weekly');
+  await page.press('.task-new input', 'Enter');
+  check('new task: Enter adds it as a line and empties the field', (await page.locator('.task-edit').count()) === 3
+    && (await page.inputValue('.task-new input')) === '' && (await page.locator('.task-edit .t-text', { hasText: 'Check leaderboard' }).count()) === 1
+    && (await page.locator('.task-edit', { hasText: 'Check leaderboard' }).locator('select').inputValue()) === 'weekly'
+    && (await page.locator('.task-edit input').count()) === 0);
+  await page.fill('.task-new input', 'check LEADERBOARD');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  check('duplicate task is not added twice', (await page.locator('.task-edit').count()) === 3 && (await page.inputValue('.task-new input')) === '');
+  await page.locator('.task-edit', { hasText: 'Check leaderboard' }).getByRole('button', { name: 'Rename task' }).click();
+  await page.locator('.task-edit input').fill('Check leaderboard rank');
+  await page.press('.task-edit input', 'Enter');
+  check('rename a task inline', (await page.locator('.task-edit .t-text', { hasText: 'Check leaderboard rank' }).count()) === 1 && (await page.locator('.task-edit input').count()) === 0);
+  await page.locator('.task-edit', { hasText: 'Check leaderboard rank' }).getByRole('button', { name: 'Rename task' }).click();
+  await page.locator('.task-edit input').fill('Check leaderboard');
+  await page.press('.task-edit input', 'Enter');
   await page.getByRole('button', { name: 'Add a link' }).click();
   await page.locator('.project-form input[type="url"]').fill('javascript:alert(1)');
   await page.getByRole('button', { name: 'Save project' }).click();
@@ -421,7 +435,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForSelector('.project-form');
   await page.waitForTimeout(150);
   check('edit form pre-filled with tasks', (await page.locator('.task-edit').count()) === 3);
-  await page.locator('.task-edit', { has: page.locator('input[value="Engage on X"]') }).getByRole('button', { name: 'Remove task' }).click();
+  await page.locator('.task-edit', { hasText: 'Engage on X' }).getByRole('button', { name: 'Remove task' }).click();
   await page.click('.project-form details.more summary');
   check('project form has no deadline fields', (await page.locator('.project-form input[type="datetime-local"], .project-form input[list="deadline-labels"]').count()) === 0
     && !/deadline/i.test(await page.textContent('.project-form')));
