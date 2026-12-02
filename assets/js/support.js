@@ -1,9 +1,9 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +1000 $EDZ once.
-import { supabase } from './supabase.js?v=202612012001';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612012001';
-import { findConnectedEvmWallet } from './wallets.js?v=202612012001';
-import { claimableOf, openClaim } from './edz.js?v=202612012001';
+import { supabase } from './supabase.js?v=202612021525';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021525';
+import { findConnectedEvmWallet } from './wallets.js?v=202612021525';
+import { claimableOf, openClaim } from './edz.js?v=202612021525';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',

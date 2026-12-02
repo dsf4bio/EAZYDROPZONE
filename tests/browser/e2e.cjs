@@ -200,8 +200,13 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 
   const nf = await page.request.get(`${base}/nope`);
   check('unknown page returns 404 page', nf.status() === 404 && (await nf.text()).includes('404'));
-  await page.waitForFunction(() => parseFloat(document.getElementById('cc-counter').textContent.replace(/,/g, '')) >= 73687.78, null, { timeout: 15000 }).catch(() => {});
-  check('home counter reaches 73,687.78 $EDZ', parseFloat((await page.textContent('#cc-counter')).replace(/,/g, '')) >= 73687.78);
+  await page.waitForFunction(() => Number(document.getElementById('bc-done').textContent) >= 2, null, { timeout: 8000 }).catch(() => {});
+  check('home shows a dashboard preview: tasks get ticked one by one', Number(await page.textContent('#bc-done')) >= 2
+    && (await page.locator('#bc-tasks li.done').count()) >= 2);
+  const homeText = (await page.textContent('body')).toLowerCase();
+  const claimButtons = await page.$$eval('button, a, .btn, [class*="claim"]', (n) => n.filter((x) => /claim/i.test(x.textContent + x.className)).length);
+  check('home has no "Claim" buttons, no big token amount, and a trust line', claimButtons === 0
+    && !/73,687/.test(homeText) && /no transactions, no token approvals/.test(homeText), `claim elements: ${claimButtons}`);
   if (process.env.THREE_DIR) {
     await page.waitForSelector('#gl.ready', { timeout: 10000 });
     check('3D scene (WebGL) running', await page.evaluate(() => document.getElementById('gl').width > 0));
