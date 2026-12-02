@@ -44,8 +44,8 @@
           "Checklists that reset every day or week, with streaks to keep you consistent."
         ],
         [
-          "Deadlines in one view",
-          "Snapshots, TGEs and claim windows for the next 30 days, sorted by date."
+          "Collectible project cards",
+          "Each project becomes a 3D card whose rarity grows as you complete it."
         ],
         [
           "EVM and Solana wallets",
@@ -102,7 +102,18 @@
       "bannerText": "This page is available in English.",
       "bannerCta": "Switch to English",
       "trust": "Login is a free signature: no transactions, no token approvals.",
-      "openSource": "Open source"
+      "openSource": "Open source",
+      "pointsTitle": "Earn $EDZ points as you go",
+      "pointsLead": "Every useful action in your dashboard adds points. Level up from Rookie to Mythic.",
+      "pointsItems": [
+        "Welcome bonus",
+        "New project card",
+        "Complete project card",
+        "Daily check-in",
+        "Task done",
+        "Invite a friend"
+      ],
+      "pointsNote": "$EDZ are points with no monetary value: nothing to buy, nothing to sell."
     },
     "it": {
       "name": "Italiano",
@@ -139,8 +150,8 @@
           "Checklist che si azzerano ogni giorno o settimana, con le serie per restare costante."
         ],
         [
-          "Scadenze in un colpo d'occhio",
-          "Snapshot, TGE e finestre di claim dei prossimi 30 giorni, in ordine di data."
+          "Schede progetto da collezione",
+          "Ogni progetto diventa una card 3D la cui rarità cresce man mano che la completi."
         ],
         [
           "Wallet EVM e Solana",
@@ -197,7 +208,18 @@
       "bannerText": "Questa pagina è disponibile in italiano.",
       "bannerCta": "Passa all'italiano",
       "trust": "L'accesso è una firma gratuita: nessuna transazione, nessuna approvazione di token.",
-      "openSource": "Codice aperto"
+      "openSource": "Codice aperto",
+      "pointsTitle": "Guadagna punti $EDZ mentre usi la dashboard",
+      "pointsLead": "Ogni azione utile nella tua dashboard aggiunge punti. Sali di livello da Rookie a Mythic.",
+      "pointsItems": [
+        "Bonus di benvenuto",
+        "Nuova scheda progetto",
+        "Scheda progetto completa",
+        "Check-in giornaliero",
+        "Task completata",
+        "Invita un amico"
+      ],
+      "pointsNote": "I $EDZ sono punti senza valore monetario: niente da comprare, niente da vendere."
     },
     "es": {
       "name": "Español",
@@ -234,8 +256,8 @@
           "Listas que se reinician cada día o semana, con rachas para mantener la constancia."
         ],
         [
-          "Fechas clave de un vistazo",
-          "Snapshots, TGEs y ventanas de claim de los próximos 30 días, ordenados por fecha."
+          "Tarjetas de proyecto coleccionables",
+          "Cada proyecto se convierte en una tarjeta 3D cuya rareza crece a medida que la completas."
         ],
         [
           "Wallets EVM y Solana",
@@ -292,7 +314,18 @@
       "bannerText": "Esta página está disponible en español.",
       "bannerCta": "Cambiar a español",
       "trust": "El acceso es una firma gratuita: sin transacciones ni aprobaciones de tokens.",
-      "openSource": "Código abierto"
+      "openSource": "Código abierto",
+      "pointsTitle": "Gana puntos $EDZ mientras avanzas",
+      "pointsLead": "Cada acción útil en tu panel suma puntos. Sube de nivel de Rookie a Mythic.",
+      "pointsItems": [
+        "Bono de bienvenida",
+        "Nueva tarjeta de proyecto",
+        "Tarjeta de proyecto completa",
+        "Check-in diario",
+        "Tarea completada",
+        "Invita a un amigo"
+      ],
+      "pointsNote": "Los $EDZ son puntos sin valor monetario: nada que comprar, nada que vender."
     },
     "pt": {
       "name": "Português",
@@ -329,8 +362,8 @@
           "Listas que reiniciam todo dia ou semana, com sequências para manter a constância."
         ],
         [
-          "Prazos em uma só tela",
-          "Snapshots, TGEs e janelas de claim dos próximos 30 dias, por data."
+          "Cartões de projeto colecionáveis",
+          "Cada projeto vira um cartão 3D cuja raridade cresce à medida que você o completa."
         ],
         [
           "Carteiras EVM e Solana",
@@ -387,7 +420,18 @@
       "bannerText": "Esta página está disponível em português.",
       "bannerCta": "Mudar para português",
       "trust": "O login é uma assinatura gratuita: sem transações nem aprovações de tokens.",
-      "openSource": "Código aberto"
+      "openSource": "Código aberto",
+      "pointsTitle": "Ganhe pontos $EDZ enquanto avança",
+      "pointsLead": "Cada ação útil no seu painel soma pontos. Suba de nível de Rookie a Mythic.",
+      "pointsItems": [
+        "Bônus de boas-vindas",
+        "Novo cartão de projeto",
+        "Cartão de projeto completo",
+        "Check-in diário",
+        "Tarefa concluída",
+        "Convide um amigo"
+      ],
+      "pointsNote": "$EDZ são pontos sem valor monetário: nada para comprar, nada para vender."
     },
     "fr": {
       "name": "Français",
@@ -424,8 +468,8 @@
           "Des checklists qui se réinitialisent chaque jour ou chaque semaine, avec des séries pour rester régulier."
         ],
         [
-          "Échéances en un coup d'œil",
-          "Snapshots, TGE et fenêtres de claim des 30 prochains jours, triés par date."
+          "Cartes de projet à collectionner",
+          "Chaque projet devient une carte 3D dont la rareté augmente à mesure que vous la complétez."
         ],
         [
           "Wallets EVM et Solana",
@@ -482,7 +526,18 @@
       "bannerText": "Cette page est disponible en français.",
       "bannerCta": "Passer en français",
       "trust": "La connexion est une signature gratuite : aucune transaction, aucune approbation de jetons.",
-      "openSource": "Open source"
+      "openSource": "Open source",
+      "pointsTitle": "Gagnez des points $EDZ au fil de l'eau",
+      "pointsLead": "Chaque action utile dans votre tableau de bord rapporte des points. Passez de Rookie à Mythic.",
+      "pointsItems": [
+        "Bonus de bienvenue",
+        "Nouvelle carte de projet",
+        "Carte de projet complète",
+        "Check-in quotidien",
+        "Tâche terminée",
+        "Inviter un ami"
+      ],
+      "pointsNote": "Les $EDZ sont des points sans valeur monétaire : rien à acheter, rien à vendre."
     },
     "de": {
       "name": "Deutsch",
@@ -519,8 +574,8 @@
           "Checklisten, die sich täglich oder wöchentlich zurücksetzen, mit Serien für mehr Beständigkeit."
         ],
         [
-          "Fristen auf einen Blick",
-          "Snapshots, TGEs und Claim Fenster der nächsten 30 Tage, nach Datum sortiert."
+          "Sammelbare Projektkarten",
+          "Jedes Projekt wird zu einer 3D-Karte, deren Seltenheit wächst, je vollständiger sie ist."
         ],
         [
           "EVM und Solana Wallets",
@@ -577,7 +632,18 @@
       "bannerText": "Diese Seite gibt es auch auf Deutsch.",
       "bannerCta": "Auf Deutsch wechseln",
       "trust": "Der Login ist eine kostenlose Signatur: keine Transaktionen, keine Token-Freigaben.",
-      "openSource": "Open Source"
+      "openSource": "Open Source",
+      "pointsTitle": "Sammle $EDZ-Punkte nebenbei",
+      "pointsLead": "Jede sinnvolle Aktion in deinem Dashboard bringt Punkte. Steige von Rookie bis Mythic auf.",
+      "pointsItems": [
+        "Willkommensbonus",
+        "Neue Projektkarte",
+        "Vollständige Projektkarte",
+        "Täglicher Check-in",
+        "Aufgabe erledigt",
+        "Freund einladen"
+      ],
+      "pointsNote": "$EDZ sind Punkte ohne Geldwert: nichts zu kaufen, nichts zu verkaufen."
     },
     "tr": {
       "name": "Türkçe",
@@ -614,8 +680,8 @@
           "Her gün veya her hafta sıfırlanan kontrol listeleri, düzenli kalman için seriler."
         ],
         [
-          "Tüm tarihler tek bakışta",
-          "Önümüzdeki 30 günün snapshot, TGE ve claim pencereleri, tarihe göre sıralı."
+          "Koleksiyonluk proje kartları",
+          "Her proje, tamamladıkça nadirliği artan 3D bir karta dönüşür."
         ],
         [
           "EVM ve Solana cüzdanları",
@@ -672,7 +738,18 @@
       "bannerText": "Bu sayfa Türkçe olarak da mevcut.",
       "bannerCta": "Türkçeye geç",
       "trust": "Giriş ücretsiz bir imzadır: işlem yok, token onayı yok.",
-      "openSource": "Açık kaynak"
+      "openSource": "Açık kaynak",
+      "pointsTitle": "İlerledikçe $EDZ puanı kazan",
+      "pointsLead": "Panelindeki her faydalı işlem puan kazandırır. Rookie'den Mythic'e seviye atla.",
+      "pointsItems": [
+        "Hoş geldin bonusu",
+        "Yeni proje kartı",
+        "Tamamlanmış proje kartı",
+        "Günlük giriş",
+        "Tamamlanan görev",
+        "Arkadaşını davet et"
+      ],
+      "pointsNote": "$EDZ parasal değeri olmayan puanlardır: alınacak ya da satılacak bir şey yok."
     },
     "ru": {
       "name": "Русский",
@@ -709,8 +786,8 @@
           "Чек-листы, которые обновляются каждый день или неделю, и серии для регулярности."
         ],
         [
-          "Все сроки на одном экране",
-          "Снапшоты, TGE и окна клейма на ближайшие 30 дней, по датам."
+          "Коллекционные карточки проектов",
+          "Каждый проект становится 3D-карточкой, редкость которой растёт по мере заполнения."
         ],
         [
           "Кошельки EVM и Solana",
@@ -767,7 +844,18 @@
       "bannerText": "Эта страница доступна на русском языке.",
       "bannerCta": "Перейти на русский",
       "trust": "Вход — это бесплатная подпись: никаких транзакций и одобрений токенов.",
-      "openSource": "Открытый код"
+      "openSource": "Открытый код",
+      "pointsTitle": "Зарабатывайте очки $EDZ по ходу дела",
+      "pointsLead": "Каждое полезное действие в панели приносит очки. Повышайте уровень от Rookie до Mythic.",
+      "pointsItems": [
+        "Приветственный бонус",
+        "Новая карточка проекта",
+        "Заполненная карточка проекта",
+        "Ежедневный вход",
+        "Задача выполнена",
+        "Пригласите друга"
+      ],
+      "pointsNote": "$EDZ — это очки без денежной ценности: ничего не нужно покупать или продавать."
     },
     "zh": {
       "name": "中文",
@@ -804,8 +892,8 @@
           "每天或每周自动重置的清单，用连续记录帮你坚持。"
         ],
         [
-          "时间节点一目了然",
-          "未来 30 天的快照、TGE 和领取窗口，按日期排列。"
+          "可收藏的项目卡片",
+          "每个项目都会变成一张 3D 卡片，完成度越高，稀有度越高。"
         ],
         [
           "EVM 和 Solana 钱包",
@@ -862,7 +950,18 @@
       "bannerText": "本页面提供中文版本。",
       "bannerCta": "切换到中文",
       "trust": "登录只需一次免费签名：不发起交易，不授权代币。",
-      "openSource": "开源"
+      "openSource": "开源",
+      "pointsTitle": "边用边赚 $EDZ 积分",
+      "pointsLead": "在仪表板中的每个有用操作都会获得积分。从 Rookie 升级到 Mythic。",
+      "pointsItems": [
+        "欢迎奖励",
+        "新建项目卡片",
+        "完整的项目卡片",
+        "每日签到",
+        "完成任务",
+        "邀请好友"
+      ],
+      "pointsNote": "$EDZ 是没有货币价值的积分：无需购买，也无法出售。"
     },
     "ko": {
       "name": "한국어",
@@ -899,8 +998,8 @@
           "매일 또는 매주 초기화되는 체크리스트와 꾸준함을 위한 연속 기록."
         ],
         [
-          "일정을 한눈에",
-          "앞으로 30일간의 스냅샷, TGE, 클레임 기간을 날짜순으로."
+          "수집형 프로젝트 카드",
+          "각 프로젝트는 완성할수록 희귀도가 올라가는 3D 카드가 됩니다."
         ],
         [
           "EVM 및 솔라나 지갑",
@@ -957,7 +1056,18 @@
       "bannerText": "이 페이지는 한국어로도 제공됩니다.",
       "bannerCta": "한국어로 보기",
       "trust": "로그인은 무료 서명일 뿐입니다: 거래도, 토큰 승인도 없습니다.",
-      "openSource": "오픈 소스"
+      "openSource": "오픈 소스",
+      "pointsTitle": "사용하면서 $EDZ 포인트를 모으세요",
+      "pointsLead": "대시보드에서 하는 모든 유용한 활동이 포인트가 됩니다. Rookie에서 Mythic까지 레벨업하세요.",
+      "pointsItems": [
+        "환영 보너스",
+        "새 프로젝트 카드",
+        "완성된 프로젝트 카드",
+        "일일 체크인",
+        "작업 완료",
+        "친구 초대"
+      ],
+      "pointsNote": "$EDZ는 금전적 가치가 없는 포인트입니다: 살 것도, 팔 것도 없습니다."
     },
     "ja": {
       "name": "日本語",
@@ -994,8 +1104,8 @@
           "毎日または毎週リセットされるチェックリストと、継続を後押しする連続記録。"
         ],
         [
-          "期限をひと目で",
-          "今後30日間のスナップショット、TGE、クレーム期間を日付順に表示。"
+          "コレクションできるプロジェクトカード",
+          "各プロジェクトは、完成させるほどレア度が上がる 3D カードになります。"
         ],
         [
           "EVMとSolanaのウォレット",
@@ -1052,7 +1162,18 @@
       "bannerText": "このページは日本語でもご覧いただけます。",
       "bannerCta": "日本語に切り替える",
       "trust": "ログインは無料の署名だけ：取引もトークン承認もありません。",
-      "openSource": "オープンソース"
+      "openSource": "オープンソース",
+      "pointsTitle": "使うほど $EDZ ポイントが貯まる",
+      "pointsLead": "ダッシュボードでの便利なアクションごとにポイントが加算されます。Rookie から Mythic までレベルアップ。",
+      "pointsItems": [
+        "ウェルカムボーナス",
+        "新しいプロジェクトカード",
+        "完成したプロジェクトカード",
+        "毎日のチェックイン",
+        "タスク完了",
+        "友達を招待"
+      ],
+      "pointsNote": "$EDZ は金銭的価値のないポイントです：購入するものも、売るものもありません。"
     },
     "vi": {
       "name": "Tiếng Việt",
@@ -1089,8 +1210,8 @@
           "Danh sách tự làm mới mỗi ngày hoặc mỗi tuần, kèm chuỗi ngày để bạn đều đặn."
         ],
         [
-          "Mọi mốc thời gian trong một màn hình",
-          "Snapshot, TGE và thời gian claim trong 30 ngày tới, sắp xếp theo ngày."
+          "Thẻ dự án sưu tầm",
+          "Mỗi dự án trở thành một thẻ 3D có độ hiếm tăng dần khi bạn hoàn thiện nó."
         ],
         [
           "Ví EVM và Solana",
@@ -1147,7 +1268,18 @@
       "bannerText": "Trang này có phiên bản tiếng Việt.",
       "bannerCta": "Chuyển sang tiếng Việt",
       "trust": "Đăng nhập chỉ là một chữ ký miễn phí: không giao dịch, không phê duyệt token.",
-      "openSource": "Mã nguồn mở"
+      "openSource": "Mã nguồn mở",
+      "pointsTitle": "Tích điểm $EDZ khi sử dụng",
+      "pointsLead": "Mỗi thao tác hữu ích trong bảng điều khiển đều cộng điểm. Lên cấp từ Rookie đến Mythic.",
+      "pointsItems": [
+        "Thưởng chào mừng",
+        "Thẻ dự án mới",
+        "Thẻ dự án hoàn chỉnh",
+        "Điểm danh hằng ngày",
+        "Hoàn thành nhiệm vụ",
+        "Mời bạn bè"
+      ],
+      "pointsNote": "$EDZ là điểm không có giá trị tiền tệ: không có gì để mua, không có gì để bán."
     },
     "id": {
       "name": "Bahasa Indonesia",
@@ -1184,8 +1316,8 @@
           "Daftar periksa yang direset setiap hari atau minggu, dengan streak agar kamu konsisten."
         ],
         [
-          "Semua tenggat dalam satu layar",
-          "Snapshot, TGE, dan jendela klaim 30 hari ke depan, diurutkan berdasarkan tanggal."
+          "Kartu proyek koleksi",
+          "Setiap proyek menjadi kartu 3D yang kelangkaannya naik seiring kamu melengkapinya."
         ],
         [
           "Wallet EVM dan Solana",
@@ -1242,7 +1374,18 @@
       "bannerText": "Halaman ini tersedia dalam Bahasa Indonesia.",
       "bannerCta": "Ganti ke Bahasa Indonesia",
       "trust": "Login hanya tanda tangan gratis: tanpa transaksi, tanpa persetujuan token.",
-      "openSource": "Sumber terbuka"
+      "openSource": "Sumber terbuka",
+      "pointsTitle": "Kumpulkan poin $EDZ sambil jalan",
+      "pointsLead": "Setiap aksi berguna di dashboard menambah poin. Naik level dari Rookie ke Mythic.",
+      "pointsItems": [
+        "Bonus selamat datang",
+        "Kartu proyek baru",
+        "Kartu proyek lengkap",
+        "Check-in harian",
+        "Tugas selesai",
+        "Undang teman"
+      ],
+      "pointsNote": "$EDZ adalah poin tanpa nilai uang: tidak ada yang dibeli, tidak ada yang dijual."
     }
   }
 }

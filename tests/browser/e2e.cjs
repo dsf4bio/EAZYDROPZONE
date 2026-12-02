@@ -300,6 +300,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
     && (await page.locator('#bc-tasks li.done').count()) >= 2);
   const homeText = (await page.textContent('body')).toLowerCase();
   const claimButtons = await page.$$eval('button, a, .btn, [class*="claim"]', (n) => n.filter((x) => /claim/i.test(x.textContent + x.className)).length);
+  check('home: "Earn $EDZ points" section with 6 small rewards and the no-value note', (await page.locator('.points-grid .pt').count()) === 6
+    && /no monetary value/.test(await page.textContent('.points-block')) && /\+25/.test(await page.textContent('.points-grid')));
   check('home has no "Claim" buttons, no big token amount, and a trust line', claimButtons === 0
     && !/73,687/.test(homeText) && /no transactions, no token approvals/.test(homeText), `claim elements: ${claimButtons}`);
   if (process.env.THREE_DIR) {
@@ -406,17 +408,15 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('ticking a task earns +1 $EDZ', await waitEdz(43), String(await edzValue()));
   await page.screenshot({ path: path.join(OUT, '05-project-card.png') });
 
-  // ---------- edit: change, remove a task, set deadline & costs ----------
+  // ---------- edit: change, remove a task, set costs (no deadline field any more) ----------
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.waitForSelector('.project-form');
   await page.waitForTimeout(150);
   check('edit form pre-filled with tasks', (await page.locator('.task-edit').count()) === 3);
   await page.locator('.task-edit', { has: page.locator('input[value="Engage on X"]') }).getByRole('button', { name: 'Remove task' }).click();
   await page.click('.project-form details.more summary');
-  const in2days = new Date(Date.now() + 2 * 86400000);
-  const pad = (n) => String(n).padStart(2, '0');
-  await page.fill('.project-form input[type="datetime-local"]', `${in2days.getFullYear()}-${pad(in2days.getMonth() + 1)}-${pad(in2days.getDate())}T18:00`);
-  await page.fill('.project-form input[list="deadline-labels"]', 'Snapshot');
+  check('project form has no deadline fields', (await page.locator('.project-form input[type="datetime-local"], .project-form input[list="deadline-labels"]').count()) === 0
+    && !/deadline/i.test(await page.textContent('.project-form')));
   await page.locator('.project-form .field', { hasText: 'Costs' }).locator('input').fill('84.5');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await page.waitForSelector('.project-form', { state: 'detached' });
@@ -424,7 +424,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.locator('.p-card', { hasText: 'Lighter' }).click();
   await page.waitForSelector('.view');
   const view2 = await page.textContent('.view');
-  check('edit saved: task removed, deadline and result shown', !view2.includes('Engage on X') && view2.includes('Snapshot') && view2.includes('-$84.50'));
+  check('edit saved: task removed, result shown', !view2.includes('Engage on X') && view2.includes('-$84.50'));
   check('ticked task kept after edit', (await page.locator('.view .task-row.done').count()) === 1);
   await page.keyboard.press('Escape');
 
@@ -463,13 +463,9 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const statsText = (await page.textContent('#stats')).replace(/\s+/g, ' ');
   check('stats: 2 active projects, 1 ready to claim', /Active projects ?2/i.test(statsText) && statsText.includes('1 ready to claim'), statsText.slice(0, 120));
   check('stats: net result $520.50', statsText.includes('$520.50'));
-  check('upcoming shows snapshot deadline', (await page.textContent('#upcoming-list')).includes('Snapshot'));
+  check('no Upcoming box and no Next deadline tile', (await page.locator('#upcoming-list, .sec-upcoming, #cal-slot').count()) === 0 && !/deadline/i.test(statsText), statsText.slice(0, 200));
   await page.screenshot({ path: path.join(OUT, '06-dashboard.png'), fullPage: true });
 
-  // ---------- calendar ----------
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#cal-slot button')]);
-  const icsText = fs.readFileSync(await dl.path(), 'utf8');
-  check('Add to calendar: .ics with the snapshot deadline and a reminder', dl.suggestedFilename() === 'easydropzone-deadlines.ics' && icsText.includes('SUMMARY:Snapshot · Lighter') && icsText.includes('TRIGGER:-PT24H'));
   check('guide progress after using the app', /[4-6] of 7 done/.test(await page.textContent('#guide')), (await page.textContent('#guide .guide-sub')));
 
   // ---------- support / donation ----------
@@ -478,7 +474,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   const addrs = await page.$$eval('#support [data-address]', (n) => n.map((x) => x.dataset.address));
   check('support (side column): BTC and ETH addresses with +1,000 $EDZ', addrs.includes('bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8')
     && addrs.includes('0xa69dC775d4b6D35f9F84438F7Ec5a3aFd0e31b0b') && supportText.includes('+1,000 $EDZ') && (await page.locator('aside #support').count()) === 1);
-  check('to-do and deadlines are in the side column', (await page.locator('aside #today-row').count()) === 1 && (await page.locator('aside #upcoming-list').count()) === 1);
+  check('to-do, invites and support are in the side column', (await page.locator('aside #today-row').count()) === 1 && (await page.locator('aside #invite').count()) === 1);
   await page.locator('.tile-btc').getByRole('button', { name: 'QR code' }).click();
   check('QR code rendered', (await page.locator('.tile-btc .qr svg path').count()) === 1);
   await page.screenshot({ path: path.join(OUT, '06c-support.png'), fullPage: false });
@@ -488,11 +484,14 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.waitForSelector('.modal .amount-info:not(:has-text("Loading"))');
   check('ETH form: default $25 converted at the live price', /0\.008334 ETH/.test(await page.textContent('.modal .amount-info')), await page.textContent('.modal .amount-info'));
   await page.fill('.modal .amount-input', '5');
-  check('below $7 is refused', /Minimum \$7/.test(await page.textContent('.modal .amount-info')) && await page.locator('.modal .donate-get').isDisabled());
+  check('too small: refused without showing any number', /too small for the bonus/.test(await page.textContent('.modal .amount-info'))
+    && !/\$\d|\d+(\.\d+)? ?(ETH|BTC)/.test(await page.textContent('.modal .amount-info')) && await page.locator('.modal .donate-get').isDisabled());
   await page.fill('.modal .amount-input', '250000');
-  check('support note shows the limits in ETH and BTC, not USD', /from 0\.0024 to 66 ETH, or 0\.00007 to 2 BTC/.test(await page.textContent('#support .support-note'))
-    && !/\$/.test((await page.textContent('#support .support-note')).replace('$EDZ', '')), await page.textContent('#support .support-note'));
-  check('above $200,000 is refused', /Maximum \$200,000/.test(await page.textContent('.modal .amount-info')) && await page.locator('.modal .donate-get').isDisabled());
+  const note = await page.textContent('#support .support-note');
+  check('support note: no minimum or maximum, the user decides', /Every donation helps/.test(note) && !/\bfrom\b|\bto \d|min|max|\d+(\.\d+)? ?(ETH|BTC)/i.test(note), note);
+  const dialogText = await page.textContent('.modal');
+  check('donation dialog shows no min/max range', !/From \$|Minimum|Maximum|\$7 |200,000/.test(dialogText) && /You decide how much/.test(dialogText));
+  check('too large: refused without showing any number', /too large/.test(await page.textContent('.modal .amount-info')) && await page.locator('.modal .donate-get').isDisabled());
   await page.locator('.modal .seg-btn', { hasText: 'ETH' }).click();
   await page.fill('.modal .amount-input', '0.01');
   check('amount typed in ETH shows the USD value', /\$30/.test(await page.textContent('.modal .amount-info')));
