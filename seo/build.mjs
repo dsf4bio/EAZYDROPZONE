@@ -129,7 +129,7 @@ function page(lang) {
     howTitle: esc(t.howTitle), steps, featuresTitle: esc(t.featuresTitle), features, faqTitle: esc(t.faqTitle), faq,
     ctaTitle: esc(t.ctaTitle), ctaText: esc(t.ctaText), disclaimer: esc(t.disclaimer), langLabel: esc(t.langLabel), langLinks,
     trust: esc(t.trust), openSource: esc(t.openSource),
-    pointsTitle: esc(t.pointsTitle), pointsLead: esc(t.pointsLead), pointsNote: esc(t.pointsNote), pointsItems,
+    pointsTitle: esc(t.pointsTitle), pointsLead: esc(t.pointsLead), pointsItems,
   };
   return template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
     if (!(key in values)) throw new Error(`Missing value for {{${key}}} (${lang})`);
