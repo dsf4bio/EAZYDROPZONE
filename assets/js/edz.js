@@ -1,9 +1,9 @@
 // $EDZ points: the counter at the top of the dashboard.
 // Points are computed by the database (see supabase/migrations/*edz_points.sql);
 // this module only reads the summary and animates it.
-import { supabase } from './supabase.js?v=202612022123';
-import { el, icon, openModal, formatDate } from './ui.js?v=202612022123';
-import { X_CONNECT_ENABLED } from './config.js?v=202612022123';
+import { supabase } from './supabase.js?v=202612022142';
+import { el, icon, openModal, formatDate } from './ui.js?v=202612022142';
+import { X_CONNECT_ENABLED } from './config.js?v=202612022142';
 
 const LEVELS = [
   [0, 'Rookie'], [100, 'Scout'], [250, 'Farmer'], [500, 'Hunter'],
@@ -23,8 +23,8 @@ export const RULES = [
   ...(X_CONNECT_ENABLED ? [['x_linked', 10, 'Connect your X account', 'once, one X account per dashboard']] : []),
   ['x_share', 10, 'Post on X with your invite link, verified', 'max 2 posts'],
   ['donation', 1000, 'Support the project (BTC or ETH, verified on-chain, then Claim)', 'once per account'],
-  ['project_removed', -10, 'Delete a completed project', 'claw-back'],
-  ['project_created_removed', -2, 'Delete a project', 'claw-back'],
+  ['project_removed', -10, 'Delete a completed card within 60 days', 'from day 61: kept'],
+  ['project_created_removed', -2, 'Delete a card within 60 days', 'from day 61: kept'],
 ];
 const REASON = Object.fromEntries(RULES.map(([id, , label]) => [id, label]));
 REASON.project_complete = 'Project completed';
@@ -348,6 +348,7 @@ function openRules() {
         el('span', { class: `amt ${pts < 0 ? 'neg' : ''}` }, `${pts > 0 ? '+' : ''}${pts}`),
         el('span', { class: 'what' }, label),
         el('span', { class: 'when muted' }, note)))),
+      el('p', { class: 'edz-note muted' }, 'Up to 300 project cards per dashboard. A card deleted within 60 days of its creation takes back the points it earned; from day 61 you can delete it and keep them.'),
       recent.length ? el('div', { class: 'sub-title' }, 'Latest activity') : null,
       recent.length ? el('ul', { class: 'edz-rules recent' }, recent) : null,
       el('p', { class: 'edz-disclaimer' },

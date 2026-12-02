@@ -1,18 +1,16 @@
 // Getting started checklist, "how the to-do list works" help and calendar export.
-import { el, icon, openModal } from './ui.js?v=202612022123';
-import { isDone } from './tasks.js?v=202612022123';
+import { el, icon, openModal, setChildren } from './ui.js?v=202612022142';
+import { isDone } from './tasks.js?v=202612022142';
 
-// stored per account: a new account always sees its own guide
-const dismissKey = (state) => `edz:guide-dismissed:${state.user?.id || ''}`;
+// Hide / Show only lasts until the page is reloaded: every time the dashboard
+// opens the guide is expanded again.
+let collapsed = false;
 
 /**
  * steps: computed from the dashboard state and the $EDZ summary.
  * actions: { claimWelcome, newProject, openWallets, scrollToToday, openSupport }
  */
 export function renderGuide(container, { state, summary, actions }) {
-  let dismissed = false;
-  try { dismissed = localStorage.getItem(dismissKey(state)) === '1'; } catch { /* ignore */ }
-
   const complete = (p) => (p.project_description || '').trim() && (p.links || []).length && (p.wallets || []).length
     && state.tasks.some((t) => String(t.project_id) === String(p.id));
   const welcomeOpen = (summary?.claimable || []).some((c) => c.kind === 'welcome');
@@ -26,22 +24,24 @@ export function renderGuide(container, { state, summary, actions }) {
     { done: !!summary?.support_claimed, title: 'Support the project', text: 'A small BTC or ETH donation, verified on-chain, then Claim.', edz: '+1000', action: actions.openSupport, cta: 'Support' },
   ];
   const doneCount = steps.filter((s) => s.done).length;
-  if (dismissed || doneCount === steps.length) {
+  if (doneCount === steps.length) {
     container.hidden = true;
     return;
   }
   container.hidden = false;
-  container.replaceChildren(
+  container.classList.toggle('is-collapsed', collapsed);
+  const toggle = el('button', {
+    class: 'btn btn-sm btn-ghost guide-toggle', type: 'button', 'aria-expanded': String(!collapsed),
+    onclick: () => { collapsed = !collapsed; renderGuide(container, { state, summary, actions }); },
+  }, collapsed ? 'Show' : 'Hide');
+  setChildren(container,
     el('header', { class: 'sec-head' },
       el('span', { class: 'sec-icon' }, icon('flame', 16)),
       el('h2', {}, 'Getting started'),
       el('span', { class: 'sec-sub guide-sub' }, `${doneCount} of ${steps.length} done · each step earns $EDZ`),
-      el('button', {
-        class: 'btn btn-sm btn-ghost', type: 'button',
-        onclick: () => { try { localStorage.setItem(dismissKey(state), '1'); } catch { /* ignore */ } container.hidden = true; },
-      }, 'Hide')),
+      toggle),
     el('div', { class: 'progress guide-progress' }, el('span', { style: { width: `${(doneCount / steps.length) * 100}%` } })),
-    el('ol', { class: 'guide-steps' }, steps.map((s, i) => el('li', { class: s.done ? 'done' : '' },
+    collapsed ? null : el('ol', { class: 'guide-steps' }, steps.map((s, i) => el('li', { class: s.done ? 'done' : '' },
       el('span', { class: 'g-n' }, s.done ? '✓' : String(i + 1)),
       el('div', { class: 'g-body' }, el('strong', {}, s.title), el('span', {}, s.text)),
       el('span', { class: 'g-edz' }, `${s.edz} $EDZ`),

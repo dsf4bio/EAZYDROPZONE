@@ -459,11 +459,13 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.locator('.p-card', { hasText: 'To delete' }).click();
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByRole('button', { name: 'Delete project' }).click();
+  check('delete confirm warns a young card loses its $EDZ', /younger than 60 days lose the \$EDZ/.test(await page.textContent('.overlay:last-of-type')) && /0 days old/.test(await page.textContent('.overlay:last-of-type')));
   await page.click('.overlay:last-of-type .btn-danger');
   await page.waitForSelector('.toast >> text=Project deleted');
   await page.keyboard.press('Escape').catch(() => {});
   await page.click('.edz-how');
   check('How to earn: rules, activity and no-value disclaimer', /Complete project card/.test(await page.textContent('.modal')) && /no monetary value/.test(await page.textContent('.modal')));
+  check('How to earn: 300 cards and 60-day delete note', /300 project cards/.test(await page.textContent('.modal')) && /within 60 days/.test(await page.textContent('.modal')) && /day 61/.test(await page.textContent('.modal')));
   await page.screenshot({ path: path.join(OUT, '06b-edz-rules.png') });
   await page.keyboard.press('Escape');
   check('delete only from Edit, with confirmation', (await page.locator('.p-card', { hasText: 'To delete' }).count()) === 0);
@@ -475,6 +477,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.screenshot({ path: path.join(OUT, '06-dashboard.png'), fullPage: true });
 
   check('guide progress after using the app', /[4-6] of 7 done/.test(await page.textContent('#guide')), (await page.textContent('#guide .guide-sub')));
+  await page.click('#guide .guide-toggle');
+  check('guide Hide collapses it and turns into Show', (await page.locator('#guide .guide-steps').count()) === 0 && (await page.textContent('#guide .guide-toggle')).trim() === 'Show' && !(await page.locator('#guide').isHidden()));
+  await page.click('#guide .guide-toggle');
+  check('guide Show expands it again', (await page.locator('#guide .guide-steps li').count()) === 7 && (await page.textContent('#guide .guide-toggle')).trim() === 'Hide');
+  await page.click('#guide .guide-toggle');
 
   // ---------- support / donation ----------
   await page.click('#btn-support');
@@ -569,6 +576,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('search filters cards', (await page.locator('.p-card').count()) === 0);
   await page.fill('#search', '');
   await page.reload();
+  await page.waitForSelector('#guide .guide-steps');
+  check('guide expanded again after reopening the dashboard', (await page.textContent('#guide .guide-toggle')).trim() === 'Hide');
   await page.waitForSelector('.p-card');
   check('data persists after reload', (await page.locator('.p-card').count()) === 2);
   const metals = await page.$$eval('.p-card.nft', (n) => n.map((x) => (x.className.match(/metal-(\w+)/) || [])[1]));
