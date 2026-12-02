@@ -40,8 +40,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=202612021956" />
-  <link rel="stylesheet" href="/assets/css/landing.css?v=202612021956" />
+  <link rel="stylesheet" href="/assets/css/app.css?v=202612022014" />
+  <link rel="stylesheet" href="/assets/css/landing.css?v=202612022014" />
   <script type="importmap">
     {
       "imports": {
@@ -123,10 +123,28 @@
 
       <section class="block reveal points-block" aria-labelledby="points-title">
         <h2 id="points-title">{{pointsTitle}}</h2>
-        <p class="block-lead">{{pointsLead}}</p>
-        <ul class="points-grid">
-{{pointsItems}}
-        </ul>
+        <div class="pts-stage" id="pts-stage" aria-hidden="true">
+          <div class="pts-center">
+          <div class="pts-glow"></div>
+          <div class="pts-orbit" id="pts-orbit">
+            <span class="pts-sat" style="--a:0deg" data-amt="25">🎁</span>
+            <span class="pts-sat" style="--a:60deg" data-amt="2">🃏</span>
+            <span class="pts-sat" style="--a:120deg" data-amt="10">✨</span>
+            <span class="pts-sat" style="--a:180deg" data-amt="2">📅</span>
+            <span class="pts-sat" style="--a:240deg" data-amt="1">✅</span>
+            <span class="pts-sat" style="--a:300deg" data-amt="50">🤝</span>
+          </div>
+          <div class="pts-core">
+            <svg class="pts-ring" viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" id="pts-bar" cx="60" cy="60" r="54"/></svg>
+            <div class="pts-coin" id="pts-coin"><span>E</span></div>
+          </div>
+          </div>
+          <div class="pts-readout">
+            <span class="pts-level" id="pts-level">Hunter</span>
+            <b class="pts-total"><span id="pts-total">930</span> <i>$EDZ</i></b>
+          </div>
+          <div class="pts-fx" id="pts-fx"></div>
+        </div>
         <p class="points-note">{{pointsNote}}</p>
       </section>
 
@@ -168,9 +186,9 @@
 
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/assets/js/login.js?v=202612021956"></script>
-  <script src="/assets/js/landing-fx.js?v=202612021956" defer></script>
-  <script type="module" src="/assets/js/landing-3d.js?v=202612021956"></script>
-  <script type="module" src="/assets/js/lang.js?v=202612021956"></script>
+  <script type="module" src="/assets/js/login.js?v=202612022014"></script>
+  <script src="/assets/js/landing-fx.js?v=202612022014" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js?v=202612022014"></script>
+  <script type="module" src="/assets/js/lang.js?v=202612022014"></script>
 </body>
 </html>

@@ -782,3 +782,14 @@ body { background: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .p-card.nft .nft-inner::before, .p-card.nft .nft-art::after, .p-card.nft .nft-foil { animation: none; }
 }
+
+/* every project card has the same size, whatever its tasks or details */
+.project-grid { grid-auto-rows: 1fr; align-items: stretch; }
+.p-card.nft { height: 100%; min-height: 330px; }
+.p-card.nft .nft-inner { height: 100%; }
+.p-card.nft .nft-art { flex: none; }
+.p-card.nft .nft-body { flex: 1; min-height: 0; }
+.p-card.nft .p-meta { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; min-height: 1.3em; }
+.p-card.nft .p-meta > * { overflow: hidden; text-overflow: ellipsis; }
+.p-card.nft .p-foot { margin-top: auto; min-height: 1.3em; }
+.p-card.nft .p-progress.empty { opacity: .55; }

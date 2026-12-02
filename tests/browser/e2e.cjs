@@ -300,8 +300,15 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
     && (await page.locator('#bc-tasks li.done').count()) >= 2);
   const homeText = (await page.textContent('body')).toLowerCase();
   const claimButtons = await page.$$eval('button, a, .btn, [class*="claim"]', (n) => n.filter((x) => /claim/i.test(x.textContent + x.className)).length);
-  check('home: "Earn $EDZ points" section with 6 small rewards and the no-value note', (await page.locator('.points-grid .pt').count()) === 6
-    && /no monetary value/.test(await page.textContent('.points-block')) && /\+25/.test(await page.textContent('.points-grid')));
+  await page.locator('#pts-stage').scrollIntoViewIfNeeded();
+  const pts0 = Number((await page.textContent('#pts-total')).replace(/,/g, ''));
+  await page.waitForFunction((v) => Number(document.getElementById('pts-total').textContent.replace(/,/g, '')) > v, pts0, { timeout: 8000 }).catch(() => {});
+  const pts1 = Number((await page.textContent('#pts-total')).replace(/,/g, ''));
+  check('home: animated $EDZ scene (6 actions orbit the coin, the counter grows) + no-value note', (await page.locator('#pts-stage .pts-sat').count()) === 6
+    && pts1 > pts0 && pts1 < 2000 && /no monetary value/.test(await page.textContent('.points-block')) && (await page.locator('.points-grid').count()) === 0, `${pts0} -> ${pts1}`);
+  await page.waitForTimeout(1200);
+  await page.locator('#pts-stage').screenshot({ path: path.join(OUT, '01b-home-points.png') });
+  await page.evaluate(() => window.scrollTo(0, 0));
   check('home has no "Claim" buttons, no big token amount, and a trust line', claimButtons === 0
     && !/73,687/.test(homeText) && /no transactions, no token approvals/.test(homeText), `claim elements: ${claimButtons}`);
   if (process.env.THREE_DIR) {
@@ -563,6 +570,8 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.reload();
   await page.waitForSelector('.p-card');
   check('data persists after reload', (await page.locator('.p-card').count()) === 2);
+  const heights = await page.$$eval('.p-card.nft', (n) => n.map((x) => Math.round(x.getBoundingClientRect().height)));
+  check('all project cards have the same size (with or without tasks)', heights.length >= 2 && heights.every((h) => h === heights[0]), heights.join(','));
   check('project cards are NFT cards with serial, rarity and art', (await page.locator('.p-card.nft .nft-art .nft-serial').count()) === 2
     && (await page.locator('.p-card.nft.r-epic, .p-card.nft.r-legendary').count()) >= 1 && (await page.locator('.p-card.nft.r-common').count()) >= 1,
     await page.$$eval('.p-card', (n) => n.map((x) => x.className).join(' | ')));
