@@ -90,7 +90,23 @@ const FAKE_WALLETS = `
       isPhantom: true, isConnected: false, publicKey: null,
       async connect() { this.isConnected = true; this.publicKey = pk; return { publicKey: pk }; },
       async signIn() { throw new Error('signIn should not be used'); },
-      async signMessage() { return { signature: new Uint8Array(64), publicKey: pk }; },
+      // Like the real Phantom: a message that looks like Sign-In-With-Solana must
+      // follow the standard field order, for this site's domain, or it is refused.
+      async signMessage(bytes) {
+        const text = new TextDecoder().decode(bytes);
+        sessionStorage.setItem('siws', text);
+        const lines = text.split(String.fromCharCode(10));
+        if (/ wants you to sign in with your Solana account:$/.test(lines[0])) {
+          const order = ['URI', 'Version', 'Chain ID', 'Nonce', 'Issued At', 'Expiration Time', 'Not Before', 'Request ID'];
+          const keys = lines.slice(2).map((l) => l.split(': ')[0]).filter((k) => order.includes(k));
+          const sorted = [...keys].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+          const okDomain = lines[0].split(' ')[0] === location.host;
+          if (keys.join() !== sorted.join() || !okDomain || lines[1] !== pk.toBase58()) {
+            throw new Error("The app's signature request cannot be shown due to invalid formatting.");
+          }
+        }
+        return { signature: new Uint8Array(64), publicKey: pk };
+      },
     };
     window.phantom = { solana: phantom };
   })();
@@ -164,7 +180,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('Italian page: lang, h1, canonical', (await it.getAttribute('html', 'lang')) === 'it' && (await it.textContent('h1')).includes('Non perdere')
     && (await it.getAttribute('link[rel="canonical"]', 'href')) === 'https://easydropzone.com/it');
   await it.click('.btn-connect-2');
-  check('second connect button (bottom of page) opens the wallet chooser', await it.locator('.net-btn').count() === 2);
+  check('second connect button (bottom of page) opens the wallet chooser', await it.locator('.wallet-list .wallet-btn').count() >= 4);
   await it.close();
   // ---------- language from the browser ----------
   check('English browser: no language suggestion on /', (await page.locator('.lang-suggest').count()) === 0);
@@ -186,6 +202,25 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await itp.waitForTimeout(400);
   check('picking English in the footer stays on English', itp.url() === `${base}/` && (await itp.locator('.lang-suggest').count()) === 0);
   await itCtx.close();
+  // browser without any wallet: short list of popular wallets to install, with their logos
+  const noWal = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  await noWal.route('https://esm.sh/@supabase/supabase-js@2', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
+  await noWal.route(/fonts\.|jsdelivr/, (r) => r.abort());
+  const nw = await noWal.newPage();
+  await nw.goto(`${base}/`);
+  await nw.click('#btn-connect');
+  await nw.waitForSelector('.wallet-list.missing');
+  const installList = await nw.$$eval('.wallet-list.missing .wallet-btn', (n) => n.map((x) => `${x.querySelector('.w-name').textContent}:${x.querySelector('img').getAttribute('src')}`));
+  check('no wallet installed: short Install list with original logos', installList.join(', ') === 'MetaMask:/assets/img/wallets/metamask.svg, Phantom:/assets/img/wallets/phantom.svg, Rabby:/assets/img/wallets/rabby.svg, Solflare:/assets/img/wallets/solflare.svg'
+    && /No wallet found/.test(await nw.textContent('.connect')), installList.join(', '));
+  const logosOk = await nw.evaluate(async () => {
+    const urls = [...document.querySelectorAll('.connect img')].map((i) => i.src);
+    const res = await Promise.all(urls.map((u) => fetch(u).then((r) => r.ok && /svg/.test(r.headers.get('content-type') || ''))));
+    return res.every(Boolean);
+  });
+  check('wallet and token logos are served (SVG files)', logosOk);
+  await nw.screenshot({ path: path.join(OUT, '02b-connect-install.png') });
+  await noWal.close();
   const deCtx = await browser.newContext({ locale: 'de-DE' });
   await deCtx.route('https://esm.sh/@supabase/supabase-js@2', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
   await deCtx.route(/fonts\.|jsdelivr/, (r) => r.abort());
@@ -213,20 +248,16 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   }
   await page.screenshot({ path: path.join(OUT, '01-login.png') });
   await page.click('#btn-connect');
-  await page.waitForSelector('.net-btn');
-  check('step 1: choose EVM or Solana', (await page.locator('.net-btn').count()) === 2);
-  await page.screenshot({ path: path.join(OUT, '02-connect-network.png') });
-  await page.click('.net-btn[data-network="evm"]');
-  const evmNames = await page.$$eval('.wallet-list:not(.missing) .w-name', (n) => n.map((x) => x.textContent));
-  check('step 2: all EVM wallets installed in the browser', ['MetaMask', 'Rabby Wallet', 'Phantom'].every((w) => evmNames.includes(w)), evmNames.join(', '));
-  const missing = await page.$$eval('.wallet-list.missing .w-name', (n) => n.map((x) => x.textContent));
-  check('popular wallets not installed offered with Install link', missing.includes('Coinbase Wallet') && !missing.includes('MetaMask') && !missing.includes('Phantom'), missing.join(', '));
-  await page.screenshot({ path: path.join(OUT, '03-connect-wallets.png') });
-  await page.click('.back-btn');
-  await page.click('.net-btn[data-network="solana"]');
-  check('Solana lists Phantom', (await page.textContent('.wallet-list')).includes('Phantom'));
-  await page.click('.back-btn');
-  await page.click('.net-btn[data-network="evm"]');
+  await page.waitForSelector('.wallet-btn');
+  const listed = await page.$$eval('.wallet-list .wallet-btn', (n) => n.map((x) => `${x.querySelector('.w-name').textContent}/${x.dataset.chain}`));
+  check('one popup: EVM and Solana wallets together, sorted (MetaMask, Phantom SOL+EVM, Rabby…)', listed.slice(0, 4).join(', ') === 'MetaMask/evm, Phantom/solana, Phantom/evm, Rabby/evm', listed.join(', '));
+  check('no EVM/Solana step any more', (await page.locator('.net-btn').count()) === 0);
+  const icons = await page.$$eval('.wallet-list .wallet-btn .w-icon img', (n) => n.map((x) => x.getAttribute('src')));
+  check('every wallet has its logo (from the wallet, or the original one)', icons.length === listed.length && icons.every((x) => /^data:image|\/assets\/img\/wallets\//.test(x))
+    && icons[1] === '/assets/img/wallets/phantom.svg', icons.join(' | ').slice(0, 200));
+  check('each row shows its chain with the token logo', (await page.locator('.wallet-btn .w-chain img[src="/assets/img/tokens/sol.svg"]').count()) >= 1
+    && (await page.locator('.wallet-btn .w-chain img[src="/assets/img/tokens/eth.svg"]').count()) >= 3);
+  await page.screenshot({ path: path.join(OUT, '02-connect-wallets.png') });
   await page.click('.wallet-btn[data-wallet="evm:io.metamask"]');
   await page.waitForURL('**/dashboard');
   await page.waitForSelector('#layout:not([hidden])');
@@ -553,10 +584,11 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
     && JSON.parse(await page.evaluate(() => localStorage.getItem('edz:ref'))).code === refCode, page.url());
   check('invited visitor sees the +50 $EDZ message', /You were invited/.test(await page.textContent('.toast').catch(() => '')));
   await page.click('#btn-connect');
-  await page.click('.net-btn[data-network="solana"]');
   await page.click('.wallet-btn[data-wallet="solana:phantom"]');
   await page.waitForURL('**/dashboard', { timeout: 8000 });
   await page.waitForSelector('#layout:not([hidden])');
+  const siws = await page.evaluate(() => sessionStorage.getItem('siws') || '');
+  check('Phantom gets a standard SIWS message (URI, Version, Nonce, Issued At; no Chain ID)', /^[^\n]+ wants you to sign in with your Solana account:\n7xKX\w+\n\nSign in to EasyDropZone[^\n]*\n\nURI: http:\/\/[^\n]+\/\nVersion: 1\nNonce: [0-9a-f]{24}\nIssued At: \d{4}-/.test(siws) && !/Chain ID/.test(siws), siws);
   check('Phantom sign-in: connect + signMessage (no signIn), separate account', (await page.locator('.p-card').count()) === 0 && (await page.textContent('#account')).includes('Solana'));
   await page.waitForSelector('#invite .invite-note');
   check('invited friend: invite accepted, bonus pending until the first card', /create your first project card/i.test(await page.textContent('#invite .invite-note'))
@@ -580,7 +612,6 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('home does not jump into the previous account', page.url() === `${base}/`, page.url());
   await page.click('#btn-connect');
   check('connect offers "Continue as" the current account', /Continue as/.test(await page.textContent('.modal')));
-  await page.click('.net-btn[data-network="evm"]');
   await page.click('.wallet-btn[data-wallet="evm:io.metamask"]');
   await page.waitForURL('**/dashboard', { timeout: 8000 });
   await page.waitForSelector('#layout:not([hidden])');

@@ -1,8 +1,8 @@
 // "Support the project": BTC / ETH donation card, one-click ETH donation from
 // the wallet, BTC by QR / address, on-chain verification → +1000 $EDZ once.
-import { supabase } from './supabase.js?v=202612021622';
-import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021622';
-import { claimableOf, openClaim } from './edz.js?v=202612021622';
+import { supabase } from './supabase.js?v=202612021646';
+import { el, icon, toast, openModal, copyText, shortAddress, friendlyError } from './ui.js?v=202612021646';
+import { claimableOf, openClaim } from './edz.js?v=202612021646';
 
 export const DONATION = {
   btc: 'bc1p7gwjm8qjmp46rkae3kn7yuvwmfzw74c6weu5za3kpug9vh4xm74q9vaks8',
@@ -50,10 +50,13 @@ export function initSupport(container, options) {
 // ---------------------------------------------------------------------
 // Card
 // ---------------------------------------------------------------------
+/** Real token logo (assets/img/tokens), gently spinning. */
 function coin(kind) {
   return el('span', { class: `token token-${kind}`, 'aria-hidden': 'true' },
-    el('span', { class: 'token-inner' }, el('span', { class: 'token-face' }, kind === 'btc' ? '₿' : 'Ξ')));
+    el('span', { class: 'token-inner' }, el('img', { class: 'token-img', src: `/assets/img/tokens/${kind}.svg`, alt: '' })));
 }
+
+const CHAIN_LOGO = { ethereum: 'ethereum', base: 'base', arbitrum: 'arbitrum', optimism: 'optimism' };
 
 function qr(text, size = 148) {
   const box = el('div', { class: 'qr', role: 'img', 'aria-label': `QR code: ${text}` });
@@ -71,7 +74,7 @@ function qr(text, size = 148) {
 
 function addressRow(kind) {
   const address = kind === 'btc' ? DONATION.btc : DONATION.evm;
-  const label = kind === 'btc' ? 'Bitcoin' : 'Ethereum & L2s';
+  const label = kind === 'btc' ? 'BTC · Bitcoin' : 'ETH · Ethereum';
   const qrBox = el('div', { class: 'tile-qr', hidden: true }, qr(kind === 'btc' ? `bitcoin:${address}` : address, 132));
   const qrBtn = el('button', {
     class: 'icon-btn', type: 'button', 'aria-label': 'QR code', title: 'QR code',
@@ -375,7 +378,7 @@ function donationFlow({ asset, address, qrUri, verifyChain, extraTop = [], sendS
       el('div', { class: 'btc-pay' },
         el('div', { class: 'qr-box' }, qr(uri, 164)),
         el('div', { class: 'btc-info' },
-          el('div', { class: 'donate-to' }, coin(asset === 'ETH' ? 'eth' : 'btc'), el('span', { class: 'tile-label' }, asset === 'ETH' ? 'Donation address (Ethereum & L2s)' : 'Bitcoin address')),
+          el('div', { class: 'donate-to' }, coin(asset === 'ETH' ? 'eth' : 'btc'), el('span', { class: 'tile-label' }, asset === 'ETH' ? 'ETH donation address (Ethereum & L2s)' : 'BTC donation address')),
           el('span', { class: 'mono addr-full' }, address),
           el('div', { class: 'tile-actions' },
             el('button', { class: 'btn btn-sm', type: 'button', onclick: () => copyText(address) }, icon('copy', 14), 'Copy address'),
@@ -444,8 +447,8 @@ function openEth() {
   const netRow = el('div', { class: 'chips' });
   const drawChips = () => {
     netRow.replaceChildren(...Object.entries(NETWORKS).map(([id, n]) => el('button', {
-      class: 'chip', type: 'button', 'aria-selected': String(network === id), onclick: () => { network = id; drawChips(); },
-    }, n.label)));
+      class: 'chip chain-chip', type: 'button', 'aria-selected': String(network === id), onclick: () => { network = id; drawChips(); },
+    }, el('img', { src: `/assets/img/chains/${CHAIN_LOGO[id]}.svg`, alt: '', width: '16', height: '16' }), n.label)));
   };
   drawChips();
   const flow = donationFlow({
