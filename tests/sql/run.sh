@@ -38,9 +38,12 @@ PSQL=(psql -h "$TMP" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261201l_referral_on_create.sql"   # idempotent
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261202m_donation_intents.sql"
 "${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261202m_donation_intents.sql"   # idempotent
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261202n_delete_rules.sql"
+"${PSQL[@]}" -d t -f "$ROOT/supabase/migrations/20261202n_delete_rules.sql"   # idempotent
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/edz_checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/donation_checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/abuse_checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/referral_checks.sql"
 "${PSQL[@]}" -d t -f "$ROOT/tests/sql/intent_checks.sql"
+"${PSQL[@]}" -d t -f "$ROOT/tests/sql/delete_checks.sql"

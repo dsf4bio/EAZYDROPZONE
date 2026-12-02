@@ -296,6 +296,7 @@ body { background: transparent; }
 .edz-rules .amt { font-family: var(--display); font-weight: 800; color: #ffd76a; text-align: right; }
 .edz-rules .amt.neg { color: var(--danger); }
 .edz-rules .when { font-size: 0.76rem; text-align: right; }
+.edz-note { margin: 0.5rem 0 0; font-size: 0.74rem; line-height: 1.45; }
 .edz-disclaimer { margin: 0.4rem 0 0; font-size: 0.78rem; color: var(--muted); line-height: 1.5; padding: 0.7rem 0.8rem; border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.12); }
 
 @media (max-width: 720px) {

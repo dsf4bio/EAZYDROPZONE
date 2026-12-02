@@ -75,21 +75,26 @@ do $$ begin
   end;
 end $$;
 
--- 100 projects max (age the existing ones so the hourly limit does not trigger first)
+-- 300 projects max (age the existing ones so the hourly limit does not trigger first;
+-- created_at is locked by a trigger, so the test ages rows with triggers off)
 reset role;
+set session_replication_role = replica;
 update public.projects set created_at = now() - interval '2 hours' where user_id = '55555555-5555-5555-5555-555555555555';
+set session_replication_role = origin;
 do $$
 declare i int; n int;
 begin
-  for i in 1..10 loop
+  for i in 1..20 loop
     select count(*) into n from public.projects where user_id = '55555555-5555-5555-5555-555555555555';
-    exit when n >= 100;
+    exit when n >= 300;
     perform set_config('request.jwt.claim.sub', '55555555-5555-5555-5555-555555555555', true);
     insert into public.projects (user_id, project_name)
-    select '55555555-5555-5555-5555-555555555555', 'Bulk ' || i || '-' || g from generate_series(1, least(20, 100 - n)) g;
+    select '55555555-5555-5555-5555-555555555555', 'Bulk ' || i || '-' || g from generate_series(1, least(20, 300 - n)) g;
+    perform set_config('session_replication_role', 'replica', true);
     update public.projects set created_at = now() - interval '2 hours' where user_id = '55555555-5555-5555-5555-555555555555';
+    perform set_config('session_replication_role', 'origin', true);
   end loop;
-  assert (select count(*) from public.projects where user_id = '55555555-5555-5555-5555-555555555555') = 100, 'setup';
+  assert (select count(*) from public.projects where user_id = '55555555-5555-5555-5555-555555555555') = 300, 'setup';
   begin
     insert into public.projects (user_id, project_name) values ('55555555-5555-5555-5555-555555555555', 'Over');
     raise exception 'project limit not applied';
@@ -98,7 +103,11 @@ begin
   end;
 end $$;
 
--- the held-back 6th bonus is paid at the next daily check-in (next day)
+-- the held-back 6th bonus is paid at the next daily check-in (next day);
+-- the check-in re-checks the oldest 20 open cards, so keep the real ones oldest
+set session_replication_role = replica;
+update public.projects set created_at = now() - interval '3 hours' where project_name like 'Real %';
+set session_replication_role = origin;
 update public.edz_ledger set created_at = created_at - interval '1 day', period = case when reason = 'daily_checkin' then to_char((now() at time zone 'utc')::date - 1, 'YYYY-MM-DD') else period end
 where user_id = '55555555-5555-5555-5555-555555555555';
 set role authenticated;

@@ -1,18 +1,18 @@
-import { supabase } from './supabase.js?v=202612022123';
-import { LOGIN_PAGE } from './config.js?v=202612022123';
+import { supabase } from './supabase.js?v=202612022142';
+import { LOGIN_PAGE } from './config.js?v=202612022142';
 import {
   el, setChildren, icon, toast, openModal, confirmDialog, shortAddress, safeUrl, hostOf, formatMoney,
   formatDate, relativeTime, toLocalInput, fromLocalInput, copyText, friendlyError,
-} from './ui.js?v=202612022123';
-import * as db from './data.js?v=202612022123';
-import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612022123';
-import { initInvite } from './invite.js?v=202612022123';
-import { renderGuide, openTodayHelp } from './guide.js?v=202612022123';
-import { initSupport } from './support.js?v=202612022123';
+} from './ui.js?v=202612022142';
+import * as db from './data.js?v=202612022142';
+import { initEdz, refreshEdz, getEdzSummary, openClaim } from './edz.js?v=202612022142';
+import { initInvite } from './invite.js?v=202612022142';
+import { renderGuide, openTodayHelp } from './guide.js?v=202612022142';
+import { initSupport } from './support.js?v=202612022142';
 import {
   isDone, completePatch, undoPatch, currentStreak, isOnTodayList, isOverdue, RECURRENCE_LABEL, TASK_SUGGESTIONS, TASK_PRESETS,
-} from './tasks.js?v=202612022123';
-import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612022123';
+} from './tasks.js?v=202612022142';
+import { loginWalletOf, detectChain, isValidAddress, explorerUrl, CHAIN_LABEL, watchAccountChanges } from './wallets.js?v=202612022142';
 
 // ---------------------------------------------------------------------
 // Config
@@ -786,7 +786,12 @@ function openProjectForm(project = null) {
   form.addEventListener('submit', (e) => e.preventDefault());
 
   del?.addEventListener('click', async () => {
-    if (!(await confirmDialog(`Delete "${project.project_name}" and all its tasks? This cannot be undone.`, { okLabel: 'Delete', danger: true }))) return;
+    const age = Math.floor((Date.now() - new Date(project.created_at).getTime()) / 86400000);
+    const keep = Number.isFinite(age) && age >= 60;
+    const pointsLine = keep
+      ? ' Its $EDZ points are kept (card older than 60 days).'
+      : ` Cards younger than 60 days lose the $EDZ they earned${Number.isFinite(age) ? ` (this one is ${age} day${age === 1 ? '' : 's'} old; from day 61 points are kept)` : ''}.`;
+    if (!(await confirmDialog(`Delete "${project.project_name}" and all its tasks? This cannot be undone.${pointsLine}`, { okLabel: 'Delete', danger: true }))) return;
     try {
       await db.deleteProject(project.id);
       state.projects = state.projects.filter((x) => x.id !== project.id);

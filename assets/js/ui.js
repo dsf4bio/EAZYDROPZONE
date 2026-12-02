@@ -237,7 +237,7 @@ export function friendlyError(err) {
   if (/rate limit/i.test(msg)) return 'Too many attempts. Please wait a few minutes and try again.';
   const LIMITS = {
     limit_projects_hour: 'You created many projects in the last hour (max 20). Please wait a bit.',
-    limit_projects: 'You reached the maximum of 100 projects. Delete old ones to add new ones.',
+    limit_projects: 'You reached the maximum of 300 project cards. Delete old ones to add new ones.',
     limit_tasks: 'A project can have at most 50 tasks.',
     limit_links: 'A project can have at most 10 links.',
     limit_wallets: 'A project can have at most 10 wallets.',
