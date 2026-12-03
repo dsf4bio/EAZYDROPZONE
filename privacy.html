@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy · EasyDropZone</title>
+  <meta name="description" content="What EasyDropZone stores, why, who processes it and how to export or delete your data. No ads, no trackers, no seed phrases." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://easydropzone.com/privacy" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/assets/css/app.css?v=202612030951" />
+  <style>
+    body { background: radial-gradient(ellipse at 50% -10%, rgba(0, 255, 224, 0.10), transparent 55%), #04050c; }
+    .legal { max-width: 760px; margin: 0 auto; padding: 32px 22px 64px; line-height: 1.65; }
+    .legal header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+    .legal .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; font-family: var(--display); font-weight: 700; letter-spacing: 0.04em; }
+    .legal .brand img { width: 30px; height: 30px; }
+    .legal h1 { font-family: var(--display); font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 0.3rem; }
+    .legal h2 { font-size: 1.05rem; margin: 2rem 0 0.5rem; color: var(--accent); }
+    .legal p, .legal li { color: var(--text); opacity: 0.92; font-size: 0.97rem; }
+    .legal ul { padding-left: 1.2rem; }
+    .legal li { margin: 0.25rem 0; }
+    .legal .muted { color: var(--muted); opacity: 1; }
+    .legal a { color: var(--accent); }
+    .legal footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="legal">
+    <header>
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30" />EasyDropZone</a>
+      <a class="btn btn-sm btn-ghost" href="/dashboard">Open dashboard</a>
+    </header>
+
+    <h1>Privacy</h1>
+    <p class="muted">Last updated: 3 December 2026</p>
+
+    <p>EasyDropZone is a free dashboard to organize crypto airdrops. We keep only what the dashboard needs to work. There are no ads, no analytics or tracking scripts, and we never ask for a seed phrase or a private key.</p>
+
+    <h2>Your account</h2>
+    <p>You sign in by signing a text message with your wallet (MetaMask, Phantom and others). The signature is free, sends no transaction and gives no access to your funds. Your wallet address becomes your account: no e-mail, name or password is needed.</p>
+
+    <h2>What we store</h2>
+    <ul>
+      <li>Your login wallet address and the time of your sign-ins.</li>
+      <li>What you write in the dashboard: project cards, tasks, links, notes, results and the extra wallet addresses you add (read only).</li>
+      <li>Your $EDZ points history, invite code and invites, and the links of posts you submit for verification.</li>
+      <li>For donations you choose to verify: the network, the transaction hash, the amount and the time.</li>
+    </ul>
+    <p>Wallet addresses and transactions are public on their blockchains. We do not link your account to your real identity.</p>
+
+    <h2>In your browser</h2>
+    <p>The site uses your browser's local storage, not tracking cookies, to remember your session, your language, the last wallet you used and an invite code you arrived with. You can clear it at any time from your browser settings.</p>
+
+    <h2>Who processes the data</h2>
+    <ul>
+      <li><strong>Supabase</strong>: database and sign-in.</li>
+      <li><strong>Vercel</strong>: hosting of the website (standard server logs such as IP address and browser).</li>
+      <li><strong>Google Fonts</strong> and <strong>jsDelivr / esm.sh</strong>: fonts and open-source libraries loaded by your browser.</li>
+      <li>Public blockchain nodes (publicnode.com, mempool.space), price APIs (Coinbase, CoinGecko) and X's public post embeds, called by our server only when you verify a donation or a post.</li>
+    </ul>
+    <p>We do not sell or rent your data and we do not share it for advertising.</p>
+
+    <h2>Your choices</h2>
+    <ul>
+      <li><strong>Export</strong>: download your projects as CSV or a full JSON backup from the dashboard at any time.</li>
+      <li><strong>Edit or delete</strong>: change or delete any project card, task or wallet from the dashboard.</li>
+      <li><strong>Delete your account</strong>: write to <a href="mailto:privacy@easydropzone.com">privacy@easydropzone.com</a> with your login wallet address. We may ask you to sign a short message to prove the wallet is yours, then we erase the account and its data.</li>
+    </ul>
+
+    <h2>$EDZ points and donations</h2>
+    <p>$EDZ are activity points inside EasyDropZone. They have no monetary value, cannot be transferred or sold and do not guarantee any future token or airdrop. Donations are voluntary and are not refundable.</p>
+
+    <h2>Not financial advice</h2>
+    <p>EasyDropZone helps you organize your own activity. Nothing on the site is financial advice. Always verify claim links on the official channels of each project.</p>
+
+    <h2>Contact</h2>
+    <p>Privacy questions and security reports: <a href="mailto:privacy@easydropzone.com">privacy@easydropzone.com</a>.</p>
+
+    <footer>© EasyDropZone · <a href="/">Home</a></footer>
+  </main>
+</body>
+</html>

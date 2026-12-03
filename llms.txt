@@ -3,17 +3,19 @@
 > EasyDropZone is a free web dashboard to track crypto airdrops and points programs on EVM chains (Ethereum, Base, Arbitrum, BNB Chain and others) and Solana. Users sign in with a browser wallet (MetaMask, Rabby, Phantom, Coinbase Wallet, OKX Wallet, Solflare, Backpack) by signing a free text message: no registration, no transaction, no access to funds.
 
 ## What it does
-- One card per project: description, tasks, links, wallets used, status (research, farming, waiting for TGE, claimable, claimed, ended), points, season, costs and rewards, shown as collectible 3D cards.
+- One card per project: description, tasks, links, wallets used, status (research, farming, waiting for TGE, claimable, claimed, ended), points, season, costs and rewards, shown as collectible metallic cards (up to 300 per account).
 - Daily, weekly and one-off tasks with streaks, collected in a "Today" list.
 - Multiple wallets per account: the login wallet is verified by signature, other addresses are read only.
 - Net result per project (rewards minus gas and fees).
 - Export to CSV or a full JSON backup.
+- Invites: every account has an invite link and code; when an invited friend creates a project card, both get bonus $EDZ points.
 - $EDZ points: users earn points for activity (complete project cards, tasks done, wallets linked, daily visits), shown as a live counter in the dashboard. $EDZ points have no monetary value, cannot be transferred and do not guarantee any future token or airdrop.
 
 ## Facts
 - Price: free.
 - Account: the wallet is the account; no e-mail needed.
 - Safety: the sign-in message costs no gas and grants no access to funds. EasyDropZone never asks for a seed phrase.
+- Privacy: no ads, no analytics or tracking scripts. Details: https://easydropzone.com/privacy
 - Not financial advice and no airdrop is guaranteed; users should verify claim links on official channels.
 
 ## Pages
@@ -30,3 +32,4 @@
 - [日本語](https://easydropzone.com/ja)
 - [Tiếng Việt](https://easydropzone.com/vi)
 - [Bahasa Indonesia](https://easydropzone.com/id)
+- [Privacy](https://easydropzone.com/privacy)

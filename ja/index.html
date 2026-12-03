@@ -63,9 +63,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=202612022152" />
-  <link rel="stylesheet" href="/assets/css/landing.css?v=202612022152" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/assets/css/app.css?v=202612030951" />
+  <link rel="stylesheet" href="/assets/css/landing.css?v=202612030951" />
   <script type="importmap">
     {
       "imports": {
@@ -169,7 +171,7 @@
         "@id": "https://easydropzone.com/ja#app"
       },
       "primaryImageOfPage": "https://easydropzone.com/og-image.png",
-      "dateModified": "2026-12-02"
+      "dateModified": "2026-12-03"
     },
     {
       "@type": "FAQPage",
@@ -181,7 +183,7 @@
           "name": "EasyDropZoneとは？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、期限、ウォレットを一か所で管理できます。"
+            "text": "EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、リンク、ウォレットを一か所で管理できます。"
           }
         },
         {
@@ -366,7 +368,7 @@
       <section class="block reveal" aria-labelledby="faq-title">
         <h2 id="faq-title">よくある質問</h2>
         <div class="faq">
-          <details class="qa"><summary><h3>EasyDropZoneとは？</h3></summary><p>EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、期限、ウォレットを一か所で管理できます。</p></details>
+          <details class="qa"><summary><h3>EasyDropZoneとは？</h3></summary><p>EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、リンク、ウォレットを一か所で管理できます。</p></details>
           <details class="qa"><summary><h3>$EDZポイントとは？</h3></summary><p>$EDZはEasyDropZoneを使うことで貯まるポイントです。プロジェクトカードの完成、タスクのチェック、ウォレットの登録、毎日のダッシュボード訪問で獲得できます。金銭的価値はなく、将来のトークンやエアドロップを保証するものではありません。</p></details>
           <details class="qa"><summary><h3>無料ですか？</h3></summary><p>はい。EasyDropZoneは無料で、登録も不要です。ウォレットがそのままアカウントになります。</p></details>
           <details class="qa"><summary><h3>ウォレットを接続しても安全ですか？</h3></summary><p>ログイン時はテキストメッセージへの署名だけを求めます。トランザクションは送信されず、ガス代もかからず、資金にアクセスすることもありません。シードフレーズを求めることは決してありません。</p></details>
@@ -406,15 +408,15 @@
     <div class="foot-row">
       <span>© <span id="year"></span> EasyDropZone</span>
       <span>投資助言ではありません。クレームのリンクは必ず公式チャンネルで確認してください。</span>
-      <a href="https://github.com/dsf4bio/EAZYDROPZONE" rel="noopener" target="_blank">オープンソース</a>
+      <a href="/privacy">プライバシー</a>
     </div>
   </footer>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/assets/js/login.js?v=202612022152"></script>
-  <script src="/assets/js/landing-fx.js?v=202612022152" defer></script>
-  <script type="module" src="/assets/js/landing-3d.js?v=202612022152"></script>
-  <script type="module" src="/assets/js/lang.js?v=202612022152"></script>
+  <script type="module" src="/assets/js/login.js?v=202612030951"></script>
+  <script src="/assets/js/landing-fx.js?v=202612030951" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js?v=202612030951"></script>
+  <script type="module" src="/assets/js/lang.js?v=202612030951"></script>
 </body>
 </html>

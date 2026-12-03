@@ -63,9 +63,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=202612022152" />
-  <link rel="stylesheet" href="/assets/css/landing.css?v=202612022152" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/assets/css/app.css?v=202612030951" />
+  <link rel="stylesheet" href="/assets/css/landing.css?v=202612030951" />
   <script type="importmap">
     {
       "imports": {
@@ -169,7 +171,7 @@
         "@id": "https://easydropzone.com/fr#app"
       },
       "primaryImageOfPage": "https://easydropzone.com/og-image.png",
-      "dateModified": "2026-12-02"
+      "dateModified": "2026-12-03"
     },
     {
       "@type": "FAQPage",
@@ -181,7 +183,7 @@
           "name": "Qu'est-ce qu'EasyDropZone ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "EasyDropZone est un tableau de bord gratuit pour suivre les airdrops crypto et les programmes de points. Projets, tâches, échéances et wallets au même endroit, sur les réseaux EVM et Solana."
+            "text": "EasyDropZone est un tableau de bord gratuit pour suivre les airdrops crypto et les programmes de points. Projets, tâches, liens et wallets au même endroit, sur les réseaux EVM et Solana."
           }
         },
         {
@@ -366,7 +368,7 @@
       <section class="block reveal" aria-labelledby="faq-title">
         <h2 id="faq-title">Questions fréquentes</h2>
         <div class="faq">
-          <details class="qa"><summary><h3>Qu&#39;est-ce qu&#39;EasyDropZone ?</h3></summary><p>EasyDropZone est un tableau de bord gratuit pour suivre les airdrops crypto et les programmes de points. Projets, tâches, échéances et wallets au même endroit, sur les réseaux EVM et Solana.</p></details>
+          <details class="qa"><summary><h3>Qu&#39;est-ce qu&#39;EasyDropZone ?</h3></summary><p>EasyDropZone est un tableau de bord gratuit pour suivre les airdrops crypto et les programmes de points. Projets, tâches, liens et wallets au même endroit, sur les réseaux EVM et Solana.</p></details>
           <details class="qa"><summary><h3>Que sont les points $EDZ ?</h3></summary><p>Les $EDZ sont des points que vous gagnez en utilisant EasyDropZone : fiches de projet complètes, tâches cochées, wallets ajoutés et visite quotidienne du tableau de bord. Ils n&#39;ont aucune valeur monétaire et ne garantissent aucun token ni airdrop futur.</p></details>
           <details class="qa"><summary><h3>Est-ce gratuit ?</h3></summary><p>Oui. EasyDropZone est gratuit et sans inscription : votre wallet est votre compte.</p></details>
           <details class="qa"><summary><h3>Est-ce sûr de connecter mon wallet ?</h3></summary><p>La connexion demande seulement de signer un message texte. Aucune transaction, aucun gas, aucun accès à vos fonds. Nous ne demandons jamais votre phrase de récupération.</p></details>
@@ -406,15 +408,15 @@
     <div class="foot-row">
       <span>© <span id="year"></span> EasyDropZone</span>
       <span>Ceci n&#39;est pas un conseil financier. Vérifiez toujours les liens de claim sur les canaux officiels.</span>
-      <a href="https://github.com/dsf4bio/EAZYDROPZONE" rel="noopener" target="_blank">Open source</a>
+      <a href="/privacy">Confidentialité</a>
     </div>
   </footer>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/assets/js/login.js?v=202612022152"></script>
-  <script src="/assets/js/landing-fx.js?v=202612022152" defer></script>
-  <script type="module" src="/assets/js/landing-3d.js?v=202612022152"></script>
-  <script type="module" src="/assets/js/lang.js?v=202612022152"></script>
+  <script type="module" src="/assets/js/login.js?v=202612030951"></script>
+  <script src="/assets/js/landing-fx.js?v=202612030951" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js?v=202612030951"></script>
+  <script type="module" src="/assets/js/lang.js?v=202612030951"></script>
 </body>
 </html>

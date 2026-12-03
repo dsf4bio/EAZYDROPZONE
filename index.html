@@ -63,9 +63,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=202612022152" />
-  <link rel="stylesheet" href="/assets/css/landing.css?v=202612022152" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/assets/css/app.css?v=202612030951" />
+  <link rel="stylesheet" href="/assets/css/landing.css?v=202612030951" />
   <script type="importmap">
     {
       "imports": {
@@ -169,7 +171,7 @@
         "@id": "https://easydropzone.com/#app"
       },
       "primaryImageOfPage": "https://easydropzone.com/og-image.png",
-      "dateModified": "2026-12-02"
+      "dateModified": "2026-12-03"
     },
     {
       "@type": "FAQPage",
@@ -181,7 +183,7 @@
           "name": "What is EasyDropZone?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "EasyDropZone is a free dashboard to track crypto airdrops and points programs. You keep every project, task, deadline and wallet in one place, on EVM chains and Solana."
+            "text": "EasyDropZone is a free dashboard to track crypto airdrops and points programs. You keep every project, task, link and wallet in one place, on EVM chains and Solana."
           }
         },
         {
@@ -366,7 +368,7 @@
       <section class="block reveal" aria-labelledby="faq-title">
         <h2 id="faq-title">Frequently asked questions</h2>
         <div class="faq">
-          <details class="qa"><summary><h3>What is EasyDropZone?</h3></summary><p>EasyDropZone is a free dashboard to track crypto airdrops and points programs. You keep every project, task, deadline and wallet in one place, on EVM chains and Solana.</p></details>
+          <details class="qa"><summary><h3>What is EasyDropZone?</h3></summary><p>EasyDropZone is a free dashboard to track crypto airdrops and points programs. You keep every project, task, link and wallet in one place, on EVM chains and Solana.</p></details>
           <details class="qa"><summary><h3>What are $EDZ points?</h3></summary><p>$EDZ are points you earn by using EasyDropZone: completing project cards, ticking tasks, linking wallets and opening the dashboard every day. They have no monetary value and do not guarantee any future token or airdrop.</p></details>
           <details class="qa"><summary><h3>Is it free?</h3></summary><p>Yes. EasyDropZone is free to use and you do not need to register: your wallet is your account.</p></details>
           <details class="qa"><summary><h3>Is it safe to connect my wallet?</h3></summary><p>Signing in only asks you to sign a text message. It sends no transaction, costs no gas and gives no access to your funds. We never ask for your seed phrase.</p></details>
@@ -406,15 +408,15 @@
     <div class="foot-row">
       <span>© <span id="year"></span> EasyDropZone</span>
       <span>Not financial advice. Always verify claim links on official channels.</span>
-      <a href="https://github.com/dsf4bio/EAZYDROPZONE" rel="noopener" target="_blank">Open source</a>
+      <a href="/privacy">Privacy</a>
     </div>
   </footer>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/assets/js/login.js?v=202612022152"></script>
-  <script src="/assets/js/landing-fx.js?v=202612022152" defer></script>
-  <script type="module" src="/assets/js/landing-3d.js?v=202612022152"></script>
-  <script type="module" src="/assets/js/lang.js?v=202612022152"></script>
+  <script type="module" src="/assets/js/login.js?v=202612030951"></script>
+  <script src="/assets/js/landing-fx.js?v=202612030951" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js?v=202612030951"></script>
+  <script type="module" src="/assets/js/lang.js?v=202612030951"></script>
 </body>
 </html>

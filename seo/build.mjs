@@ -128,7 +128,7 @@ function page(lang) {
     h1a: esc(t.h1a), h1b: esc(t.h1b), lead: esc(t.lead), cta: esc(t.cta), chipFree: esc(t.chipFree), chipNoReg: esc(t.chipNoReg),
     howTitle: esc(t.howTitle), steps, featuresTitle: esc(t.featuresTitle), features, faqTitle: esc(t.faqTitle), faq,
     ctaTitle: esc(t.ctaTitle), ctaText: esc(t.ctaText), disclaimer: esc(t.disclaimer), langLabel: esc(t.langLabel), langLinks,
-    trust: esc(t.trust), openSource: esc(t.openSource),
+    trust: esc(t.trust), privacy: esc(t.privacy),
     pointsTitle: esc(t.pointsTitle), pointsLead: esc(t.pointsLead), pointsItems,
   };
   return template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
@@ -164,6 +164,12 @@ ${codes.map((c) => `  <url>
     <priority>${c === defaultLanguage ? '1.0' : '0.9'}</priority>
 ${alternates}
   </url>`).join('\n')}
+  <url>
+    <loc>${site}/privacy</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>
 `;
 writeFileSync(join(ROOT, 'sitemap.xml'), sitemap);

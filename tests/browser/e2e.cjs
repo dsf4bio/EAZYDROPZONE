@@ -667,6 +667,32 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1360, height: 900 });
 
+  // ---------- many cards: paged drawing, and > 1000 tasks are all loaded ----------
+  const backup = await page.evaluate(() => {
+    const k = '__mock_supabase__';
+    const raw = localStorage.getItem(k);
+    const st = JSON.parse(raw);
+    const uid = st.session.user.id;
+    for (let i = 0; i < 60; i++) {
+      const id = `bulk-${i}`;
+      st.tables.projects.push({ id, user_id: uid, project_name: `Bulk ${i}`, status: 'farming', tags: [], links: [], wallets: [], cost_usd: 0, reward_usd: 0, created_at: new Date(2026, 0, 1, 0, i).toISOString(), updated_at: new Date().toISOString() });
+      for (let j = 0; j < 20; j++) st.tables.tasks.push({ id: `bt-${i}-${j}`, user_id: uid, project_id: id, title: `T${j}`, recurrence: 'once', streak: 0, position: j, last_done_at: null, prev_done_at: null, due_at: null, created_at: new Date().toISOString() });
+    }
+    localStorage.setItem(k, JSON.stringify(st));
+    return raw;
+  });
+  await page.reload();
+  await page.waitForSelector('#layout:not([hidden])');
+  await page.waitForSelector('.more-cards');
+  const tasksTile = (await page.textContent('#stats')).replace(/\s+/g, ' ');
+  check('62 cards: 48 drawn + "Show 14 more"', (await page.locator('.p-card').count()) === 48 && /Show 14 more/.test(await page.textContent('.more-cards')));
+  check('more than 1000 tasks are all loaded (paged reads)', /Tasks ?1203/.test(tasksTile), tasksTile.slice(0, 160));
+  await page.click('.more-cards .btn');
+  check('Show more draws the rest', (await page.locator('.p-card').count()) === 62 && (await page.locator('.more-cards').count()) === 0);
+  await page.evaluate((raw) => localStorage.setItem('__mock_supabase__', raw), backup);
+  await page.reload();
+  await page.waitForSelector('#layout:not([hidden])');
+
   // ---------- logout + Phantom (Solana) ----------
   await page.click('#btn-logout');
   await page.click('.modal-foot .btn-primary');
@@ -717,6 +743,14 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
     && /1\s*verified/.test(await page.textContent('#invite .invite-stats')) && /\+70/.test(await page.textContent('#invite .invite-stats')),
     await page.textContent('#invite .invite-stats'));
 
+  // ---------- privacy page, no repository links ----------
+  await page.goto(`${base}/`);
+  check('home footer links to /privacy and not to GitHub', (await page.locator('footer a[href="/privacy"]').count()) === 1 && (await page.locator('a[href*="github.com"]').count()) === 0);
+  await page.goto(`${base}/it`);
+  check('Italian footer: Privacy link', (await page.locator('footer a[href="/privacy"]').count()) === 1);
+  await page.goto(`${base}/privacy`);
+  check('privacy page: contact e-mail, no trackers, canonical', /privacy@easydropzone\.com/.test(await page.textContent('main')) && /no analytics/i.test(await page.textContent('main'))
+    && (await page.getAttribute('link[rel="canonical"]', 'href')) === 'https://easydropzone.com/privacy');
   check('no JavaScript errors', errors.length === 0, errors.join(' | '));
 
   await browser.close();
