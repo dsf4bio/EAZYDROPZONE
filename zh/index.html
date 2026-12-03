@@ -63,9 +63,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=202612022152" />
-  <link rel="stylesheet" href="/assets/css/landing.css?v=202612022152" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/assets/css/app.css?v=202612030951" />
+  <link rel="stylesheet" href="/assets/css/landing.css?v=202612030951" />
   <script type="importmap">
     {
       "imports": {
@@ -169,7 +171,7 @@
         "@id": "https://easydropzone.com/zh#app"
       },
       "primaryImageOfPage": "https://easydropzone.com/og-image.png",
-      "dateModified": "2026-12-02"
+      "dateModified": "2026-12-03"
     },
     {
       "@type": "FAQPage",
@@ -181,7 +183,7 @@
           "name": "EasyDropZone 是什么？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "EasyDropZone 是一个免费面板，用于追踪加密货币空投和积分活动。你可以在一个地方管理 EVM 链和 Solana 上的所有项目、任务、时间节点和钱包。"
+            "text": "EasyDropZone 是一个免费面板，用于追踪加密货币空投和积分活动。你可以在一个地方管理 EVM 链和 Solana 上的所有项目、任务、链接和钱包。"
           }
         },
         {
@@ -366,7 +368,7 @@
       <section class="block reveal" aria-labelledby="faq-title">
         <h2 id="faq-title">常见问题</h2>
         <div class="faq">
-          <details class="qa"><summary><h3>EasyDropZone 是什么？</h3></summary><p>EasyDropZone 是一个免费面板，用于追踪加密货币空投和积分活动。你可以在一个地方管理 EVM 链和 Solana 上的所有项目、任务、时间节点和钱包。</p></details>
+          <details class="qa"><summary><h3>EasyDropZone 是什么？</h3></summary><p>EasyDropZone 是一个免费面板，用于追踪加密货币空投和积分活动。你可以在一个地方管理 EVM 链和 Solana 上的所有项目、任务、链接和钱包。</p></details>
           <details class="qa"><summary><h3>什么是 $EDZ 积分？</h3></summary><p>$EDZ 是你使用 EasyDropZone 获得的积分：完善项目卡片、勾选任务、添加钱包以及每天打开面板。积分没有任何货币价值，也不保证未来会有代币或空投。</p></details>
           <details class="qa"><summary><h3>免费吗？</h3></summary><p>是的。EasyDropZone 免费使用，无需注册：你的钱包就是你的账户。</p></details>
           <details class="qa"><summary><h3>连接钱包安全吗？</h3></summary><p>登录只需签署一条文本消息。不会发送交易，不消耗 Gas，也无法动用你的资金。我们绝不会索要你的助记词。</p></details>
@@ -406,15 +408,15 @@
     <div class="foot-row">
       <span>© <span id="year"></span> EasyDropZone</span>
       <span>不构成投资建议。请始终通过官方渠道核实领取链接。</span>
-      <a href="https://github.com/dsf4bio/EAZYDROPZONE" rel="noopener" target="_blank">开源</a>
+      <a href="/privacy">隐私</a>
     </div>
   </footer>
 
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/assets/js/login.js?v=202612022152"></script>
-  <script src="/assets/js/landing-fx.js?v=202612022152" defer></script>
-  <script type="module" src="/assets/js/landing-3d.js?v=202612022152"></script>
-  <script type="module" src="/assets/js/lang.js?v=202612022152"></script>
+  <script type="module" src="/assets/js/login.js?v=202612030951"></script>
+  <script src="/assets/js/landing-fx.js?v=202612030951" defer></script>
+  <script type="module" src="/assets/js/landing-3d.js?v=202612030951"></script>
+  <script type="module" src="/assets/js/lang.js?v=202612030951"></script>
 </body>
 </html>

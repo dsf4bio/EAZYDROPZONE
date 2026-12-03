@@ -68,7 +68,7 @@
       "faq": [
         [
           "What is EasyDropZone?",
-          "EasyDropZone is a free dashboard to track crypto airdrops and points programs. You keep every project, task, deadline and wallet in one place, on EVM chains and Solana."
+          "EasyDropZone is a free dashboard to track crypto airdrops and points programs. You keep every project, task, link and wallet in one place, on EVM chains and Solana."
         ],
         [
           "What are $EDZ points?",
@@ -102,7 +102,7 @@
       "bannerText": "This page is available in English.",
       "bannerCta": "Switch to English",
       "trust": "Login is a free signature: no transactions, no token approvals.",
-      "openSource": "Open source",
+      "privacy": "Privacy",
       "pointsTitle": "Earn $EDZ points as you go",
       "pointsLead": "Every useful action in your dashboard adds points. Level up from Rookie to Mythic.",
       "pointsItems": [
@@ -174,7 +174,7 @@
       "faq": [
         [
           "Che cos'è EasyDropZone?",
-          "EasyDropZone è una dashboard gratuita per seguire airdrop crypto e programmi a punti. Tieni progetti, task, scadenze e wallet in un unico posto, su chain EVM e Solana."
+          "EasyDropZone è una dashboard gratuita per seguire airdrop crypto e programmi a punti. Tieni progetti, task, link e wallet in un unico posto, su chain EVM e Solana."
         ],
         [
           "Cosa sono i punti $EDZ?",
@@ -208,7 +208,7 @@
       "bannerText": "Questa pagina è disponibile in italiano.",
       "bannerCta": "Passa all'italiano",
       "trust": "L'accesso è una firma gratuita: nessuna transazione, nessuna approvazione di token.",
-      "openSource": "Codice aperto",
+      "privacy": "Privacy",
       "pointsTitle": "Guadagna punti $EDZ mentre usi la dashboard",
       "pointsLead": "Ogni azione utile nella tua dashboard aggiunge punti. Sali di livello da Rookie a Mythic.",
       "pointsItems": [
@@ -280,7 +280,7 @@
       "faq": [
         [
           "¿Qué es EasyDropZone?",
-          "EasyDropZone es un panel gratuito para seguir airdrops cripto y programas de puntos. Guardas cada proyecto, tarea, fecha y wallet en un solo lugar, en redes EVM y Solana."
+          "EasyDropZone es un panel gratuito para seguir airdrops cripto y programas de puntos. Guardas cada proyecto, tarea, enlace y wallet en un solo lugar, en redes EVM y Solana."
         ],
         [
           "¿Qué son los puntos $EDZ?",
@@ -314,7 +314,7 @@
       "bannerText": "Esta página está disponible en español.",
       "bannerCta": "Cambiar a español",
       "trust": "El acceso es una firma gratuita: sin transacciones ni aprobaciones de tokens.",
-      "openSource": "Código abierto",
+      "privacy": "Privacidad",
       "pointsTitle": "Gana puntos $EDZ mientras avanzas",
       "pointsLead": "Cada acción útil en tu panel suma puntos. Sube de nivel de Rookie a Mythic.",
       "pointsItems": [
@@ -386,7 +386,7 @@
       "faq": [
         [
           "O que é o EasyDropZone?",
-          "EasyDropZone é um painel gratuito para acompanhar airdrops cripto e programas de pontos. Você guarda projetos, tarefas, prazos e carteiras em um só lugar, em redes EVM e Solana."
+          "EasyDropZone é um painel gratuito para acompanhar airdrops cripto e programas de pontos. Você guarda projetos, tarefas, links e carteiras em um só lugar, em redes EVM e Solana."
         ],
         [
           "O que são os pontos $EDZ?",
@@ -420,7 +420,7 @@
       "bannerText": "Esta página está disponível em português.",
       "bannerCta": "Mudar para português",
       "trust": "O login é uma assinatura gratuita: sem transações nem aprovações de tokens.",
-      "openSource": "Código aberto",
+      "privacy": "Privacidade",
       "pointsTitle": "Ganhe pontos $EDZ enquanto avança",
       "pointsLead": "Cada ação útil no seu painel soma pontos. Suba de nível de Rookie a Mythic.",
       "pointsItems": [
@@ -492,7 +492,7 @@
       "faq": [
         [
           "Qu'est-ce qu'EasyDropZone ?",
-          "EasyDropZone est un tableau de bord gratuit pour suivre les airdrops crypto et les programmes de points. Projets, tâches, échéances et wallets au même endroit, sur les réseaux EVM et Solana."
+          "EasyDropZone est un tableau de bord gratuit pour suivre les airdrops crypto et les programmes de points. Projets, tâches, liens et wallets au même endroit, sur les réseaux EVM et Solana."
         ],
         [
           "Que sont les points $EDZ ?",
@@ -526,7 +526,7 @@
       "bannerText": "Cette page est disponible en français.",
       "bannerCta": "Passer en français",
       "trust": "La connexion est une signature gratuite : aucune transaction, aucune approbation de jetons.",
-      "openSource": "Open source",
+      "privacy": "Confidentialité",
       "pointsTitle": "Gagnez des points $EDZ au fil de l'eau",
       "pointsLead": "Chaque action utile dans votre tableau de bord rapporte des points. Passez de Rookie à Mythic.",
       "pointsItems": [
@@ -598,7 +598,7 @@
       "faq": [
         [
           "Was ist EasyDropZone?",
-          "EasyDropZone ist ein kostenloses Dashboard für Krypto Airdrops und Punkteprogramme. Projekte, Aufgaben, Fristen und Wallets an einem Ort, auf EVM Netzwerken und Solana."
+          "EasyDropZone ist ein kostenloses Dashboard für Krypto Airdrops und Punkteprogramme. Projekte, Aufgaben, Links und Wallets an einem Ort, auf EVM Netzwerken und Solana."
         ],
         [
           "Was sind $EDZ Punkte?",
@@ -632,7 +632,7 @@
       "bannerText": "Diese Seite gibt es auch auf Deutsch.",
       "bannerCta": "Auf Deutsch wechseln",
       "trust": "Der Login ist eine kostenlose Signatur: keine Transaktionen, keine Token-Freigaben.",
-      "openSource": "Open Source",
+      "privacy": "Datenschutz",
       "pointsTitle": "Sammle $EDZ-Punkte nebenbei",
       "pointsLead": "Jede sinnvolle Aktion in deinem Dashboard bringt Punkte. Steige von Rookie bis Mythic auf.",
       "pointsItems": [
@@ -704,7 +704,7 @@
       "faq": [
         [
           "EasyDropZone nedir?",
-          "EasyDropZone, kripto airdroplarını ve puan programlarını takip etmek için ücretsiz bir paneldir. Tüm projeler, görevler, tarihler ve cüzdanlar EVM ağlarında ve Solana'da tek yerde."
+          "EasyDropZone, kripto airdroplarını ve puan programlarını takip etmek için ücretsiz bir paneldir. Tüm projeler, görevler, bağlantılar ve cüzdanlar EVM ağlarında ve Solana'da tek yerde."
         ],
         [
           "$EDZ puanları nedir?",
@@ -738,7 +738,7 @@
       "bannerText": "Bu sayfa Türkçe olarak da mevcut.",
       "bannerCta": "Türkçeye geç",
       "trust": "Giriş ücretsiz bir imzadır: işlem yok, token onayı yok.",
-      "openSource": "Açık kaynak",
+      "privacy": "Gizlilik",
       "pointsTitle": "İlerledikçe $EDZ puanı kazan",
       "pointsLead": "Panelindeki her faydalı işlem puan kazandırır. Rookie'den Mythic'e seviye atla.",
       "pointsItems": [
@@ -810,7 +810,7 @@
       "faq": [
         [
           "Что такое EasyDropZone?",
-          "EasyDropZone это бесплатная панель для отслеживания криптовалютных аирдропов и программ поинтов. Все проекты, задания, сроки и кошельки в одном месте, в сетях EVM и Solana."
+          "EasyDropZone это бесплатная панель для отслеживания криптовалютных аирдропов и программ поинтов. Все проекты, задания, ссылки и кошельки в одном месте, в сетях EVM и Solana."
         ],
         [
           "Что такое баллы $EDZ?",
@@ -844,7 +844,7 @@
       "bannerText": "Эта страница доступна на русском языке.",
       "bannerCta": "Перейти на русский",
       "trust": "Вход — это бесплатная подпись: никаких транзакций и одобрений токенов.",
-      "openSource": "Открытый код",
+      "privacy": "Конфиденциальность",
       "pointsTitle": "Зарабатывайте очки $EDZ по ходу дела",
       "pointsLead": "Каждое полезное действие в панели приносит очки. Повышайте уровень от Rookie до Mythic.",
       "pointsItems": [
@@ -916,7 +916,7 @@
       "faq": [
         [
           "EasyDropZone 是什么？",
-          "EasyDropZone 是一个免费面板，用于追踪加密货币空投和积分活动。你可以在一个地方管理 EVM 链和 Solana 上的所有项目、任务、时间节点和钱包。"
+          "EasyDropZone 是一个免费面板，用于追踪加密货币空投和积分活动。你可以在一个地方管理 EVM 链和 Solana 上的所有项目、任务、链接和钱包。"
         ],
         [
           "什么是 $EDZ 积分？",
@@ -950,7 +950,7 @@
       "bannerText": "本页面提供中文版本。",
       "bannerCta": "切换到中文",
       "trust": "登录只需一次免费签名：不发起交易，不授权代币。",
-      "openSource": "开源",
+      "privacy": "隐私",
       "pointsTitle": "边用边赚 $EDZ 积分",
       "pointsLead": "在仪表板中的每个有用操作都会获得积分。从 Rookie 升级到 Mythic。",
       "pointsItems": [
@@ -1022,7 +1022,7 @@
       "faq": [
         [
           "EasyDropZone은 무엇인가요?",
-          "EasyDropZone은 크립토 에어드랍과 포인트 프로그램을 관리하는 무료 대시보드입니다. EVM 체인과 솔라나의 모든 프로젝트, 퀘스트, 일정, 지갑을 한 곳에서 관리합니다."
+          "EasyDropZone은 크립토 에어드랍과 포인트 프로그램을 관리하는 무료 대시보드입니다. EVM 체인과 솔라나의 모든 프로젝트, 퀘스트, 링크, 지갑을 한 곳에서 관리합니다."
         ],
         [
           "$EDZ 포인트란 무엇인가요?",
@@ -1056,7 +1056,7 @@
       "bannerText": "이 페이지는 한국어로도 제공됩니다.",
       "bannerCta": "한국어로 보기",
       "trust": "로그인은 무료 서명일 뿐입니다: 거래도, 토큰 승인도 없습니다.",
-      "openSource": "오픈 소스",
+      "privacy": "개인정보",
       "pointsTitle": "사용하면서 $EDZ 포인트를 모으세요",
       "pointsLead": "대시보드에서 하는 모든 유용한 활동이 포인트가 됩니다. Rookie에서 Mythic까지 레벨업하세요.",
       "pointsItems": [
@@ -1128,7 +1128,7 @@
       "faq": [
         [
           "EasyDropZoneとは？",
-          "EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、期限、ウォレットを一か所で管理できます。"
+          "EasyDropZoneは暗号資産のエアドロップとポイントプログラムを管理する無料ダッシュボードです。EVMチェーンとSolanaのプロジェクト、タスク、リンク、ウォレットを一か所で管理できます。"
         ],
         [
           "$EDZポイントとは？",
@@ -1162,7 +1162,7 @@
       "bannerText": "このページは日本語でもご覧いただけます。",
       "bannerCta": "日本語に切り替える",
       "trust": "ログインは無料の署名だけ：取引もトークン承認もありません。",
-      "openSource": "オープンソース",
+      "privacy": "プライバシー",
       "pointsTitle": "使うほど $EDZ ポイントが貯まる",
       "pointsLead": "ダッシュボードでの便利なアクションごとにポイントが加算されます。Rookie から Mythic までレベルアップ。",
       "pointsItems": [
@@ -1234,7 +1234,7 @@
       "faq": [
         [
           "EasyDropZone là gì?",
-          "EasyDropZone là bảng điều khiển miễn phí để theo dõi airdrop crypto và chương trình điểm. Mọi dự án, nhiệm vụ, mốc thời gian và ví ở cùng một nơi, trên các mạng EVM và Solana."
+          "EasyDropZone là bảng điều khiển miễn phí để theo dõi airdrop crypto và chương trình điểm. Mọi dự án, nhiệm vụ, liên kết và ví ở cùng một nơi, trên các mạng EVM và Solana."
         ],
         [
           "Điểm $EDZ là gì?",
@@ -1268,7 +1268,7 @@
       "bannerText": "Trang này có phiên bản tiếng Việt.",
       "bannerCta": "Chuyển sang tiếng Việt",
       "trust": "Đăng nhập chỉ là một chữ ký miễn phí: không giao dịch, không phê duyệt token.",
-      "openSource": "Mã nguồn mở",
+      "privacy": "Quyền riêng tư",
       "pointsTitle": "Tích điểm $EDZ khi sử dụng",
       "pointsLead": "Mỗi thao tác hữu ích trong bảng điều khiển đều cộng điểm. Lên cấp từ Rookie đến Mythic.",
       "pointsItems": [
@@ -1340,7 +1340,7 @@
       "faq": [
         [
           "Apa itu EasyDropZone?",
-          "EasyDropZone adalah dasbor gratis untuk melacak airdrop kripto dan program poin. Semua proyek, tugas, tenggat, dan wallet ada di satu tempat, di jaringan EVM dan Solana."
+          "EasyDropZone adalah dasbor gratis untuk melacak airdrop kripto dan program poin. Semua proyek, tugas, tautan, dan wallet ada di satu tempat, di jaringan EVM dan Solana."
         ],
         [
           "Apa itu poin $EDZ?",
@@ -1374,7 +1374,7 @@
       "bannerText": "Halaman ini tersedia dalam Bahasa Indonesia.",
       "bannerCta": "Ganti ke Bahasa Indonesia",
       "trust": "Login hanya tanda tangan gratis: tanpa transaksi, tanpa persetujuan token.",
-      "openSource": "Sumber terbuka",
+      "privacy": "Privasi",
       "pointsTitle": "Kumpulkan poin $EDZ sambil jalan",
       "pointsLead": "Setiap aksi berguna di dashboard menambah poin. Naik level dari Rookie ke Mythic.",
       "pointsItems": [

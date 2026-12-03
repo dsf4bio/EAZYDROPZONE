@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = process.argv[2] || new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);
 
-const html = ['dashboard.html', 'seo/landing.template.html', '404.html'];
+const html = ['dashboard.html', 'seo/landing.template.html', '404.html', 'privacy.html'];
 for (const f of html) {
   const p = join(ROOT, f);
   const s = readFileSync(p, 'utf8')

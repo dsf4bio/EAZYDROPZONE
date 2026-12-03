@@ -93,6 +93,7 @@ class Query {
   select() { if (this.op !== 'select') this.returning = true; return this; }
   eq(col, val) { this.filters.push([col, val]); return this; }
   order(col, { ascending = true } = {}) { this.orders.push([col, ascending]); return this; }
+  range(from, to) { this.rangeFrom = from; this.rangeTo = to; return this; }
   insert(rows) { this.op = 'insert'; this.rows = [].concat(rows); return this; }
   upsert(rows, opts = {}) { this.op = 'upsert'; this.rows = [].concat(rows); this.opts = opts; return this; }
   update(patch) { this.op = 'update'; this.patch = patch; return this; }
@@ -114,6 +115,11 @@ class Query {
       for (const [col, asc] of [...this.orders].reverse()) {
         data.sort((a, b) => (a[col] > b[col] ? 1 : a[col] < b[col] ? -1 : 0) * (asc ? 1 : -1));
       }
+      if (this.rangeFrom !== undefined) {
+        // like PostgREST: a page, and never more than MAX_ROWS rows per request
+        data = data.slice(this.rangeFrom, this.rangeTo + 1);
+      }
+      data = data.slice(0, (globalThis.__MOCK_MAX_ROWS || 1000));
     } else if (this.op === 'insert' || this.op === 'upsert') {
       data = [];
       for (const r of this.rows) {

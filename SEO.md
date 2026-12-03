@@ -54,7 +54,6 @@ Il sito è su **https://easydropzone.com**. Gli indirizzi `eazydropzone.vercel.a
 ### 5. Link verso il sito (fanno salire il posizionamento)
 - Profilo X / Telegram / Discord del progetto con il link nella bio.
 - Directory: Product Hunt, AlternativeTo (alternativa a Earnifi, DropsTab, Alpha Drops), DappRadar, Alchemy Dapp Store, liste "awesome" su GitHub dedicate a strumenti crypto.
-- Repository GitHub: aggiungi descrizione, sito e topic (`airdrop`, `airdrop-tracker`, `crypto`, `web3`, `solana`, `ethereum`, `defi`).
 - Thread e post su Reddit (r/airdrops, r/CryptoAirdrop) e guide su Medium o Mirror che spiegano come organizzare il farming.
 
 ## Parole chiave coperte

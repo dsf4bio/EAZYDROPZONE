@@ -1,5 +1,5 @@
 // Data access. Every query is also scoped by RLS on the server.
-import { supabase } from './supabase.js?v=202612022152';
+import { supabase } from './supabase.js?v=202612030951';
 
 function check({ data, error }) {
   if (error) throw error;
@@ -12,10 +12,22 @@ export const PROJECT_FIELDS = [
   'logo_url', 'source', 'source_slug', 'token_symbol',
 ];
 
+// The API returns at most 1000 rows per request: 300 cards with their tasks can
+// be more than that, so read every table page by page.
+const PAGE = 1000;
+async function selectAll(build) {
+  const out = [];
+  for (let from = 0; ; from += PAGE) {
+    const rows = check(await build().range(from, from + PAGE - 1)) || [];
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
+}
+
 export async function loadAll(userId) {
   const [projects, tasks, wallets] = await Promise.all([
-    supabase.from('projects').select('*').eq('user_id', userId).order('created_at', { ascending: false }).then(check),
-    supabase.from('tasks').select('*').eq('user_id', userId).order('position', { ascending: true }).order('created_at', { ascending: true }).then(check),
+    selectAll(() => supabase.from('projects').select('*').eq('user_id', userId).order('created_at', { ascending: false }).order('id')),
+    selectAll(() => supabase.from('tasks').select('*').eq('user_id', userId).order('position', { ascending: true }).order('created_at', { ascending: true }).order('id')),
     supabase.from('user_wallets').select('*').eq('user_id', userId).order('created_at', { ascending: true }).then(check),
   ]);
   return {
