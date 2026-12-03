@@ -66,6 +66,19 @@ begin
   assert (select count(*) from net.sent) = n + 1, 'unexpected messages';
 end $$;
 
+-- counts come from Supabase Auth: an old row left only in public.users is not a user
+do $$
+declare n_auth int := (select count(*) from auth.users);
+begin
+  begin
+    insert into public.users (id) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
+  exception when foreign_key_violation then null;  -- schema with the FK: nothing to test
+  end;
+  perform private.tg_daily_summary(true);
+  assert (select body->>'text' from net.sent order by id desc limit 1) like '%Users: <b>' || n_auth || '</b>%',
+    (select body->>'text' from net.sent order by id desc limit 1);
+end $$;
+
 -- a failing sender never breaks the action
 create or replace function net.http_post(url text, body jsonb, headers jsonb default '{}'::jsonb)
 returns bigint language plpgsql as $$ begin raise exception 'network down'; end $$;
