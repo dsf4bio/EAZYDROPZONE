@@ -102,7 +102,10 @@ const FAKE_WALLETS = `
     const pk = { toBase58: () => '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU' };
     const phantom = {
       isPhantom: true, isConnected: false, publicKey: null,
-      async connect() { this.isConnected = true; this.publicKey = pk; return { publicKey: pk }; },
+      async connect() {
+        if (window.__phantomNoAccount) throw Object.assign(new Error('Unexpected error'), { code: -32603 });
+        this.isConnected = true; this.publicKey = pk; return { publicKey: pk };
+      },
       // plan B only: Phantom's own SIWS (standard order, no Chain ID)
       async signIn(input) {
         sessionStorage.setItem('phantomSignIn', '1');
@@ -202,7 +205,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('Italian page: lang, h1, canonical', (await it.getAttribute('html', 'lang')) === 'it' && (await it.textContent('h1')).includes('Non perdere')
     && (await it.getAttribute('link[rel="canonical"]', 'href')) === 'https://easydropzone.com/it');
   await it.click('.btn-connect-2');
-  check('second connect button (bottom of page) opens the wallet chooser', await it.locator('.wallet-list .wallet-btn').count() >= 4);
+  check('second connect button (bottom of page) opens the wallet chooser', await it.locator('.wallet-list .wallet-btn').count() >= 3);
   await it.close();
   // ---------- language from the browser ----------
   check('English browser: no language suggestion on /', (await page.locator('.lang-suggest').count()) === 0);
@@ -243,34 +246,28 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   check('wallet and token logos are served (SVG files)', logosOk);
   await nw.screenshot({ path: path.join(OUT, '02b-connect-install.png') });
   await noWal.close();
-  // Phantom: EVM login, errors explained, Solana plan B
+  // Phantom: Solana only (its EVM side is hidden), setup guide, Solana plan B
   const ph = await browser.newContext({ viewport: { width: 1360, height: 900 } });
   await ph.route('https://esm.sh/@supabase/supabase-js@2', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8') }));
   await ph.route(/fonts\.|jsdelivr/, (r) => r.abort());
   await ph.addInitScript(FAKE_WALLETS);
   const pp = await ph.newPage();
   await pp.goto(`${base}/`);
-  await pp.evaluate(() => { window.__phantomEvmOff = true; });
+  await pp.evaluate(() => { window.__phantomNoAccount = true; });
   await pp.click('#btn-connect');
-  await pp.click('.wallet-btn[data-wallet="evm:app.phantom"]');
+  check('Phantom is listed for Solana only (no Phantom EVM button)', (await pp.locator('.wallet-btn[data-wallet="solana:phantom"]').count()) === 1
+    && (await pp.locator('.wallet-btn[data-wallet="evm:app.phantom"]').count()) === 0);
+  await pp.click('.wallet-btn[data-wallet="solana:phantom"]');
   await pp.waitForSelector('.modal .setup', { timeout: 5000 }).catch(() => {});
   const setupText = await pp.textContent('.modal .setup').catch(() => '');
   check('Phantom installed but no wallet: setup guide instead of an error', /Phantom is installed in this browser, but it did not share a wallet account/.test(setupText)
     && /Create a new wallet/.test(setupText) && (await pp.getAttribute('.modal a.btn[href*="phantom.com"]', 'href')) === 'https://phantom.com/download', setupText.slice(0, 120));
   await pp.screenshot({ path: path.join(OUT, '02c-wallet-setup.png') });
-  await pp.evaluate(() => { window.__phantomEvmOff = false; });
-  await new Promise((r) => setTimeout(r, 3100));
+  await pp.evaluate(() => { window.__phantomNoAccount = false; });
   await pp.getByRole('button', { name: 'Try again' }).click();
   await pp.waitForURL('**/dashboard', { timeout: 8000 }).catch(() => {});
-  check('Phantom EVM login works (one eth_requestAccounts only)', pp.url().endsWith('/dashboard')
-    && ((await pp.evaluate(() => sessionStorage.getItem('phantomCalls') || '')).match(/eth_requestAccounts/g) || []).length === 2, await pp.evaluate(() => sessionStorage.getItem('phantomCalls')));
-  // switching account with Phantom EVM: no wallet_requestPermissions
-  await pp.goto(`${base}/`);
-  await pp.evaluate(() => sessionStorage.setItem('phantomCalls', ''));
-  await pp.click('#btn-connect');
-  await pp.click('.wallet-btn[data-wallet="evm:app.phantom"]');
-  await pp.waitForURL('**/dashboard', { timeout: 8000 }).catch(() => {});
-  check('switching account with Phantom: no wallet_requestPermissions', pp.url().endsWith('/dashboard') && !/wallet_requestPermissions/.test(await pp.evaluate(() => sessionStorage.getItem('phantomCalls') || '')));
+  check('Phantom Solana login works with the standard SIWS message', pp.url().endsWith('/dashboard') && (await pp.textContent('#account')).includes('Solana')
+    && /^127\.0\.0\.1:\d+ wants you to sign in with your Solana account:/.test(await pp.evaluate(() => sessionStorage.getItem('siws') || '')));
   // Solana: if signMessage fails, Phantom's own signIn() is used
   await pp.goto(`${base}/`);
   await pp.evaluate(() => { window.__phantomSignMessageFails = true; });
@@ -320,13 +317,13 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   await page.click('#btn-connect');
   await page.waitForSelector('.wallet-btn');
   const listed = await page.$$eval('.wallet-list .wallet-btn', (n) => n.map((x) => `${x.querySelector('.w-name').textContent}/${x.dataset.chain}`));
-  check('one popup: EVM and Solana wallets together, sorted (MetaMask, Phantom SOL+EVM, Rabby…)', listed.slice(0, 4).join(', ') === 'MetaMask/evm, Phantom/solana, Phantom/evm, Rabby/evm', listed.join(', '));
+  check('one popup: EVM and Solana wallets together, sorted (MetaMask, Phantom SOL, Rabby…)', listed.slice(0, 3).join(', ') === 'MetaMask/evm, Phantom/solana, Rabby/evm', listed.join(', '));
   check('no EVM/Solana step any more', (await page.locator('.net-btn').count()) === 0);
   const icons = await page.$$eval('.wallet-list .wallet-btn .w-icon img', (n) => n.map((x) => x.getAttribute('src')));
   check('every wallet has its logo (from the wallet, or the original one)', icons.length === listed.length && icons.every((x) => /^data:image|\/assets\/img\/wallets\//.test(x))
     && icons[1] === '/assets/img/wallets/phantom.svg', icons.join(' | ').slice(0, 200));
   check('each row shows its chain with the token logo', (await page.locator('.wallet-btn .w-chain img[src="/assets/img/tokens/sol.svg"]').count()) >= 1
-    && (await page.locator('.wallet-btn .w-chain img[src="/assets/img/tokens/eth.svg"]').count()) >= 3);
+    && (await page.locator('.wallet-btn .w-chain img[src="/assets/img/tokens/eth.svg"]').count()) >= 2);
   await page.screenshot({ path: path.join(OUT, '02-connect-wallets.png') });
   await page.click('.wallet-btn[data-wallet="evm:io.metamask"]');
   await page.waitForURL('**/dashboard');
