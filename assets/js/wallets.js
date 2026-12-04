@@ -1,9 +1,9 @@
 // Wallet discovery + Sign in with Web3 (Ethereum / EVM and Solana).
-import { supabase } from './supabase.js?v=202612030951';
-import { SIGN_IN_STATEMENT } from './config.js?v=202612030951';
+import { supabase } from './supabase.js?v=202612040904';
+import { SIGN_IN_STATEMENT } from './config.js?v=202612040904';
 
 // ---------------------------------------------------------------------
-// EVM: EIP-6963 multi-wallet discovery (MetaMask, Rabby, Coinbase, Phantom EVM…)
+// EVM: EIP-6963 multi-wallet discovery (MetaMask, Rabby, Coinbase…)
 // ---------------------------------------------------------------------
 const evmProviders = new Map();
 const listeners = new Set();
@@ -24,8 +24,12 @@ export function onWalletsChanged(fn) {
 }
 
 /** [{ id, name, icon, chain: 'evm', provider }] */
+// Phantom is offered for Solana only: its Ethereum side refuses the sign-in
+// message ("invalid formatting"), so it never appears as an EVM wallet.
+const isPhantomEvm = (info, provider) => info?.rdns === 'app.phantom' || /phantom/i.test(info?.name || '') || provider?.isPhantom === true;
+
 export function getEvmWallets() {
-  const list = [...evmProviders.values()].map(({ info, provider }) => ({
+  const list = [...evmProviders.values()].filter(({ info, provider }) => !isPhantomEvm(info, provider)).map(({ info, provider }) => ({
     id: `evm:${info.rdns || info.uuid}`,
     name: info.name,
     icon: info.icon && /^data:image\//.test(info.icon) ? info.icon : null,
@@ -33,7 +37,7 @@ export function getEvmWallets() {
     provider,
   }));
   // Legacy wallets that don't announce themselves through EIP-6963
-  if (!list.length && window.ethereum?.request) {
+  if (!list.length && window.ethereum?.request && !window.ethereum.isPhantom) {
     list.push({
       id: 'evm:injected',
       name: window.ethereum.isMetaMask ? 'MetaMask' : 'Browser wallet',
@@ -82,7 +86,7 @@ const IMG = (name) => `/assets/img/wallets/${name}.svg`;
 /** Known wallets: order of the list, logo, install link. */
 export const KNOWN_WALLETS = [
   { key: 'metamask', name: 'MetaMask', rdns: 'io.metamask', icon: IMG('metamask'), url: 'https://metamask.io/download/', chains: ['evm'] },
-  { key: 'phantom', name: 'Phantom', rdns: 'app.phantom', icon: IMG('phantom'), url: 'https://phantom.com/download', chains: ['solana', 'evm'] },
+  { key: 'phantom', name: 'Phantom', rdns: 'app.phantom', icon: IMG('phantom'), url: 'https://phantom.com/download', chains: ['solana'] },
   { key: 'rabby', name: 'Rabby', rdns: 'io.rabby', icon: IMG('rabby'), url: 'https://rabby.io/', chains: ['evm'] },
   { key: 'solflare', name: 'Solflare', icon: IMG('solflare'), url: 'https://solflare.com/download', chains: ['solana'] },
   { key: 'coinbase', name: 'Coinbase Wallet', rdns: 'com.coinbase.wallet', icon: IMG('coinbase'), url: 'https://www.coinbase.com/wallet/downloads', chains: ['evm'] },
@@ -120,7 +124,6 @@ export function getAllWallets() {
 export const POPULAR_WALLETS = {
   evm: [
     { name: 'MetaMask', rdns: 'io.metamask', url: 'https://metamask.io/download/' },
-    { name: 'Phantom', rdns: 'app.phantom', url: 'https://phantom.com/download' },
     { name: 'Rabby', rdns: 'io.rabby', url: 'https://rabby.io/' },
     { name: 'Coinbase Wallet', rdns: 'com.coinbase.wallet', url: 'https://www.coinbase.com/wallet/downloads' },
     { name: 'OKX Wallet', rdns: 'com.okex.wallet', url: 'https://www.okx.com/web3' },

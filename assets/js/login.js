@@ -1,10 +1,10 @@
-import { supabase } from './supabase.js?v=202612030951';
-import { DASHBOARD_PAGE } from './config.js?v=202612030951';
-import { el, icon, toast, friendlyError, openModal, shortAddress, setChildren } from './ui.js?v=202612030951';
+import { supabase } from './supabase.js?v=202612040904';
+import { DASHBOARD_PAGE } from './config.js?v=202612040904';
+import { el, icon, toast, friendlyError, openModal, shortAddress, setChildren } from './ui.js?v=202612040904';
 import {
   getAllWallets, KNOWN_WALLETS, knownWallet, onWalletsChanged, signInWithWallet,
   isMobile, mobileDeepLinks, loginWalletOf, chooseEvmAccount, rememberLoginWallet,
-} from './wallets.js?v=202612030951';
+} from './wallets.js?v=202612040904';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -78,7 +78,7 @@ function openConnect(startWith) {
       installed.length ? el('div', { class: 'wallet-list' }, installed.map(walletButton)) : null,
       none && isMobile()
         ? el('div', { class: 'wallet-list' }, mobileDeepLinks().map((l) => el('a', { class: 'wallet-btn', href: l.url },
-          walletIcon(/phantom/i.test(l.name) ? '/assets/img/wallets/phantom.svg' : '/assets/img/wallets/metamask.svg', 'evm'),
+          walletIcon(/phantom/i.test(l.name) ? '/assets/img/wallets/phantom.svg' : '/assets/img/wallets/metamask.svg', /phantom/i.test(l.name) ? 'solana' : 'evm'),
           el('span', { class: 'w-name' }, l.name))))
         : null,
       none && !isMobile() ? el('p', { class: 'muted none' }, 'No wallet found in this browser. Install one:') : null,
